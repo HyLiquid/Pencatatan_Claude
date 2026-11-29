@@ -1,10 +1,17 @@
 import { getDb } from "@/db";
 import { changePasswordAction, renameSlotAction, savePackageAction } from "@/app/actions";
-import { formatRupiah } from "@/lib/time";
+import { formatDurasi, formatRupiah } from "@/lib/time";
 import { ActionForm, Modal } from "@/components/client";
 import { Badge, PageHeader, TableWrap } from "@/components/ui";
 
-type Pkg = { id: number; name: string; duration_months: number; price: number; is_active: number };
+type Pkg = { id: number; name: string; duration_months: number; duration_days: number; price: number; is_active: number };
+
+function unitOf(p?: Pkg): { value: number; unit: string } {
+  if (!p) return { value: 1, unit: "hari" };
+  if (p.duration_months > 0) return { value: p.duration_months, unit: "bulan" };
+  if (p.duration_days % 7 === 0) return { value: p.duration_days / 7, unit: "minggu" };
+  return { value: p.duration_days, unit: "hari" };
+}
 
 function PackageFields({ p }: { p?: Pkg }) {
   return (
@@ -16,8 +23,15 @@ function PackageFields({ p }: { p?: Pkg }) {
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="label">Durasi (bulan) *</label>
-          <input name="duration_months" type="number" min={1} max={36} className="input" defaultValue={p?.duration_months ?? 1} required />
+          <label className="label">Durasi *</label>
+          <div className="flex gap-2">
+            <input name="duration_value" type="number" min={1} max={365} className="input" defaultValue={unitOf(p).value} required />
+            <select name="duration_unit" className="input" defaultValue={unitOf(p).unit}>
+              <option value="hari">hari</option>
+              <option value="minggu">minggu</option>
+              <option value="bulan">bulan</option>
+            </select>
+          </div>
         </div>
         <div>
           <label className="label">Harga (Rp) *</label>
@@ -35,7 +49,7 @@ function PackageFields({ p }: { p?: Pkg }) {
 
 export default async function PengaturanPage() {
   const db = await getDb();
-  const packages = await db.all("SELECT * FROM packages ORDER BY duration_months") as Pkg[];
+  const packages = await db.all("SELECT * FROM packages ORDER BY duration_months * 31 + duration_days") as Pkg[];
   const slots = await db.all("SELECT * FROM slots ORDER BY slot_id") as { slot_id: number; slot_name: string }[];
   const logs = await db.all("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 50") as {
     id: number; entity: string; entity_id: string; action: string; summary: string; created_at: string;
@@ -59,7 +73,7 @@ export default async function PengaturanPage() {
                 {packages.map((p) => (
                   <tr key={p.id}>
                     <td className="font-medium">{p.name}</td>
-                    <td>{p.duration_months} bulan</td>
+                    <td>{formatDurasi(p.duration_months, p.duration_days)}</td>
                     <td className="text-right tabular-nums">{formatRupiah(p.price)}</td>
                     <td>{p.is_active ? <Badge tone="green">Aktif</Badge> : <Badge>Nonaktif</Badge>}</td>
                     <td>
@@ -72,7 +86,7 @@ export default async function PengaturanPage() {
               </tbody>
             </table>
           </TableWrap>
-          <p className="text-xs text-slate-500">Perubahan harga tidak mengubah transaksi lama (nama, durasi, dan harga disimpan per transaksi).</p>
+          <p className="text-xs text-slate-500">Harga di sini adalah harga normal; saat input transaksi harga bisa diubah untuk diskon. Perubahan paket tidak mengubah transaksi lama (nama, durasi, dan harga disimpan per transaksi).</p>
         </section>
 
         <section className="card space-y-3 p-5">

@@ -47,13 +47,16 @@ Mode pengembangan: `npm run dev`. Jika `TURSO_DATABASE_URL` kosong, database dib
 | Riwayat Pembelian | Semua transaksi dengan filter nama, tanggal, paket, status, slot + ekspor CSV/Excel |
 | Keuangan | HPP per akun per bulan, biaya operasional, pemasukan |
 | Laporan | Harian / mingguan / bulanan / tahunan / rentang khusus + ekspor CSV/Excel |
-| Pengaturan | Paket & harga, nama slot, ganti password, unduh backup, log aktivitas |
+| Import Data | Masukkan transaksi lama sekaligus dari file CSV (template tersedia) |
+| Pengaturan | Paket (hari/minggu/bulan) & harga normal, nama slot, ganti password, unduh backup, log aktivitas |
 
 ## Aturan bisnis yang diterapkan
 
 - Tepat 3 slot; satu slot hanya untuk satu pelanggan aktif. Transaksi pelanggan yang tidak sedang aktif ditolak jika 3 slot terisi.
 - Transaksi **belum lunas** tidak menempati slot dan belum punya masa berlaku. Masa berlaku dihitung saat pembayaran dikonfirmasi.
-- Masa berlaku: mulai tanggal X, berakhir sehari sebelum tanggal yang sama di bulan berikutnya (1 Des → 31 Des; 31 Okt → 30 Nov).
+- Paket harian/mingguan: berakhir N hari setelah tanggal mulai (1 Hari dibeli 29 Nov → berakhir 30 Nov). Harga bisa diubah per transaksi untuk diskon; ada juga opsi durasi custom (jumlah hari).
+- Transaksi lama: centang *Transaksi lama* di form atau pakai menu Import Data untuk mengisi tanggal mulai/berakhir sesuai catatan sebelumnya.
+- Paket bulanan: mulai tanggal X, berakhir sehari sebelum tanggal yang sama di bulan berikutnya (1 Des → 31 Des; 31 Okt → 30 Nov).
 - **Perpanjangan** sebelum habis: periode baru dimulai sehari setelah tanggal akhir sebelumnya di slot yang sama. Setelah habis: dimulai dari tanggal pembayaran. Setiap perpanjangan adalah transaksi baru + baris `subscription_history`; periode lama tidak diubah.
 - Status aktif/berakhir dihitung dari tanggal hari ini (WIB), jadi dashboard dan notifikasi selalu terkini tanpa cron.
 - Pembatalan menyimpan alasan, transaksi tetap ada di riwayat dan slot dibebaskan. Transaksi lunas tidak bisa dihapus.

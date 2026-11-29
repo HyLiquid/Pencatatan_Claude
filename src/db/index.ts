@@ -69,7 +69,8 @@ CREATE TABLE IF NOT EXISTS slots (
 CREATE TABLE IF NOT EXISTS packages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
-  duration_months INTEGER NOT NULL CHECK (duration_months > 0),
+  duration_months INTEGER NOT NULL DEFAULT 0 CHECK (duration_months >= 0),
+  duration_days INTEGER NOT NULL DEFAULT 0 CHECK (duration_days >= 0),
   price INTEGER NOT NULL CHECK (price >= 0),
   is_active INTEGER NOT NULL DEFAULT 1
 );
@@ -79,7 +80,8 @@ CREATE TABLE IF NOT EXISTS transactions (
   slot_id INTEGER REFERENCES slots(slot_id),
   package_id INTEGER REFERENCES packages(id),
   package_name TEXT NOT NULL,
-  duration_months INTEGER NOT NULL,
+  duration_months INTEGER NOT NULL DEFAULT 0,
+  duration_days INTEGER NOT NULL DEFAULT 0,
   price INTEGER NOT NULL,
   type TEXT NOT NULL CHECK (type IN ('baru','perpanjangan')),
   purchase_date TEXT NOT NULL,
@@ -141,13 +143,54 @@ export async function initDb(client: Client, opts: { adminUsername?: string; adm
   if ((await count("slots")) === 0) {
     for (const i of [1, 2, 3]) await db.run("INSERT OR IGNORE INTO slots (slot_id, slot_name, status) VALUES (?, ?, 'tersedia')", i, `Slot ${i}`);
   }
-  if ((await count("packages")) === 0) {
-    await db.run("INSERT INTO packages (name, duration_months, price) VALUES ('1 Bulan', 1, 100000), ('2 Bulan', 2, 190000), ('3 Bulan', 3, 270000)");
-  }
+  await migrate(db);
+  if ((await count("packages")) === 0) await seedPackages(db);
   if ((await count("users")) === 0 && opts.adminUsername && opts.adminPassword) {
     await db.run("INSERT OR IGNORE INTO users (username, password_hash) VALUES (?, ?)", opts.adminUsername, bcrypt.hashSync(opts.adminPassword, 10));
   }
   return db;
+}
+
+export const DEFAULT_PACKAGES: [string, number, number, number][] = [
+  // nama, bulan, hari, harga
+  ["1 Hari", 0, 1, 20000],
+  ["3 Hari", 0, 3, 50000],
+  ["1 Minggu", 0, 7, 80000],
+  ["2 Minggu", 0, 14, 100000],
+  ["1 Bulan", 1, 0, 200000],
+];
+
+async function seedPackages(db: DB) {
+  for (const [name, m, d, price] of DEFAULT_PACKAGES)
+    await db.run("INSERT INTO packages (name, duration_months, duration_days, price) VALUES (?, ?, ?, ?)", name, m, d, price);
+}
+
+/** Migrasi database lama (versi paket bulanan saja). */
+async function migrate(db: DB) {
+  const cols = async (t: string) => (await db.all<{ name: string }>(`PRAGMA table_info(${t})`)).map((c) => c.name);
+  const pkgSql = (await db.get<{ sql: string }>("SELECT sql FROM sqlite_master WHERE name='packages'"))?.sql ?? "";
+  if (!pkgSql.includes("duration_days")) {
+    await db.run("ALTER TABLE packages RENAME TO packages_old");
+    await db.run(`CREATE TABLE packages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+      duration_months INTEGER NOT NULL DEFAULT 0 CHECK (duration_months >= 0),
+      duration_days INTEGER NOT NULL DEFAULT 0 CHECK (duration_days >= 0),
+      price INTEGER NOT NULL CHECK (price >= 0), is_active INTEGER NOT NULL DEFAULT 1)`);
+    await db.run("INSERT INTO packages (id, name, duration_months, duration_days, price, is_active) SELECT id, name, duration_months, 0, price, is_active FROM packages_old");
+    await db.run("DROP TABLE packages_old");
+  }
+  if (!(await cols("transactions")).includes("duration_days")) {
+    await db.run("ALTER TABLE transactions ADD COLUMN duration_days INTEGER NOT NULL DEFAULT 0");
+  }
+  // Ganti paket contoh lama (1/2/3 bulan) dengan paket default baru jika belum ada transaksi.
+  const pk = await db.all<{ name: string; price: number }>("SELECT name, price FROM packages ORDER BY id");
+  const oldDefault = pk.length === 3 && pk.map((p) => `${p.name}:${p.price}`).join(",") === "1 Bulan:100000,2 Bulan:190000,3 Bulan:270000";
+  const trxCount = (await db.get<{ c: number }>("SELECT COUNT(*) c FROM transactions"))?.c ?? 0;
+  if (oldDefault && trxCount === 0) {
+    await db.run("DELETE FROM packages");
+    await db.run("DELETE FROM sqlite_sequence WHERE name='packages'");
+    await seedPackages(db);
+  }
 }
 
 /** Buat koneksi baru (dipakai juga oleh unit test dengan url ":memory:"). */

@@ -2,6 +2,7 @@
 
 import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState } from "react";
 import type { ActionState } from "@/app/actions";
+import { formatDurasi, formatRupiah } from "@/lib/time";
 
 type Action = (prev: ActionState, f: FormData) => Promise<ActionState>;
 
@@ -78,6 +79,7 @@ export function ActionForm({
   className = "space-y-3",
   resetOnSuccess = false,
   inline = false,
+  persistResult = false,
 }: {
   action: Action;
   children?: React.ReactNode;
@@ -87,6 +89,7 @@ export function ActionForm({
   className?: string;
   resetOnSuccess?: boolean;
   inline?: boolean;
+  persistResult?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const modal = useContext(ModalCtx);
@@ -124,6 +127,11 @@ export function ActionForm({
         </p>
       )}
       <Submit label={submitLabel} className={submitClassName} pending={pending} />
+      {persistResult && state.ts && (
+        <p role="status" className={`rounded-lg px-3 py-2 text-sm ${!state.ok ? "bg-red-50 text-red-700" : state.message?.includes("gagal") ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}>
+          {state.ok ? state.message : state.error}
+        </p>
+      )}
     </form>
   );
 }
@@ -171,6 +179,7 @@ export interface PackageOpt {
   id: number;
   name: string;
   duration_months: number;
+  duration_days: number;
   price: number;
 }
 export interface CustomerOpt {
@@ -199,9 +208,12 @@ export function TransactionFields({
 }) {
   const [mode, setMode] = useState<"new" | "existing">(presetCustomerId || customers.length === 0 ? (presetCustomerId ? "existing" : "new") : "new");
   const [customerId, setCustomerId] = useState<number | "">(presetCustomerId ?? "");
-  const [pkgId, setPkgId] = useState<number>(packages[0]?.id ?? 0);
+  const [pkgId, setPkgId] = useState<string>(String(packages[0]?.id ?? "custom"));
   const [price, setPrice] = useState<string>(String(packages[0]?.price ?? ""));
   const [paid, setPaid] = useState(true);
+  const [old, setOld] = useState(false);
+  const pkg = packages.find((p) => String(p.id) === pkgId);
+  const discount = pkg && price !== "" ? pkg.price - Number(price) : 0;
   const selected = customers.find((c) => c.customer_id === customerId);
   const holdsSlot = mode === "existing" && selected?.status === "aktif";
 
@@ -268,21 +280,31 @@ export function TransactionFields({
             className="input"
             value={pkgId}
             onChange={(e) => {
-              const id = Number(e.target.value);
-              setPkgId(id);
-              const p = packages.find((x) => x.id === id);
+              setPkgId(e.target.value);
+              const p = packages.find((x) => String(x.id) === e.target.value);
               if (p) setPrice(String(p.price));
             }}
           >
             {packages.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} ({p.duration_months} bln)
+                {p.name}
+                {p.name.toLowerCase() !== formatDurasi(p.duration_months, p.duration_days) && ` · ${formatDurasi(p.duration_months, p.duration_days)}`}
+                {" · "}{formatRupiah(p.price)}
               </option>
             ))}
+            <option value="custom">Durasi lain (isi jumlah hari)…</option>
           </select>
         </div>
-        <div>
-          <label className="label" htmlFor="price">Harga (Rp) *</label>
+        {pkgId === "custom" ? (
+          <div>
+            <label className="label" htmlFor="custom_days">Jumlah hari *</label>
+            <input id="custom_days" name="custom_days" type="number" min={1} className="input" required />
+          </div>
+        ) : (
+          <div className="hidden sm:block" />
+        )}
+        <div className="sm:col-span-2">
+          <label className="label" htmlFor="price">Harga dibayar (Rp) * — boleh diubah untuk diskon</label>
           <input
             id="price"
             name="price"
@@ -292,9 +314,16 @@ export function TransactionFields({
             onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))}
             required
           />
+          {pkg && (
+            <p className={`mt-1 text-xs ${discount > 0 ? "text-emerald-700" : "text-slate-500"}`}>
+              Harga normal {formatRupiah(pkg.price)}
+              {discount > 0 && ` · diskon ${formatRupiah(discount)}`}
+              {discount < 0 && ` · lebih ${formatRupiah(-discount)}`}
+            </p>
+          )}
         </div>
         <div>
-          <label className="label" htmlFor="purchase_date">Tanggal pembelian</label>
+          <label className="label" htmlFor="purchase_date">Tanggal pembelian / bayar</label>
           <input id="purchase_date" name="purchase_date" type="date" className="input" defaultValue={today} required />
         </div>
         <div>
@@ -308,7 +337,10 @@ export function TransactionFields({
             name="payment_status"
             className="input"
             value={paid ? "lunas" : "belum_lunas"}
-            onChange={(e) => setPaid(e.target.value === "lunas")}
+            onChange={(e) => {
+              setPaid(e.target.value === "lunas");
+              if (e.target.value !== "lunas") setOld(false);
+            }}
           >
             <option value="lunas">Lunas</option>
             <option value="belum_lunas">Belum lunas</option>
@@ -316,9 +348,9 @@ export function TransactionFields({
         </div>
         <div>
           <label className="label" htmlFor="slot_id">Slot</label>
-          <select id="slot_id" name="slot_id" className="input" disabled={!paid || holdsSlot} defaultValue="">
-            <option value="">{holdsSlot ? `Slot ${selected?.slot_id} (tetap)` : "Otomatis"}</option>
-            {!holdsSlot && freeSlots.map((s) => (
+          <select id="slot_id" name="slot_id" className="input" disabled={!paid || (holdsSlot && !old)} defaultValue="">
+            <option value="">{holdsSlot && !old ? `Slot ${selected?.slot_id} (tetap)` : "Otomatis"}</option>
+            {(old ? [1, 2, 3] : holdsSlot ? [] : freeSlots).map((s) => (
               <option key={s} value={s}>
                 Slot {s}
               </option>
@@ -326,12 +358,32 @@ export function TransactionFields({
           </select>
         </div>
       </div>
+      {paid && (
+        <label className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm">
+          <input type="checkbox" className="mt-0.5" checked={old} onChange={(e) => setOld(e.target.checked)} />
+          <span>
+            <b>Transaksi lama</b> — isi tanggal mulai &amp; berakhir sesuai catatan sebelumnya (untuk transaksi sebelum ada sistem).
+          </span>
+        </label>
+      )}
+      {old && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="start_date">Tanggal mulai *</label>
+            <input id="start_date" name="start_date" type="date" className="input" required />
+          </div>
+          <div>
+            <label className="label" htmlFor="end_date">Tanggal berakhir (kosong = dihitung otomatis)</label>
+            <input id="end_date" name="end_date" type="date" className="input" />
+          </div>
+        </div>
+      )}
       {!paid && (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
           Transaksi belum lunas tidak menempati slot. Masa berlaku dihitung saat pembayaran dikonfirmasi.
         </p>
       )}
-      {paid && !holdsSlot && freeSlots.length === 0 && (
+      {paid && !old && !holdsSlot && freeSlots.length === 0 && (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
           Semua slot sedang terisi — transaksi pelanggan yang tidak aktif akan ditolak.
         </p>

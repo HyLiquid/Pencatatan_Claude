@@ -71,10 +71,11 @@ export async function packageNames(db: DB): Promise<string[]> {
 }
 
 export async function activePackages(db: DB) {
-  return await db.all("SELECT id, name, duration_months, price FROM packages WHERE is_active=1 ORDER BY duration_months") as {
+  return await db.all("SELECT id, name, duration_months, duration_days, price FROM packages WHERE is_active=1 ORDER BY duration_months * 31 + duration_days") as {
     id: number;
     name: string;
     duration_months: number;
+    duration_days: number;
     price: number;
   }[];
 }

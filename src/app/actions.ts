@@ -18,6 +18,7 @@ import {
   updateCustomer,
 } from "@/lib/subscription";
 import { isValidDate, timeJakarta, todayJakarta } from "@/lib/time";
+import { importTransactions } from "@/lib/importer";
 
 export type ActionState = { ok?: boolean; error?: string; message?: string; ts?: number };
 
@@ -101,8 +102,11 @@ export async function createTransactionAction(_: ActionState, f: FormData): Prom
       {
         customerId: mode === "existing" ? int(f, "customer_id") : null,
         newCustomer: mode === "existing" ? null : { name: str(f, "customer_name"), phone: str(f, "phone_number") },
-        packageId: Number(str(f, "package_id")),
+        packageId: str(f, "package_id") === "custom" ? 0 : Number(str(f, "package_id")),
+        customDays: int(f, "custom_days"),
         price: requireMoney(money(f, "price"), "Harga"),
+        startDate: str(f, "start_date") || null,
+        endDate: str(f, "end_date") || null,
         purchaseDate: str(f, "purchase_date") || todayJakarta(),
         purchaseTime: str(f, "purchase_time") || timeJakarta(),
         paid: str(f, "payment_status") === "lunas",
@@ -259,17 +263,20 @@ export async function savePackageAction(_: ActionState, f: FormData): Promise<Ac
     const db = await getDb();
     const id = int(f, "id");
     const name = str(f, "name");
-    const months = Number(str(f, "duration_months"));
+    const value = Number(str(f, "duration_value"));
+    const unit = str(f, "duration_unit");
+    const months = unit === "bulan" ? value : 0;
+    const days = unit === "minggu" ? value * 7 : unit === "hari" ? value : 0;
     const price = requireMoney(money(f, "price"), "Harga");
     const active = str(f, "is_active") === "on" || str(f, "is_active") === "1" ? 1 : 0;
     if (!name) throw new BusinessError("Nama paket wajib diisi.");
-    if (!Number.isInteger(months) || months < 1 || months > 36) throw new BusinessError("Durasi 1–36 bulan.");
+    if (!Number.isInteger(value) || value < 1 || value > 365) throw new BusinessError("Durasi tidak valid.");
     if (id) {
-      await db.run("UPDATE packages SET name=?, duration_months=?, price=?, is_active=? WHERE id=?", name, months, price, active, id);
+      await db.run("UPDATE packages SET name=?, duration_months=?, duration_days=?, price=?, is_active=? WHERE id=?", name, months, days, price, active, id);
       (await logAudit(db, "package", id, "edit", `Ubah paket ${name}`));
       return "Paket diperbarui.";
     }
-    const r = await db.run("INSERT INTO packages (name, duration_months, price, is_active) VALUES (?, ?, ?, 1)", name, months, price);
+    const r = await db.run("INSERT INTO packages (name, duration_months, duration_days, price, is_active) VALUES (?, ?, ?, ?, 1)", name, months, days, price);
     (await logAudit(db, "package", Number(r.lastInsertRowid), "create", `Paket ${name}`));
     return "Paket ditambahkan.";
   });
@@ -284,5 +291,27 @@ export async function renameSlotAction(_: ActionState, f: FormData): Promise<Act
     await db.run("UPDATE slots SET slot_name=? WHERE slot_id=?", name, id);
     (await logAudit(db, "slot", id, "edit", `Nama slot menjadi ${name}`));
     return "Nama slot diperbarui.";
+  });
+}
+
+// ------------------------------------------------------------------ Import
+
+export async function importAction(_: ActionState, f: FormData): Promise<ActionState> {
+  return run(async () => {
+    const file = f.get("file");
+    let text = str(f, "csv_text");
+    if (file && typeof file !== "string" && file.size > 0) {
+      if (file.size > 2_000_000) throw new BusinessError("File terlalu besar (maks. 2 MB).");
+      text = await file.text();
+    }
+    if (!text.trim()) throw new BusinessError("Pilih file CSV atau tempel isinya.");
+    const res = await importTransactions(await getDb(), text, todayJakarta());
+    if (res.errors.length) {
+      const detail = res.errors.slice(0, 8).map((e) => `baris ${e.line}: ${e.message}`).join("; ");
+      const more = res.errors.length > 8 ? ` (+${res.errors.length - 8} lainnya)` : "";
+      if (res.imported === 0) throw new BusinessError(`Tidak ada yang diimport. ${detail}${more}`);
+      return `${res.imported} transaksi diimport, ${res.errors.length} gagal — ${detail}${more}`;
+    }
+    return `${res.imported} transaksi berhasil diimport.`;
   });
 }

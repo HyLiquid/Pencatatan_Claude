@@ -96,3 +96,10 @@ export function formatRupiah(n: number): string {
   const sign = n < 0 ? "-" : "";
   return `${sign}Rp${Math.abs(Math.round(n)).toLocaleString("id-ID")}`;
 }
+
+/** Teks durasi paket, mis. "1 hari", "2 minggu", "1 bulan". */
+export function formatDurasi(months: number, days: number): string {
+  if (months > 0) return `${months} bulan`;
+  if (days > 0 && days % 7 === 0) return `${days / 7} minggu`;
+  return `${days} hari`;
+}

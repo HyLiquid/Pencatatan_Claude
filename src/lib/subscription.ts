@@ -16,6 +16,7 @@ export interface Transaction {
   package_id: number | null;
   package_name: string;
   duration_months: number;
+  duration_days: number;
   price: number;
   type: "baru" | "perpanjangan";
   purchase_date: string;
@@ -45,7 +46,9 @@ export interface Customer {
  * Periode aktif: mulai `start`, berakhir sehari sebelum start + n bulan (inklusif).
  * Jika tanggal target tidak ada (mis. 31 Okt + 1 bulan), berakhir di hari terakhir bulan itu (30 Nov).
  */
-export function computePeriod(start: string, months: number) {
+export function computePeriod(start: string, months: number, days = 0) {
+  // Paket harian/mingguan: berakhir N hari setelah tanggal mulai (1 Hari dibeli 29 Nov -> berakhir 30 Nov).
+  if (days > 0) return { start, end: addDays(start, days) };
   const target = addMonths(start, months);
   const clamped = target.slice(8) !== start.slice(8);
   return { start, end: clamped ? target : addDays(target, -1) };
@@ -222,19 +225,27 @@ export async function updateCustomer(db: DB, id: number, data: { name: string; p
 export interface NewTransactionInput {
   customerId?: number | null;
   newCustomer?: { name: string; phone?: string | null } | null;
+  /** id paket, atau 0 untuk durasi custom (customDays). */
   packageId: number;
+  customDays?: number | null;
   price?: number | null;
   purchaseDate: string;
   purchaseTime: string;
   paid: boolean;
   slotId?: number | null;
   notes?: string | null;
+  /** Opsional (transaksi lama / import). */
+  startDate?: string | null;
+  endDate?: string | null;
 }
 
 export interface PayInput {
   paidDate: string;
   paidTime: string;
   slotId?: number | null;
+  /** Untuk import transaksi lama: pakai tanggal mulai/berakhir persis seperti catatan lama. */
+  startDate?: string | null;
+  endDate?: string | null;
 }
 
 /** Konfirmasi pembayaran: menetapkan slot dan masa berlaku. Dijalankan di dalam db.transaction oleh pemanggil. */
@@ -248,7 +259,29 @@ async function applyPayment(db: DB, trx: Transaction, pay: PayInput, today: stri
   let slotId: number;
   let previousEnd: string | null = null;
 
-  if (prev && prev.end_date! >= pay.paidDate) {
+  const period = (st: string) =>
+    pay.startDate && pay.endDate ? { start: st, end: pay.endDate } : computePeriod(st, trx.duration_months, trx.duration_days);
+
+  if (pay.startDate) {
+    if (!isValidDate(pay.startDate)) throw new BusinessError("Tanggal mulai tidak valid.");
+    if (pay.endDate && (!isValidDate(pay.endDate) || pay.endDate < pay.startDate))
+      throw new BusinessError("Tanggal berakhir tidak valid.");
+    start = pay.startDate;
+    previousEnd = prev?.end_date ?? null;
+    const { end } = period(start);
+    if (prev && prev.end_date! >= start) {
+      // masih menyambung dengan periode sebelumnya -> slot sama
+      slotId = prev.slot_id!;
+    } else if (pay.slotId) {
+      slotId = pay.slotId;
+    } else {
+      let candidate: number | undefined;
+      const order = prev?.slot_id ? [prev.slot_id, 1, 2, 3] : [1, 2, 3];
+      for (const id of order) if (!(await slotConflict(db, id, start, end, trx.customer_id))) { candidate = id; break; }
+      if (!candidate) throw new BusinessError(`Semua slot terisi pada ${start} s/d ${end}.`);
+      slotId = candidate;
+    }
+  } else if (prev && prev.end_date! >= pay.paidDate) {
     // Masih aktif: masa baru disambung setelah tanggal akhir sebelumnya, slot tetap sama.
     start = addDays(prev.end_date!, 1);
     slotId = prev.slot_id!;
@@ -257,7 +290,7 @@ async function applyPayment(db: DB, trx: Transaction, pay: PayInput, today: stri
     // Baru / sudah berakhir: mulai dari tanggal pembayaran dikonfirmasi.
     start = pay.paidDate;
     previousEnd = prev?.end_date ?? null;
-    const { end } = computePeriod(start, trx.duration_months);
+    const { end } = period(start);
     const free = async (id: number) => !(await slotConflict(db, id, start, end, trx.customer_id));
     if (pay.slotId) {
       const c = await slotConflict(db, pay.slotId, start, end, trx.customer_id);
@@ -274,7 +307,7 @@ async function applyPayment(db: DB, trx: Transaction, pay: PayInput, today: stri
   }
   if (slotId < 1 || slotId > TOTAL_SLOTS) throw new BusinessError("Slot tidak valid.");
 
-  const { end } = computePeriod(start, trx.duration_months);
+  const { end } = period(start);
   const conflict = await slotConflict(db, slotId, start, end, trx.customer_id);
   if (conflict) throw new BusinessError(`Slot ${slotId} bentrok dengan ${conflict.customer_name}.`);
 
@@ -292,9 +325,15 @@ export async function createTransaction(db: DB, input: NewTransactionInput, toda
   return db.tx(async (db) => {
     if (!isValidDate(input.purchaseDate)) throw new BusinessError("Tanggal pembelian tidak valid.");
     if (!/^\d{2}:\d{2}$/.test(input.purchaseTime)) throw new BusinessError("Jam transaksi tidak valid.");
-    const pkg = await db.get("SELECT * FROM packages WHERE id=?", input.packageId) as
-      | { id: number; name: string; duration_months: number; price: number }
-      | undefined;
+    type Pkg = { id: number | null; name: string; duration_months: number; duration_days: number; price: number };
+    let pkg: Pkg | undefined;
+    if (!input.packageId) {
+      const d = Number(input.customDays);
+      if (!Number.isInteger(d) || d < 1 || d > 3660) throw new BusinessError("Durasi custom harus 1–3660 hari.");
+      pkg = { id: null, name: `Custom ${d} hari`, duration_months: 0, duration_days: d, price: input.price ?? 0 };
+    } else {
+      pkg = await db.get<Pkg>("SELECT * FROM packages WHERE id=?", input.packageId);
+    }
     if (!pkg) throw new BusinessError("Paket tidak ditemukan.");
     const price = input.price ?? pkg.price;
     if (!Number.isFinite(price) || price < 0) throw new BusinessError("Harga tidak valid.");
@@ -307,8 +346,9 @@ export async function createTransaction(db: DB, input: NewTransactionInput, toda
 
     const prev = customerId ? await latestPaidTransaction(db, customerId) : undefined;
     const holdsSlot = !!prev && prev.end_date! >= today;
-    // Pelanggan yang tidak sedang menempati slot ditolak bila ketiga slot masih terisi.
-    if (!holdsSlot && (await availableSlotIds(db, today)).length === 0) {
+    // Transaksi belum lunas dari pelanggan yang tidak sedang menempati slot ditolak bila ketiga slot masih terisi.
+    // (Transaksi lunas dicek saat penetapan slot, sehingga transaksi lama yang sudah selesai tetap bisa dicatat.)
+    if (!input.paid && !holdsSlot && (await availableSlotIds(db, today)).length === 0) {
       throw new BusinessError("Semua slot (3/3) masih terisi. Transaksi baru ditolak.");
     }
 
@@ -324,14 +364,15 @@ export async function createTransaction(db: DB, input: NewTransactionInput, toda
 
     const id = await nextTransactionId(db, input.purchaseDate);
     const now = nowJakarta();
-    await db.run(`INSERT INTO transactions (transaction_id, customer_id, slot_id, package_id, package_name, duration_months, price, type,
+    await db.run(`INSERT INTO transactions (transaction_id, customer_id, slot_id, package_id, package_name, duration_months, duration_days, price, type,
          purchase_date, purchase_time, payment_status, subscription_status, notes, created_at, updated_at)
-       VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, 'belum_lunas', 'menunggu_pembayaran', ?, ?, ?)`, 
+       VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, 'belum_lunas', 'menunggu_pembayaran', ?, ?, ?)`, 
       id,
       customerId,
       pkg.id,
       pkg.name,
       pkg.duration_months,
+      pkg.duration_days,
       Math.round(price),
       hasHistory ? "perpanjangan" : "baru",
       input.purchaseDate,
@@ -343,7 +384,13 @@ export async function createTransaction(db: DB, input: NewTransactionInput, toda
     await logAudit(db, "transaction", id, "create", `Transaksi ${hasHistory ? "perpanjangan" : "baru"} ${pkg.name}`);
 
     if (input.paid) {
-      await applyPayment(db, (await getTransaction(db, id))!, { paidDate: input.purchaseDate, paidTime: input.purchaseTime, slotId: input.slotId }, today);
+      await applyPayment(db, (await getTransaction(db, id))!, {
+        paidDate: input.purchaseDate,
+        paidTime: input.purchaseTime,
+        slotId: input.slotId,
+        startDate: input.startDate,
+        endDate: input.endDate,
+      }, today);
     }
     await syncStatuses(db, today);
     return id;

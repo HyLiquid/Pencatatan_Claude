@@ -5,7 +5,7 @@ import { financeSummary, reportDetail } from "@/lib/finance";
 import { resolvePeriod } from "@/lib/period";
 import { listTransactions } from "@/lib/queries";
 import { effectiveStatus } from "@/lib/subscription";
-import { todayJakarta } from "@/lib/time";
+import { formatDurasi, todayJakarta } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -64,9 +64,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ type
         name: "Riwayat",
         moneyCols: [5],
         rows: [
-          ["No. Transaksi", "Pelanggan", "Jenis", "Paket", "Durasi (bulan)", "Harga", "Tanggal Pembelian", "Jam", "Tanggal Bayar", "Mulai", "Berakhir", "Slot", "Status Pembayaran", "Status Langganan", "Catatan"],
+          ["No. Transaksi", "Pelanggan", "Jenis", "Paket", "Durasi", "Harga", "Tanggal Pembelian", "Jam", "Tanggal Bayar", "Mulai", "Berakhir", "Slot", "Status Pembayaran", "Status Langganan", "Catatan"],
           ...rows.map((t) => [
-            t.transaction_id, t.customer_name, t.type, t.package_name, t.duration_months, t.price, t.purchase_date, t.purchase_time,
+            t.transaction_id, t.customer_name, t.type, t.package_name, formatDurasi(t.duration_months, t.duration_days), t.price, t.purchase_date, t.purchase_time,
             t.paid_at, t.start_date, t.end_date, t.slot_id, t.payment_status === "lunas" ? "Lunas" : "Belum lunas",
             effectiveStatus(t, today), t.cancel_reason ? `Dibatalkan: ${t.cancel_reason}` : t.notes,
           ]),

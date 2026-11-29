@@ -17,16 +17,20 @@ import { addMonths } from "@/lib/time";
 import { resolvePeriod } from "@/lib/period";
 
 let db: DB;
-const PKG_1M = 1;
-const PKG_3M = 3;
+const PKG_1D = 1; // 1 Hari
+const PKG_1W = 3; // 1 Minggu Rp80.000
+const PKG_1M = 5; // 1 Bulan Rp200.000
 
-function buy(name: string, date: string, opts: { paid?: boolean; pkg?: number; customerId?: number; slotId?: number } = {}) {
+function buy(name: string, date: string, opts: { paid?: boolean; pkg?: number; customerId?: number; slotId?: number; price?: number; startDate?: string; endDate?: string } = {}) {
   return createTransaction(
     db,
     {
       customerId: opts.customerId,
       newCustomer: opts.customerId ? null : { name },
       packageId: opts.pkg ?? PKG_1M,
+      price: opts.price,
+      startDate: opts.startDate,
+      endDate: opts.endDate,
       purchaseDate: date,
       purchaseTime: "10:00",
       paid: opts.paid ?? true,
@@ -133,15 +137,81 @@ describe("keuangan", () => {
   it("HPP tidak bertambah karena perpanjangan & profit dihitung benar", async () => {
     const first = await buy("A", "2026-11-01", { pkg: PKG_1M });
     const cid = (await trx(first)).customer_id;
-    await buy("", "2026-11-20", { customerId: cid, pkg: PKG_3M });
+    await buy("", "2026-11-20", { customerId: cid, pkg: PKG_1W });
     await buy("B", "2026-11-03", { paid: false });
     await db.run("INSERT INTO hpp (account_name, period, amount, payment_date) VALUES ('Akun 1','2026-11',300000,'2026-11-01')");
     await db.run("INSERT INTO operational_expenses (expense_date, category, amount) VALUES ('2026-11-10','Internet',20000)");
     expect(await financeSummary(db, "2026-11-01", "2026-11-30")).toMatchObject({
-      income: 370000, hpp: 300000, opex: 20000, profit: 50000, total_transactions: 2, total_customers: 1,
+      income: 280000, hpp: 300000, opex: 20000, profit: -40000, total_transactions: 2, total_customers: 1,
     });
     await expect(
       db.run("INSERT INTO hpp (account_name, period, amount, payment_date) VALUES ('Akun 1','2026-11',300000,'2026-11-02')"),
     ).rejects.toThrow();
+  });
+});
+
+describe("paket harian, diskon, transaksi lama & import", () => {
+  it("paket hari/minggu dan harga diskon", async () => {
+    const a = await buy("A", "2026-11-29", { pkg: PKG_1D, price: 15000 });
+    expect(await trx(a)).toMatchObject({ start_date: "2026-11-29", end_date: "2026-11-30", price: 15000, package_name: "1 Hari" });
+    const b = await buy("B", "2026-11-29", { pkg: PKG_1W });
+    expect(await trx(b)).toMatchObject({ end_date: "2026-12-06", price: 80000 });
+    const c = await createTransaction(db, { newCustomer: { name: "C" }, packageId: 0, customDays: 5, price: 60000, purchaseDate: "2026-11-29", purchaseTime: "10:00", paid: true }, "2026-11-29");
+    expect(await trx(c)).toMatchObject({ package_name: "Custom 5 hari", end_date: "2026-12-04" });
+  });
+
+  it("transaksi lama yang sudah selesai bisa dicatat walau slot penuh", async () => {
+    await buy("A", "2026-11-20");
+    await buy("B", "2026-11-20");
+    await buy("C", "2026-11-20");
+    const today = "2026-11-29";
+    const old = await createTransaction(
+      db,
+      { newCustomer: { name: "Lama" }, packageId: PKG_1W, price: 70000, purchaseDate: "2026-10-01", purchaseTime: "00:00", paid: true, startDate: "2026-10-01", endDate: "2026-10-08" },
+      today,
+    );
+    expect(await trx(old)).toMatchObject({ start_date: "2026-10-01", end_date: "2026-10-08", subscription_status: "berakhir" });
+    expect(effectiveStatus(await trx(old), today)).toBe("berakhir");
+  });
+
+  it("import CSV (titik koma, tanggal dd/mm/yyyy, perpanjangan, error per baris)", async () => {
+    const csv = [
+      "nama;no_hp;paket;harga;tanggal_mulai;tanggal_berakhir;slot;catatan",
+      "Andi;0812;1 Bulan;200.000;01/10/2026;;1;",
+      "Andi;;1 Minggu;70000;31/10/2026;;;diskon",
+      "Budi;;5 hari;50000;2026-11-02;;2;",
+      "Citra;;paket aneh;10000;2026-11-02;;;",
+      "Dodi;;1 Hari;20000;2026-10-31;;1;bentrok dengan Andi",
+    ].join("\n");
+    const { importTransactions } = await import("@/lib/importer");
+    const r = await importTransactions(db, csv, "2026-11-29");
+    expect(r.imported).toBe(3);
+    expect(r.errors.map((e) => e.line)).toEqual([5, 6]);
+    const rows = await db.all<{ customer_name: string; type: string; start_date: string; end_date: string; slot_id: number; price: number }>(
+      "SELECT c.customer_name, t.type, t.start_date, t.end_date, t.slot_id, t.price FROM transactions t JOIN customers c USING(customer_id) ORDER BY t.start_date",
+    );
+    expect(rows).toEqual([
+      { customer_name: "Andi", type: "baru", start_date: "2026-10-01", end_date: "2026-10-31", slot_id: 1, price: 200000 },
+      { customer_name: "Andi", type: "perpanjangan", start_date: "2026-10-31", end_date: "2026-11-07", slot_id: 1, price: 70000 },
+      { customer_name: "Budi", type: "baru", start_date: "2026-11-02", end_date: "2026-11-07", slot_id: 2, price: 50000 },
+    ]);
+  });
+});
+
+describe("migrasi database lama", () => {
+  it("paket bulanan lama diganti paket baru & kolom ditambahkan", async () => {
+    const { createClient } = await import("@libsql/client");
+    const { initDb } = await import("@/db");
+    const client = createClient({ url: ":memory:" });
+    await client.executeMultiple(`
+      CREATE TABLE packages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, duration_months INTEGER NOT NULL CHECK (duration_months > 0), price INTEGER NOT NULL CHECK (price >= 0), is_active INTEGER NOT NULL DEFAULT 1);
+      INSERT INTO packages (name, duration_months, price) VALUES ('1 Bulan',1,100000),('2 Bulan',2,190000),('3 Bulan',3,270000);
+      CREATE TABLE transactions (transaction_id TEXT PRIMARY KEY, customer_id INTEGER NOT NULL, slot_id INTEGER, package_id INTEGER, package_name TEXT NOT NULL, duration_months INTEGER NOT NULL, price INTEGER NOT NULL, type TEXT NOT NULL, purchase_date TEXT NOT NULL, purchase_time TEXT NOT NULL, paid_at TEXT, start_date TEXT, end_date TEXT, payment_status TEXT NOT NULL, subscription_status TEXT NOT NULL, cancel_reason TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    `);
+    const m = await initDb(client);
+    const names = (await m.all<{ name: string }>("SELECT name FROM packages ORDER BY id")).map((p) => p.name);
+    expect(names).toEqual(["1 Hari", "3 Hari", "1 Minggu", "2 Minggu", "1 Bulan"]);
+    const id = await createTransaction(m, { newCustomer: { name: "X" }, packageId: 1, purchaseDate: "2026-11-29", purchaseTime: "10:00", paid: true }, "2026-11-29");
+    expect((await getTransaction(m, id))!.end_date).toBe("2026-11-30");
   });
 });
