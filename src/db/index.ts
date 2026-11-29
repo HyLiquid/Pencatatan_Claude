@@ -143,7 +143,7 @@ export async function initDb(client: Client, opts: { adminUsername?: string; adm
   if ((await count("slots")) === 0) {
     for (const i of [1, 2, 3]) await db.run("INSERT OR IGNORE INTO slots (slot_id, slot_name, status) VALUES (?, ?, 'tersedia')", i, `Slot ${i}`);
   }
-  await migrate(db);
+  await migrate(client, db);
   if ((await count("packages")) === 0) await seedPackages(db);
   if ((await count("users")) === 0 && opts.adminUsername && opts.adminPassword) {
     await db.run("INSERT OR IGNORE INTO users (username, password_hash) VALUES (?, ?)", opts.adminUsername, bcrypt.hashSync(opts.adminPassword, 10));
@@ -165,23 +165,56 @@ async function seedPackages(db: DB) {
     await db.run("INSERT INTO packages (name, duration_months, duration_days, price) VALUES (?, ?, ?, ?)", name, m, d, price);
 }
 
-/** Migrasi database lama (versi paket bulanan saja). */
-async function migrate(db: DB) {
-  const cols = async (t: string) => (await db.all<{ name: string }>(`PRAGMA table_info(${t})`)).map((c) => c.name);
-  const pkgSql = (await db.get<{ sql: string }>("SELECT sql FROM sqlite_master WHERE name='packages'"))?.sql ?? "";
-  if (!pkgSql.includes("duration_days")) {
-    await db.run("ALTER TABLE packages RENAME TO packages_old");
-    await db.run(`CREATE TABLE packages (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
-      duration_months INTEGER NOT NULL DEFAULT 0 CHECK (duration_months >= 0),
-      duration_days INTEGER NOT NULL DEFAULT 0 CHECK (duration_days >= 0),
-      price INTEGER NOT NULL CHECK (price >= 0), is_active INTEGER NOT NULL DEFAULT 1)`);
-    await db.run("INSERT INTO packages (id, name, duration_months, duration_days, price, is_active) SELECT id, name, duration_months, 0, price, is_active FROM packages_old");
-    await db.run("DROP TABLE packages_old");
+/** Ambil pernyataan CREATE TABLE dari SCHEMA. */
+function createStmt(table: string) {
+  const m = SCHEMA.match(new RegExp(`CREATE TABLE IF NOT EXISTS ${table} \\([\\s\\S]*?\\n\\);`));
+  if (!m) throw new Error(`schema ${table} tidak ditemukan`);
+  return m[0];
+}
+
+/**
+ * Bangun ulang tabel sesuai SCHEMA terbaru, menyalin kolom yang sama.
+ * foreign_keys dimatikan & legacy_alter_table dinyalakan agar referensi tabel lain tidak ikut berubah.
+ */
+async function rebuildTable(client: Client, db: DB, table: string) {
+  const oldCols = (await db.all<{ name: string }>(`PRAGMA table_info(${table})`)).map((c) => c.name);
+  const tmp = `${table}__new`;
+  const create = createStmt(table).replace(`CREATE TABLE IF NOT EXISTS ${table} (`, `CREATE TABLE ${tmp} (`);
+  const fk = (await db.get<{ foreign_keys: number }>("PRAGMA foreign_keys"))?.foreign_keys ? 1 : 0;
+  await client.executeMultiple(`DROP TABLE IF EXISTS ${tmp}; ${create}`);
+  const newCols = (await db.all<{ name: string }>(`PRAGMA table_info(${tmp})`)).map((c) => c.name);
+  const cols = newCols.filter((c) => oldCols.includes(c)).join(", ");
+  await client.executeMultiple(`
+    PRAGMA foreign_keys=OFF;
+    PRAGMA legacy_alter_table=ON;
+    INSERT INTO ${tmp} (${cols}) SELECT ${cols} FROM ${table};
+    DROP TABLE ${table};
+    ALTER TABLE ${tmp} RENAME TO ${table};
+    PRAGMA legacy_alter_table=OFF;
+    PRAGMA foreign_keys=${fk ? "ON" : "OFF"};
+  `);
+}
+
+/** Migrasi database lama (versi paket bulanan saja) + perbaikan migrasi sebelumnya yang gagal. */
+async function migrate(client: Client, db: DB) {
+  const sqlOf = async (t: string) => (await db.get<{ sql: string }>("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", t))?.sql ?? "";
+
+  if (!(await sqlOf("packages")).includes("duration_days")) await rebuildTable(client, db, "packages");
+
+  const trxSql = await sqlOf("transactions");
+  // Rebuild jika kolom duration_days belum ada, atau referensinya rusak ke "packages_old" (bug migrasi versi sebelumnya).
+  if (!trxSql.includes("duration_days") || trxSql.includes("packages_old")) await rebuildTable(client, db, "transactions");
+
+  if (await sqlOf("packages_old")) {
+    // Sisa migrasi lama: pindahkan paket bila tabel baru kosong, lalu hapus.
+    const n = (await db.get<{ c: number }>("SELECT COUNT(*) c FROM packages"))?.c ?? 0;
+    if (n === 0)
+      await db.run("INSERT INTO packages (id, name, duration_months, duration_days, price, is_active) SELECT id, name, duration_months, 0, price, is_active FROM packages_old");
+    const fk = (await db.get<{ foreign_keys: number }>("PRAGMA foreign_keys"))?.foreign_keys ? "ON" : "OFF";
+    await client.executeMultiple(`PRAGMA foreign_keys=OFF; DROP TABLE packages_old; PRAGMA foreign_keys=${fk};`);
   }
-  if (!(await cols("transactions")).includes("duration_days")) {
-    await db.run("ALTER TABLE transactions ADD COLUMN duration_days INTEGER NOT NULL DEFAULT 0");
-  }
+  await client.executeMultiple(SCHEMA); // pulihkan index yang ikut terhapus
+
   // Ganti paket contoh lama (1/2/3 bulan) dengan paket default baru jika belum ada transaksi.
   const pk = await db.all<{ name: string; price: number }>("SELECT name, price FROM packages ORDER BY id");
   const oldDefault = pk.length === 3 && pk.map((p) => `${p.name}:${p.price}`).join(",") === "1 Bulan:100000,2 Bulan:190000,3 Bulan:270000";
@@ -200,7 +233,9 @@ export async function openDb(url: string, authToken?: string, opts?: { adminUser
 }
 
 function defaultUrl() {
-  if (process.env.TURSO_DATABASE_URL) return process.env.TURSO_DATABASE_URL;
+  if (process.env.TURSO_DATABASE_URL) return process.env.TURSO_DATABASE_URL.trim();
+  if (process.env.VERCEL)
+    throw new Error("TURSO_DATABASE_URL belum diisi di Vercel (Settings → Environment Variables), lalu Redeploy.");
   const p = path.resolve(process.env.DATABASE_PATH || "./data/app.db");
   fs.mkdirSync(path.dirname(p), { recursive: true });
   return "file:" + p;
@@ -210,7 +245,7 @@ const g = globalThis as unknown as { __db?: Promise<DB> };
 
 export function getDb(): Promise<DB> {
   if (!g.__db) {
-    g.__db = openDb(defaultUrl(), process.env.TURSO_AUTH_TOKEN, {
+    g.__db = openDb(defaultUrl(), process.env.TURSO_AUTH_TOKEN?.trim(), {
       adminUsername: process.env.ADMIN_USERNAME || "admin",
       adminPassword: process.env.ADMIN_PASSWORD || "admin123",
     }).catch((e) => {
