@@ -1,9 +1,52 @@
-import Database from "better-sqlite3";
+import { createClient, type Client, type InArgs, type Transaction as LibsqlTx } from "@libsql/client";
 import bcrypt from "bcryptjs";
 import fs from "node:fs";
 import path from "node:path";
 
-export type DB = Database.Database;
+type Arg = string | number | null;
+type Executor = Pick<Client, "execute"> | Pick<LibsqlTx, "execute">;
+
+/** Pembungkus kecil di atas libSQL (Turso / file SQLite lokal). */
+export interface DB {
+  get<T>(sql: string, ...args: Arg[]): Promise<T | undefined>;
+  all<T>(sql: string, ...args: Arg[]): Promise<T[]>;
+  run(sql: string, ...args: Arg[]): Promise<{ lastInsertRowid: number; changes: number }>;
+  /** Jalankan fn dalam satu transaksi tulis (atomik). Di dalam transaksi, fn menerima DB yang sama. */
+  tx<T>(fn: (db: DB) => Promise<T>): Promise<T>;
+}
+
+function wrap(exec: Executor, client: Client | null): DB {
+  const q = async (sql: string, args: Arg[]) => exec.execute({ sql, args: args as InArgs });
+  const plain = (r: Awaited<ReturnType<typeof q>>) =>
+    r.rows.map((row) => Object.fromEntries(r.columns.map((c) => [c, row[c]])));
+  const db: DB = {
+    async get<T>(sql: string, ...args: Arg[]) {
+      return plain(await q(sql, args))[0] as T | undefined;
+    },
+    async all<T>(sql: string, ...args: Arg[]) {
+      return plain(await q(sql, args)) as T[];
+    },
+    async run(sql: string, ...args: Arg[]) {
+      const r = await q(sql, args);
+      return { lastInsertRowid: Number(r.lastInsertRowid ?? 0), changes: r.rowsAffected };
+    },
+    async tx<T>(fn: (db: DB) => Promise<T>) {
+      if (!client) return fn(db); // sudah di dalam transaksi
+      const t = await client.transaction("write");
+      try {
+        const out = await fn(wrap(t, null));
+        await t.commit();
+        return out;
+      } catch (e) {
+        await t.rollback().catch(() => {});
+        throw e;
+      } finally {
+        t.close();
+      }
+    },
+  };
+  return db;
+}
 
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -91,48 +134,46 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 );
 `;
 
-export function initDb(db: DB, opts: { adminUsername?: string; adminPassword?: string } = {}) {
-  db.pragma("journal_mode = WAL");
-  db.pragma("foreign_keys = ON");
-  db.exec(SCHEMA);
-
-  const slotCount = (db.prepare("SELECT COUNT(*) c FROM slots").get() as { c: number }).c;
-  if (slotCount === 0) {
-    const ins = db.prepare("INSERT INTO slots (slot_id, slot_name, status) VALUES (?, ?, 'tersedia')");
-    for (const i of [1, 2, 3]) ins.run(i, `Slot ${i}`);
+export async function initDb(client: Client, opts: { adminUsername?: string; adminPassword?: string } = {}) {
+  await client.executeMultiple(SCHEMA);
+  const db = wrap(client, client);
+  const count = async (t: string) => ((await db.get<{ c: number }>(`SELECT COUNT(*) c FROM ${t}`))?.c ?? 0);
+  if ((await count("slots")) === 0) {
+    for (const i of [1, 2, 3]) await db.run("INSERT OR IGNORE INTO slots (slot_id, slot_name, status) VALUES (?, ?, 'tersedia')", i, `Slot ${i}`);
   }
-  const pkgCount = (db.prepare("SELECT COUNT(*) c FROM packages").get() as { c: number }).c;
-  if (pkgCount === 0) {
-    const ins = db.prepare("INSERT INTO packages (name, duration_months, price) VALUES (?, ?, ?)");
-    ins.run("1 Bulan", 1, 100000);
-    ins.run("2 Bulan", 2, 190000);
-    ins.run("3 Bulan", 3, 270000);
+  if ((await count("packages")) === 0) {
+    await db.run("INSERT INTO packages (name, duration_months, price) VALUES ('1 Bulan', 1, 100000), ('2 Bulan', 2, 190000), ('3 Bulan', 3, 270000)");
   }
-  const userCount = (db.prepare("SELECT COUNT(*) c FROM users").get() as { c: number }).c;
-  if (userCount === 0 && opts.adminUsername && opts.adminPassword) {
-    db.prepare("INSERT INTO users (username, password_hash) VALUES (?, ?)").run(
-      opts.adminUsername,
-      bcrypt.hashSync(opts.adminPassword, 10),
-    );
+  if ((await count("users")) === 0 && opts.adminUsername && opts.adminPassword) {
+    await db.run("INSERT OR IGNORE INTO users (username, password_hash) VALUES (?, ?)", opts.adminUsername, bcrypt.hashSync(opts.adminPassword, 10));
   }
+  return db;
 }
 
-export function dbPath() {
-  return path.resolve(process.env.DATABASE_PATH || "./data/app.db");
+/** Buat koneksi baru (dipakai juga oleh unit test dengan url ":memory:"). */
+export async function openDb(url: string, authToken?: string, opts?: { adminUsername?: string; adminPassword?: string }) {
+  const client = createClient({ url, authToken });
+  return initDb(client, opts);
 }
 
-const g = globalThis as unknown as { __db?: DB };
+function defaultUrl() {
+  if (process.env.TURSO_DATABASE_URL) return process.env.TURSO_DATABASE_URL;
+  const p = path.resolve(process.env.DATABASE_PATH || "./data/app.db");
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  return "file:" + p;
+}
 
-export function getDb(): DB {
+const g = globalThis as unknown as { __db?: Promise<DB> };
+
+export function getDb(): Promise<DB> {
   if (!g.__db) {
-    const p = dbPath();
-    fs.mkdirSync(path.dirname(p), { recursive: true });
-    const db = new Database(p);
-    initDb(db, {
+    g.__db = openDb(defaultUrl(), process.env.TURSO_AUTH_TOKEN, {
       adminUsername: process.env.ADMIN_USERNAME || "admin",
       adminPassword: process.env.ADMIN_PASSWORD || "admin123",
+    }).catch((e) => {
+      g.__db = undefined;
+      throw e;
     });
-    g.__db = db;
   }
   return g.__db;
 }

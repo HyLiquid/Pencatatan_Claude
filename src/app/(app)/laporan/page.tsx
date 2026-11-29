@@ -8,11 +8,11 @@ type SP = { periode?: string; tanggal?: string; from?: string; to?: string };
 
 export default async function LaporanPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
-  const db = getDb();
+  const db = await getDb();
   const today = todayJakarta();
   const p = resolvePeriod(sp.periode ?? "bulanan", sp.tanggal || today, sp.from, sp.to);
-  const s = financeSummary(db, p.from, p.to);
-  const rows = reportDetail(db, p.from, p.to);
+  const s = (await financeSummary(db, p.from, p.to));
+  const rows = (await reportDetail(db, p.from, p.to));
   const qs = new URLSearchParams({ periode: p.type, tanggal: sp.tanggal || today, from: p.from, to: p.to }).toString();
 
   return (

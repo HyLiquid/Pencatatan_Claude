@@ -70,23 +70,17 @@ function ExpenseFields({ e, today }: { e?: Exp; today: string }) {
 
 export default async function KeuanganPage({ searchParams }: { searchParams: Promise<{ bulan?: string }> }) {
   const { bulan } = await searchParams;
-  const db = getDb();
+  const db = await getDb();
   const today = todayJakarta();
   const ref = bulan && /^\d{4}-\d{2}$/.test(bulan) ? `${bulan}-01` : today;
   const p = resolvePeriod("bulanan", ref);
-  const s = financeSummary(db, p.from, p.to);
-  const hpp = db.prepare("SELECT * FROM hpp WHERE payment_date BETWEEN ? AND ? ORDER BY payment_date DESC").all(p.from, p.to) as Hpp[];
-  const exp = db
-    .prepare("SELECT * FROM operational_expenses WHERE expense_date BETWEEN ? AND ? ORDER BY expense_date DESC")
-    .all(p.from, p.to) as Exp[];
-  const income = db
-    .prepare(
-      `SELECT t.transaction_id, c.customer_name, t.package_name, t.type, t.price, t.paid_at FROM transactions t
+  const s = (await financeSummary(db, p.from, p.to));
+  const hpp = await db.all("SELECT * FROM hpp WHERE payment_date BETWEEN ? AND ? ORDER BY payment_date DESC", p.from, p.to) as Hpp[];
+  const exp = await db.all("SELECT * FROM operational_expenses WHERE expense_date BETWEEN ? AND ? ORDER BY expense_date DESC", p.from, p.to) as Exp[];
+  const income = await db.all(`SELECT t.transaction_id, c.customer_name, t.package_name, t.type, t.price, t.paid_at FROM transactions t
        JOIN customers c ON c.customer_id=t.customer_id
        WHERE t.payment_status='lunas' AND t.subscription_status!='dibatalkan' AND substr(t.paid_at,1,10) BETWEEN ? AND ?
-       ORDER BY t.paid_at DESC`,
-    )
-    .all(p.from, p.to) as { transaction_id: string; customer_name: string; package_name: string; type: string; price: number; paid_at: string }[];
+       ORDER BY t.paid_at DESC`, p.from, p.to) as { transaction_id: string; customer_name: string; package_name: string; type: string; price: number; paid_at: string }[];
 
   return (
     <>

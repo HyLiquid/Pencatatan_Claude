@@ -9,14 +9,14 @@ import { TransactionTable } from "@/components/transactions";
 
 export default async function TransaksiPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab = "semua" } = await searchParams;
-  const db = getDb();
+  const db = await getDb();
   const today = todayJakarta();
-  const freeSlots = availableSlotIds(db, today);
-  const customers = listCustomers(db, today);
-  const packages = activePackages(db);
+  const freeSlots = (await availableSlotIds(db, today));
+  const customers = (await listCustomers(db, today));
+  const packages = (await activePackages(db));
   const status = tab === "belum_lunas" ? "belum_lunas" : tab === "aktif" ? "aktif" : undefined;
-  const rows = listTransactions(db, { status, limit: 200 }, today);
-  const pendingCount = listTransactions(db, { status: "belum_lunas" }, today).length;
+  const rows = (await listTransactions(db, { status, limit: 200 }, today));
+  const pendingCount = (await listTransactions(db, { status: "belum_lunas" }, today)).length;
 
   return (
     <>

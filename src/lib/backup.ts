@@ -1,19 +1,11 @@
-import fs from "node:fs";
-import path from "node:path";
 import type { DB } from "@/db";
 
-const TABLES = ["customers", "slots", "packages", "transactions", "subscription_history", "hpp", "operational_expenses", "audit_logs"];
+export const BACKUP_TABLES = ["customers", "slots", "packages", "transactions", "subscription_history", "hpp", "operational_expenses", "audit_logs"];
 
-/** Salin database secara konsisten (aman saat aplikasi berjalan) ke file tujuan. */
-export function backupDbTo(db: DB, file: string) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  if (fs.existsSync(file)) fs.unlinkSync(file);
-  db.prepare("VACUUM INTO ?").run(file);
-}
-
-export function exportJson(db: DB) {
+/** Ekspor seluruh data ke objek JSON (untuk arsip/pemulihan). */
+export async function exportJson(db: DB) {
   const out: Record<string, unknown[]> = {};
-  for (const t of TABLES) out[t] = db.prepare(`SELECT * FROM ${t}`).all();
+  for (const t of BACKUP_TABLES) out[t] = await db.all(`SELECT * FROM ${t}`);
   return out;
 }
 

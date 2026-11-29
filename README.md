@@ -2,9 +2,28 @@
 
 Dashboard web untuk mengelola transaksi pelanggan, 3 slot, masa berlaku langganan, HPP, biaya operasional, dan laporan keuangan usaha Claude Sharing.
 
-**Stack:** Next.js 15 (App Router, Server Actions) · TypeScript · Tailwind CSS · SQLite (`better-sqlite3`) · Zona waktu Asia/Jakarta.
+**Stack:** Next.js 15 (App Router, Server Actions) · TypeScript · Tailwind CSS · libSQL/Turso (SQLite) · Zona waktu Asia/Jakarta.
 
-## Menjalankan
+## Deploy gratis: Vercel + Turso
+
+1. **Buat database Turso** di https://turso.tech (login dengan GitHub) → *Create Database*.
+   Salin **Database URL** (`libsql://...turso.io`) dan buat **token** (*Generate Token*).
+2. **Import proyek di Vercel**: https://vercel.com/new → pilih repo `Pencatatan_Claude`.
+3. Sebelum *Deploy*, buka **Environment Variables** dan isi:
+
+   | Nama | Isi |
+   |---|---|
+   | `TURSO_DATABASE_URL` | URL database dari Turso |
+   | `TURSO_AUTH_TOKEN` | token dari Turso |
+   | `AUTH_SECRET` | string acak panjang (min. 32 karakter) |
+   | `ADMIN_USERNAME` | username login |
+   | `ADMIN_PASSWORD` | password login awal |
+
+4. Klik **Deploy**. Tabel dan akun admin dibuat otomatis saat halaman pertama dibuka.
+
+Setiap `git push` ke GitHub akan otomatis di-deploy ulang oleh Vercel.
+
+## Menjalankan di komputer sendiri
 
 ```bash
 npm install
@@ -13,7 +32,7 @@ npm run build
 npm start                 # http://localhost:3000
 ```
 
-Mode pengembangan: `npm run dev`. Database dibuat otomatis di `data/app.db` saat pertama dijalankan, berisi 3 slot, paket default (1/2/3 bulan), dan akun pemilik dari `.env` (default `admin` / `admin123` — segera ganti di menu Pengaturan).
+Mode pengembangan: `npm run dev`. Jika `TURSO_DATABASE_URL` kosong, database dibuat otomatis di `data/app.db`, berisi 3 slot, paket default (1/2/3 bulan), dan akun pemilik dari `.env` (default `admin` / `admin123` — segera ganti di menu Pengaturan).
 
 > Cookie login memakai flag `Secure` di mode produksi, jadi akses lewat HTTPS. Untuk uji coba lokal tanpa HTTPS jalankan dengan `INSECURE_COOKIE=1`.
 
@@ -43,12 +62,9 @@ Mode pengembangan: `npm run dev`. Database dibuat otomatis di `data/app.db` saat
 
 ## Backup
 
-- Dari aplikasi: **Pengaturan → Unduh backup (.db / JSON)**.
-- Di server: `npm run backup` menyimpan salinan ke `data/backups/` (menyimpan 30 terbaru; atur `BACKUP_DIR`, `BACKUP_KEEP`). Contoh cron harian pukul 01.00:
-  ```
-  0 1 * * * cd /path/claude-sharing && npm run backup
-  ```
-- Pemulihan: hentikan aplikasi, ganti `data/app.db` dengan file backup, jalankan lagi.
+- Dari aplikasi: **Pengaturan → Unduh backup (JSON)**.
+- Dari komputer: `npm run backup` menyimpan JSON ke `data/backups/` (memakai database di `.env`).
+- Turso juga menyimpan riwayat database otomatis (lihat dashboard Turso).
 
 ## Pengujian
 

@@ -40,13 +40,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ type
   const { type } = await params;
   const sp = req.nextUrl.searchParams;
   const format = sp.get("format") === "xlsx" ? "xlsx" : "csv";
-  const db = getDb();
+  const db = await getDb();
   const today = todayJakarta();
   let filename: string;
   let sheets: { name: string; rows: Cell[][]; moneyCols?: number[] }[];
 
   if (type === "riwayat") {
-    const rows = listTransactions(
+    const rows = (await listTransactions(
       db,
       {
         q: sp.get("q") || undefined,
@@ -57,7 +57,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ type
         slot: sp.get("slot") || undefined,
       },
       today,
-    );
+    ));
     filename = `riwayat-pembelian-${today}`;
     sheets = [
       {
@@ -75,8 +75,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ type
     ];
   } else if (type === "laporan") {
     const p = resolvePeriod(sp.get("periode") ?? "bulanan", sp.get("tanggal") || today, sp.get("from") ?? undefined, sp.get("to") ?? undefined);
-    const s = financeSummary(db, p.from, p.to);
-    const detail = reportDetail(db, p.from, p.to);
+    const s = (await financeSummary(db, p.from, p.to));
+    const detail = (await reportDetail(db, p.from, p.to));
     filename = `laporan-${p.type}-${p.from}_${p.to}`;
     sheets = [
       {

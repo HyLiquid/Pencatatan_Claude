@@ -7,9 +7,9 @@ import { expiringToday } from "@/lib/subscription";
 
 export default async function PelangganPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
   const { q = "", status = "" } = await searchParams;
-  const db = getDb();
+  const db = await getDb();
   const today = todayJakarta();
-  const rows = listCustomers(db, today).filter(
+  const rows = (await listCustomers(db, today)).filter(
     (c) =>
       (!q || c.customer_name.toLowerCase().includes(q.toLowerCase()) || (c.phone_number ?? "").includes(q)) &&
       (!status || c.status === status),
@@ -22,7 +22,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
         actions={<Link href="/transaksi?baru=1" className="btn-primary">+ Transaksi baru</Link>}
       />
       <div className="mb-4">
-        <ExpiryAlert items={expiringToday(db, today)} />
+        <ExpiryAlert items={(await expiringToday(db, today))} />
       </div>
       <form className="mb-4 flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder="Cari nama / no. HP" className="input max-w-xs" />

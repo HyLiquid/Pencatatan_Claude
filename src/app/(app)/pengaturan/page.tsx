@@ -33,11 +33,11 @@ function PackageFields({ p }: { p?: Pkg }) {
   );
 }
 
-export default function PengaturanPage() {
-  const db = getDb();
-  const packages = db.prepare("SELECT * FROM packages ORDER BY duration_months").all() as Pkg[];
-  const slots = db.prepare("SELECT * FROM slots ORDER BY slot_id").all() as { slot_id: number; slot_name: string }[];
-  const logs = db.prepare("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 50").all() as {
+export default async function PengaturanPage() {
+  const db = await getDb();
+  const packages = await db.all("SELECT * FROM packages ORDER BY duration_months") as Pkg[];
+  const slots = await db.all("SELECT * FROM slots ORDER BY slot_id") as { slot_id: number; slot_name: string }[];
+  const logs = await db.all("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 50") as {
     id: number; entity: string; entity_id: string; action: string; summary: string; created_at: string;
   }[];
 
@@ -98,14 +98,11 @@ export default function PengaturanPage() {
         <section className="card space-y-3 p-5">
           <h2 className="font-semibold text-slate-900">Backup data</h2>
           <p className="text-sm text-slate-600">
-            Unduh salinan lengkap database secara berkala. File <code>.db</code> dapat dipulihkan dengan menggantikan
-            <code> data/app.db</code>; file JSON berguna untuk arsip atau migrasi.
+            Unduh salinan lengkap seluruh data (pelanggan, transaksi, HPP, biaya, log) dalam format JSON secara berkala.
+            Database Turso juga menyimpan cadangan otomatis di dashboard Turso.
           </p>
-          <div className="flex flex-wrap gap-2">
-            <a href="/api/backup?format=db" className="btn-primary">Unduh backup (.db)</a>
-            <a href="/api/backup?format=json" className="btn-secondary">Unduh JSON</a>
-          </div>
-          <p className="text-xs text-slate-500">Backup otomatis di server: jadwalkan <code>npm run backup</code> (cron) — lihat README.</p>
+          <a href="/api/backup" className="btn-primary">Unduh backup (JSON)</a>
+          <p className="text-xs text-slate-500">Dari komputer: <code>npm run backup</code> menyimpan file ke <code>data/backups/</code>.</p>
         </section>
 
         <section className="space-y-3">

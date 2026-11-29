@@ -12,7 +12,7 @@ export interface TrxFilter {
   limit?: number;
 }
 
-export function listTransactions(db: DB, f: TrxFilter, today: string): TrxRow[] {
+export async function listTransactions(db: DB, f: TrxFilter, today: string): Promise<TrxRow[]> {
   const where: string[] = [];
   const params: (string | number)[] = [];
   if (f.q) {
@@ -61,17 +61,17 @@ export function listTransactions(db: DB, f: TrxFilter, today: string): TrxRow[] 
     ${where.length ? "WHERE " + where.join(" AND ") : ""}
     ORDER BY t.purchase_date DESC, t.purchase_time DESC, t.transaction_id DESC
     ${f.limit ? `LIMIT ${Math.floor(f.limit)}` : ""}`;
-  return db.prepare(sql).all(...params) as TrxRow[];
+  return db.all<TrxRow>(sql, ...params);
 }
 
-export function packageNames(db: DB): string[] {
-  return (db.prepare("SELECT DISTINCT package_name n FROM transactions UNION SELECT name FROM packages ORDER BY 1").all() as { n: string }[]).map(
+export async function packageNames(db: DB): Promise<string[]> {
+  return ((await db.all("SELECT DISTINCT package_name n FROM transactions UNION SELECT name FROM packages ORDER BY 1") as { n: string }[])).map(
     (r) => r.n,
   );
 }
 
-export function activePackages(db: DB) {
-  return db.prepare("SELECT id, name, duration_months, price FROM packages WHERE is_active=1 ORDER BY duration_months").all() as {
+export async function activePackages(db: DB) {
+  return await db.all("SELECT id, name, duration_months, price FROM packages WHERE is_active=1 ORDER BY duration_months") as {
     id: number;
     name: string;
     duration_months: number;

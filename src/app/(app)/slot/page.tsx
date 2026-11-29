@@ -5,17 +5,13 @@ import { PageHeader } from "@/components/ui";
 import { SlotCards } from "@/components/slots";
 import { TransactionTable, type TrxRow } from "@/components/transactions";
 
-export default function SlotPage() {
-  const db = getDb();
+export default async function SlotPage() {
+  const db = await getDb();
   const today = todayJakarta();
-  const slots = getSlotsOverview(db, today);
-  const upcoming = db
-    .prepare(
-      `SELECT t.*, c.customer_name FROM transactions t JOIN customers c ON c.customer_id=t.customer_id
+  const slots = (await getSlotsOverview(db, today));
+  const upcoming = await db.all(`SELECT t.*, c.customer_name FROM transactions t JOIN customers c ON c.customer_id=t.customer_id
        WHERE t.payment_status='lunas' AND t.subscription_status!='dibatalkan' AND t.end_date >= ?
-       ORDER BY t.slot_id, t.start_date`,
-    )
-    .all(today) as TrxRow[];
+       ORDER BY t.slot_id, t.start_date`, today) as TrxRow[];
   return (
     <>
       <PageHeader title="Manajemen Slot" subtitle={`Kapasitas tetap 3 slot · status per ${formatTanggal(today)}`} />

@@ -23,10 +23,10 @@ function Brand() {
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const db = getDb();
+  const db = await getDb();
   const today = todayJakarta();
-  syncStatuses(db, today);
-  const alerts = expiringToday(db, today);
+  (await syncStatuses(db, today));
+  const alerts = (await expiringToday(db, today));
 
   const sidebar = (
     <div className="flex h-full flex-col">

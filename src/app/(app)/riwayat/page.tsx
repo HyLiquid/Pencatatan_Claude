@@ -9,9 +9,9 @@ type SP = { q?: string; from?: string; to?: string; package?: string; status?: s
 
 export default async function RiwayatPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
-  const db = getDb();
+  const db = await getDb();
   const today = todayJakarta();
-  const rows = listTransactions(db, sp, today);
+  const rows = (await listTransactions(db, sp, today));
   const qs = new URLSearchParams(Object.entries(sp).filter(([, v]) => v) as [string, string][]).toString();
   const paidTotal = rows.filter((r) => r.payment_status === "lunas" && r.subscription_status !== "dibatalkan").reduce((s, r) => s + r.price, 0);
 
@@ -44,7 +44,7 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
           <label className="label">Paket</label>
           <select name="package" defaultValue={sp.package ?? ""} className="input">
             <option value="">Semua</option>
-            {packageNames(db).map((p) => <option key={p}>{p}</option>)}
+            {(await packageNames(db)).map((p) => <option key={p}>{p}</option>)}
           </select>
         </div>
         <div>
@@ -73,7 +73,7 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
           </p>
         </div>
       </form>
-      <TransactionTable rows={rows} freeSlots={availableSlotIds(db, today)} today={today} />
+      <TransactionTable rows={rows} freeSlots={(await availableSlotIds(db, today))} today={today} />
     </>
   );
 }

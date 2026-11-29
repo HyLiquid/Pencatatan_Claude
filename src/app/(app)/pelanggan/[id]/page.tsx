@@ -11,15 +11,13 @@ import { TransactionTable } from "@/components/transactions";
 
 export default async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const db = getDb();
+  const db = await getDb();
   const today = todayJakarta();
-  const all = listCustomers(db, today);
+  const all = (await listCustomers(db, today));
   const c = all.find((x) => x.customer_id === Number(id));
   if (!c) notFound();
-  const trx = listTransactions(db, { customerId: c.customer_id }, today);
-  const history = db
-    .prepare("SELECT * FROM subscription_history WHERE customer_id=? ORDER BY new_start_date DESC")
-    .all(c.customer_id) as {
+  const trx = (await listTransactions(db, { customerId: c.customer_id }, today));
+  const history = await db.all("SELECT * FROM subscription_history WHERE customer_id=? ORDER BY new_start_date DESC", c.customer_id) as {
     history_id: number;
     transaction_id: string;
     slot_id: number;
@@ -28,13 +26,9 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
     new_end_date: string;
     created_at: string;
   }[];
-  const logs = db
-    .prepare(
-      `SELECT * FROM audit_logs WHERE (entity='customer' AND entity_id=?) OR (entity='transaction' AND entity_id IN
-        (SELECT transaction_id FROM transactions WHERE customer_id=?)) ORDER BY id DESC LIMIT 30`,
-    )
-    .all(String(c.customer_id), c.customer_id) as { id: number; entity_id: string; action: string; summary: string; created_at: string }[];
-  const freeSlots = availableSlotIds(db, today);
+  const logs = await db.all(`SELECT * FROM audit_logs WHERE (entity='customer' AND entity_id=?) OR (entity='transaction' AND entity_id IN
+        (SELECT transaction_id FROM transactions WHERE customer_id=?)) ORDER BY id DESC LIMIT 30`, String(c.customer_id), c.customer_id) as { id: number; entity_id: string; action: string; summary: string; created_at: string }[];
+  const freeSlots = (await availableSlotIds(db, today));
 
   return (
     <>
@@ -64,7 +58,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
             <Modal trigger={c.status === "belum_ada" ? "Beli paket" : "Perpanjang"} triggerClassName="btn-primary" title={`Perpanjang – ${c.customer_name}`} wide>
               <ActionForm action={createTransactionAction} submitLabel="Simpan perpanjangan">
                 <TransactionFields
-                  packages={activePackages(db)}
+                  packages={(await activePackages(db))}
                   customers={[{ customer_id: c.customer_id, customer_name: c.customer_name, phone_number: c.phone_number, status: c.status, slot_id: c.slot_id, end_date: c.end_date }]}
                   freeSlots={freeSlots}
                   today={today}

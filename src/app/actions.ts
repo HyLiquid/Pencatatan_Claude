@@ -31,10 +31,10 @@ const int = (f: FormData, k: string) => {
   return v === "" ? null : Number(v);
 };
 
-async function run(fn: () => string | void): Promise<ActionState> {
+async function run(fn: () => Promise<string | void>): Promise<ActionState> {
   await requireUser();
   try {
-    const message = fn() || "Tersimpan.";
+    const message = (await fn()) || "Tersimpan.";
     revalidatePath("/", "layout");
     return { ok: true, message, ts: Date.now() };
   } catch (e) {
@@ -62,9 +62,7 @@ function requireDate(d: string, label = "Tanggal") {
 export async function loginAction(_: ActionState, f: FormData): Promise<ActionState> {
   const username = str(f, "username");
   const password = String(f.get("password") ?? "");
-  const row = getDb().prepare("SELECT * FROM users WHERE username=?").get(username) as
-    | { username: string; password_hash: string }
-    | undefined;
+  const row = await (await getDb()).get<{ username: string; password_hash: string }>("SELECT * FROM users WHERE username=?", username);
   if (!row || !bcrypt.compareSync(password, row.password_hash)) {
     return { ok: false, error: "Username atau password salah." };
   }
@@ -79,16 +77,16 @@ export async function logoutAction() {
 
 export async function changePasswordAction(_: ActionState, f: FormData): Promise<ActionState> {
   const user = await requireUser();
-  return run(() => {
-    const db = getDb();
-    const row = db.prepare("SELECT * FROM users WHERE username=?").get(user) as { password_hash: string } | undefined;
+  return run(async () => {
+    const db = await getDb();
+    const row = await db.get("SELECT * FROM users WHERE username=?", user) as { password_hash: string } | undefined;
     if (!row || !bcrypt.compareSync(String(f.get("current") ?? ""), row.password_hash))
       throw new BusinessError("Password lama salah.");
     const next = String(f.get("next") ?? "");
     if (next.length < 6) throw new BusinessError("Password baru minimal 6 karakter.");
     if (next !== String(f.get("confirm") ?? "")) throw new BusinessError("Konfirmasi password tidak sama.");
-    db.prepare("UPDATE users SET password_hash=? WHERE username=?").run(bcrypt.hashSync(next, 10), user);
-    logAudit(db, "user", user, "edit", "Password diganti");
+    await db.run("UPDATE users SET password_hash=? WHERE username=?", bcrypt.hashSync(next, 10), user);
+    (await logAudit(db, "user", user, "edit", "Password diganti"));
     return "Password berhasil diganti.";
   });
 }
@@ -96,10 +94,10 @@ export async function changePasswordAction(_: ActionState, f: FormData): Promise
 // ------------------------------------------------------------------ transaksi
 
 export async function createTransactionAction(_: ActionState, f: FormData): Promise<ActionState> {
-  return run(() => {
+  return run(async () => {
     const mode = str(f, "customer_mode");
-    const id = createTransaction(
-      getDb(),
+    const id = (await createTransaction(
+      (await getDb()),
       {
         customerId: mode === "existing" ? int(f, "customer_id") : null,
         newCustomer: mode === "existing" ? null : { name: str(f, "customer_name"), phone: str(f, "phone_number") },
@@ -112,16 +110,16 @@ export async function createTransactionAction(_: ActionState, f: FormData): Prom
         notes: str(f, "notes"),
       },
       todayJakarta(),
-    );
+    ));
     return `Transaksi ${id} tersimpan.`;
   });
 }
 
 export async function payTransactionAction(_: ActionState, f: FormData): Promise<ActionState> {
-  return run(() => {
+  return run(async () => {
     const id = str(f, "transaction_id");
-    confirmPayment(
-      getDb(),
+    (await confirmPayment(
+      (await getDb()),
       id,
       {
         paidDate: requireDate(str(f, "paid_date") || todayJakarta(), "Tanggal bayar"),
@@ -129,32 +127,32 @@ export async function payTransactionAction(_: ActionState, f: FormData): Promise
         slotId: int(f, "slot_id"),
       },
       todayJakarta(),
-    );
+    ));
     return `Transaksi ${id} ditandai lunas.`;
   });
 }
 
 export async function cancelTransactionAction(_: ActionState, f: FormData): Promise<ActionState> {
-  return run(() => {
+  return run(async () => {
     const id = str(f, "transaction_id");
-    cancelTransaction(getDb(), id, str(f, "reason"), todayJakarta());
+    (await cancelTransaction((await getDb()), id, str(f, "reason"), todayJakarta()));
     return `Transaksi ${id} dibatalkan.`;
   });
 }
 
 export async function deleteTransactionAction(_: ActionState, f: FormData): Promise<ActionState> {
-  return run(() => {
+  return run(async () => {
     const id = str(f, "transaction_id");
-    deleteTransaction(getDb(), id, todayJakarta());
+    (await deleteTransaction((await getDb()), id, todayJakarta()));
     return `Transaksi ${id} dihapus.`;
   });
 }
 
 export async function editTransactionAction(_: ActionState, f: FormData): Promise<ActionState> {
-  return run(() => {
+  return run(async () => {
     const id = str(f, "transaction_id");
-    editTransaction(
-      getDb(),
+    (await editTransaction(
+      (await getDb()),
       id,
       {
         price: requireMoney(money(f, "price"), "Harga"),
@@ -164,18 +162,18 @@ export async function editTransactionAction(_: ActionState, f: FormData): Promis
         endDate: str(f, "end_date") || null,
       },
       todayJakarta(),
-    );
+    ));
     return `Transaksi ${id} diperbarui.`;
   });
 }
 
 export async function updateCustomerAction(_: ActionState, f: FormData): Promise<ActionState> {
-  return run(() => {
-    updateCustomer(getDb(), Number(str(f, "customer_id")), {
+  return run(async () => {
+    (await updateCustomer((await getDb()), Number(str(f, "customer_id")), {
       name: str(f, "customer_name"),
       phone: str(f, "phone_number"),
       notes: str(f, "notes"),
-    });
+    }));
     return "Data pelanggan diperbarui.";
   });
 }
@@ -183,8 +181,8 @@ export async function updateCustomerAction(_: ActionState, f: FormData): Promise
 // ------------------------------------------------------------------ HPP
 
 export async function saveHppAction(_: ActionState, f: FormData): Promise<ActionState> {
-  return run(() => {
-    const db = getDb();
+  return run(async () => {
+    const db = await getDb();
     const id = int(f, "hpp_id");
     const account = str(f, "account_name");
     const period = str(f, "period");
@@ -194,28 +192,26 @@ export async function saveHppAction(_: ActionState, f: FormData): Promise<Action
     const date = requireDate(str(f, "payment_date"), "Tanggal pembayaran");
     const desc = str(f, "description") || null;
     if (id) {
-      const before = db.prepare("SELECT * FROM hpp WHERE hpp_id=?").get(id);
-      db.prepare("UPDATE hpp SET account_name=?, period=?, amount=?, payment_date=?, description=? WHERE hpp_id=?").run(
+      const before = await db.get("SELECT * FROM hpp WHERE hpp_id=?", id);
+      await db.run("UPDATE hpp SET account_name=?, period=?, amount=?, payment_date=?, description=? WHERE hpp_id=?", 
         account, period, amount, date, desc, id,
       );
-      logAudit(db, "hpp", id, "edit", `Ubah HPP ${account} ${period}`, before, db.prepare("SELECT * FROM hpp WHERE hpp_id=?").get(id));
+      (await logAudit(db, "hpp", id, "edit", `Ubah HPP ${account} ${period}`, before, await db.get("SELECT * FROM hpp WHERE hpp_id=?", id)));
       return "HPP diperbarui.";
     }
-    const r = db
-      .prepare("INSERT INTO hpp (account_name, period, amount, payment_date, description) VALUES (?, ?, ?, ?, ?)")
-      .run(account, period, amount, date, desc);
-    logAudit(db, "hpp", Number(r.lastInsertRowid), "create", `HPP ${account} ${period}`);
+    const r = await db.run("INSERT INTO hpp (account_name, period, amount, payment_date, description) VALUES (?, ?, ?, ?, ?)", account, period, amount, date, desc);
+    (await logAudit(db, "hpp", Number(r.lastInsertRowid), "create", `HPP ${account} ${period}`));
     return "HPP dicatat.";
   });
 }
 
 export async function deleteHppAction(_: ActionState, f: FormData): Promise<ActionState> {
-  return run(() => {
-    const db = getDb();
+  return run(async () => {
+    const db = await getDb();
     const id = Number(str(f, "hpp_id"));
-    const before = db.prepare("SELECT * FROM hpp WHERE hpp_id=?").get(id);
-    db.prepare("DELETE FROM hpp WHERE hpp_id=?").run(id);
-    logAudit(db, "hpp", id, "delete", "HPP dihapus", before);
+    const before = await db.get("SELECT * FROM hpp WHERE hpp_id=?", id);
+    await db.run("DELETE FROM hpp WHERE hpp_id=?", id);
+    (await logAudit(db, "hpp", id, "delete", "HPP dihapus", before));
     return "HPP dihapus.";
   });
 }
@@ -223,8 +219,8 @@ export async function deleteHppAction(_: ActionState, f: FormData): Promise<Acti
 // ------------------------------------------------------------------ Biaya operasional
 
 export async function saveExpenseAction(_: ActionState, f: FormData): Promise<ActionState> {
-  return run(() => {
-    const db = getDb();
+  return run(async () => {
+    const db = await getDb();
     const id = int(f, "expense_id");
     const category = str(f, "category");
     if (!category) throw new BusinessError("Kategori wajib diisi.");
@@ -232,28 +228,26 @@ export async function saveExpenseAction(_: ActionState, f: FormData): Promise<Ac
     const date = requireDate(str(f, "expense_date"));
     const desc = str(f, "description") || null;
     if (id) {
-      const before = db.prepare("SELECT * FROM operational_expenses WHERE expense_id=?").get(id);
-      db.prepare("UPDATE operational_expenses SET expense_date=?, category=?, amount=?, description=? WHERE expense_id=?").run(
+      const before = await db.get("SELECT * FROM operational_expenses WHERE expense_id=?", id);
+      await db.run("UPDATE operational_expenses SET expense_date=?, category=?, amount=?, description=? WHERE expense_id=?", 
         date, category, amount, desc, id,
       );
-      logAudit(db, "expense", id, "edit", `Ubah biaya ${category}`, before);
+      (await logAudit(db, "expense", id, "edit", `Ubah biaya ${category}`, before));
       return "Biaya diperbarui.";
     }
-    const r = db
-      .prepare("INSERT INTO operational_expenses (expense_date, category, amount, description) VALUES (?, ?, ?, ?)")
-      .run(date, category, amount, desc);
-    logAudit(db, "expense", Number(r.lastInsertRowid), "create", `Biaya ${category}`);
+    const r = await db.run("INSERT INTO operational_expenses (expense_date, category, amount, description) VALUES (?, ?, ?, ?)", date, category, amount, desc);
+    (await logAudit(db, "expense", Number(r.lastInsertRowid), "create", `Biaya ${category}`));
     return "Biaya operasional dicatat.";
   });
 }
 
 export async function deleteExpenseAction(_: ActionState, f: FormData): Promise<ActionState> {
-  return run(() => {
-    const db = getDb();
+  return run(async () => {
+    const db = await getDb();
     const id = Number(str(f, "expense_id"));
-    const before = db.prepare("SELECT * FROM operational_expenses WHERE expense_id=?").get(id);
-    db.prepare("DELETE FROM operational_expenses WHERE expense_id=?").run(id);
-    logAudit(db, "expense", id, "delete", "Biaya dihapus", before);
+    const before = await db.get("SELECT * FROM operational_expenses WHERE expense_id=?", id);
+    await db.run("DELETE FROM operational_expenses WHERE expense_id=?", id);
+    (await logAudit(db, "expense", id, "delete", "Biaya dihapus", before));
     return "Biaya dihapus.";
   });
 }
@@ -261,8 +255,8 @@ export async function deleteExpenseAction(_: ActionState, f: FormData): Promise<
 // ------------------------------------------------------------------ Pengaturan
 
 export async function savePackageAction(_: ActionState, f: FormData): Promise<ActionState> {
-  return run(() => {
-    const db = getDb();
+  return run(async () => {
+    const db = await getDb();
     const id = int(f, "id");
     const name = str(f, "name");
     const months = Number(str(f, "duration_months"));
@@ -271,24 +265,24 @@ export async function savePackageAction(_: ActionState, f: FormData): Promise<Ac
     if (!name) throw new BusinessError("Nama paket wajib diisi.");
     if (!Number.isInteger(months) || months < 1 || months > 36) throw new BusinessError("Durasi 1–36 bulan.");
     if (id) {
-      db.prepare("UPDATE packages SET name=?, duration_months=?, price=?, is_active=? WHERE id=?").run(name, months, price, active, id);
-      logAudit(db, "package", id, "edit", `Ubah paket ${name}`);
+      await db.run("UPDATE packages SET name=?, duration_months=?, price=?, is_active=? WHERE id=?", name, months, price, active, id);
+      (await logAudit(db, "package", id, "edit", `Ubah paket ${name}`));
       return "Paket diperbarui.";
     }
-    const r = db.prepare("INSERT INTO packages (name, duration_months, price, is_active) VALUES (?, ?, ?, 1)").run(name, months, price);
-    logAudit(db, "package", Number(r.lastInsertRowid), "create", `Paket ${name}`);
+    const r = await db.run("INSERT INTO packages (name, duration_months, price, is_active) VALUES (?, ?, ?, 1)", name, months, price);
+    (await logAudit(db, "package", Number(r.lastInsertRowid), "create", `Paket ${name}`));
     return "Paket ditambahkan.";
   });
 }
 
 export async function renameSlotAction(_: ActionState, f: FormData): Promise<ActionState> {
-  return run(() => {
-    const db = getDb();
+  return run(async () => {
+    const db = await getDb();
     const id = Number(str(f, "slot_id"));
     const name = str(f, "slot_name");
     if (!name) throw new BusinessError("Nama slot wajib diisi.");
-    db.prepare("UPDATE slots SET slot_name=? WHERE slot_id=?").run(name, id);
-    logAudit(db, "slot", id, "edit", `Nama slot menjadi ${name}`);
+    await db.run("UPDATE slots SET slot_name=? WHERE slot_id=?", name, id);
+    (await logAudit(db, "slot", id, "edit", `Nama slot menjadi ${name}`));
     return "Nama slot diperbarui.";
   });
 }

@@ -17,21 +17,15 @@ export interface FinanceSummary {
  * - HPP: berdasar tanggal pembayaran biaya akun (tidak terkait jumlah transaksi/perpanjangan).
  * - Biaya operasional: berdasar tanggal biaya.
  */
-export function financeSummary(db: DB, from: string, to: string): FinanceSummary {
-  const inc = db
-    .prepare(
-      `SELECT COUNT(*) n, COUNT(DISTINCT customer_id) c, COALESCE(SUM(price),0) s FROM transactions
+export async function financeSummary(db: DB, from: string, to: string): Promise<FinanceSummary> {
+  const inc = await db.get(`SELECT COUNT(*) n, COUNT(DISTINCT customer_id) c, COALESCE(SUM(price),0) s FROM transactions
        WHERE payment_status='lunas' AND subscription_status!='dibatalkan'
-         AND substr(paid_at,1,10) BETWEEN ? AND ?`,
-    )
-    .get(from, to) as { n: number; c: number; s: number };
+         AND substr(paid_at,1,10) BETWEEN ? AND ?`, from, to) as { n: number; c: number; s: number };
   const hpp = (
-    db.prepare("SELECT COALESCE(SUM(amount),0) s FROM hpp WHERE payment_date BETWEEN ? AND ?").get(from, to) as { s: number }
+    await db.get("SELECT COALESCE(SUM(amount),0) s FROM hpp WHERE payment_date BETWEEN ? AND ?", from, to) as { s: number }
   ).s;
   const opex = (
-    db
-      .prepare("SELECT COALESCE(SUM(amount),0) s FROM operational_expenses WHERE expense_date BETWEEN ? AND ?")
-      .get(from, to) as { s: number }
+    await db.get("SELECT COALESCE(SUM(amount),0) s FROM operational_expenses WHERE expense_date BETWEEN ? AND ?", from, to) as { s: number }
   ).s;
   return {
     from,
@@ -45,13 +39,9 @@ export function financeSummary(db: DB, from: string, to: string): FinanceSummary
   };
 }
 
-export function totalIncomeAllTime(db: DB): number {
+export async function totalIncomeAllTime(db: DB): Promise<number> {
   return (
-    db
-      .prepare(
-        "SELECT COALESCE(SUM(price),0) s FROM transactions WHERE payment_status='lunas' AND subscription_status!='dibatalkan'",
-      )
-      .get() as { s: number }
+    await db.get("SELECT COALESCE(SUM(price),0) s FROM transactions WHERE payment_status='lunas' AND subscription_status!='dibatalkan'") as { s: number }
   ).s;
 }
 
@@ -64,23 +54,13 @@ export interface ReportRow {
 }
 
 /** Rincian semua arus kas pada periode, urut tanggal. Pemasukan bernilai positif, biaya negatif. */
-export function reportDetail(db: DB, from: string, to: string): ReportRow[] {
-  const income = db
-    .prepare(
-      `SELECT substr(t.paid_at,1,10) date, t.transaction_id ref, c.customer_name name, t.package_name pkg, t.type, t.slot_id, t.price
+export async function reportDetail(db: DB, from: string, to: string): Promise<ReportRow[]> {
+  const income = await db.all(`SELECT substr(t.paid_at,1,10) date, t.transaction_id ref, c.customer_name name, t.package_name pkg, t.type, t.slot_id, t.price
        FROM transactions t JOIN customers c ON c.customer_id=t.customer_id
        WHERE t.payment_status='lunas' AND t.subscription_status!='dibatalkan'
-         AND substr(t.paid_at,1,10) BETWEEN ? AND ?`,
-    )
-    .all(from, to) as { date: string; ref: string; name: string; pkg: string; type: string; slot_id: number; price: number }[];
-  const hpp = db
-    .prepare("SELECT payment_date date, hpp_id, account_name, period, amount, description FROM hpp WHERE payment_date BETWEEN ? AND ?")
-    .all(from, to) as { date: string; hpp_id: number; account_name: string; period: string; amount: number; description: string | null }[];
-  const opex = db
-    .prepare(
-      "SELECT expense_date date, expense_id, category, amount, description FROM operational_expenses WHERE expense_date BETWEEN ? AND ?",
-    )
-    .all(from, to) as { date: string; expense_id: number; category: string; amount: number; description: string | null }[];
+         AND substr(t.paid_at,1,10) BETWEEN ? AND ?`, from, to) as { date: string; ref: string; name: string; pkg: string; type: string; slot_id: number; price: number }[];
+  const hpp = await db.all("SELECT payment_date date, hpp_id, account_name, period, amount, description FROM hpp WHERE payment_date BETWEEN ? AND ?", from, to) as { date: string; hpp_id: number; account_name: string; period: string; amount: number; description: string | null }[];
+  const opex = await db.all("SELECT expense_date date, expense_id, category, amount, description FROM operational_expenses WHERE expense_date BETWEEN ? AND ?", from, to) as { date: string; expense_id: number; category: string; amount: number; description: string | null }[];
 
   const rows: ReportRow[] = [
     ...income.map((r) => ({
