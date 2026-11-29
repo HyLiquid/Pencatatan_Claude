@@ -136,14 +136,39 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 );
 `;
 
+/** Pecah SQL menjadi pernyataan terpisah (tanpa ; di dalam string). */
+function statements(sql: string) {
+  return sql.split(";").map((x) => x.trim()).filter(Boolean);
+}
+
+/** Jalankan beberapa pernyataan satu per satu (lebih kompatibel dengan Turso via HTTP dibanding executeMultiple). */
+async function execEach(client: Client, sql: string, step: string) {
+  for (const st of statements(sql)) {
+    try {
+      await client.execute(st);
+    } catch (e) {
+      throw new Error(`[db] gagal pada langkah "${step}" (${st.slice(0, 60).replace(/\s+/g, " ")}…): ${(e as Error).message}`, { cause: e });
+    }
+  }
+}
+
 export async function initDb(client: Client, opts: { adminUsername?: string; adminPassword?: string } = {}) {
-  await client.executeMultiple(SCHEMA);
+  try {
+    await client.execute("SELECT 1");
+  } catch (e) {
+    throw new Error(`[db] tidak bisa terhubung ke database (cek TURSO_DATABASE_URL & TURSO_AUTH_TOKEN): ${(e as Error).message}`, { cause: e });
+  }
+  await execEach(client, SCHEMA, "buat tabel");
   const db = wrap(client, client);
   const count = async (t: string) => ((await db.get<{ c: number }>(`SELECT COUNT(*) c FROM ${t}`))?.c ?? 0);
   if ((await count("slots")) === 0) {
     for (const i of [1, 2, 3]) await db.run("INSERT OR IGNORE INTO slots (slot_id, slot_name, status) VALUES (?, ?, 'tersedia')", i, `Slot ${i}`);
   }
-  await migrate(client, db);
+  try {
+    await migrate(client, db);
+  } catch (e) {
+    throw new Error(`[db] gagal migrasi: ${(e as Error).message}`, { cause: e });
+  }
   if ((await count("packages")) === 0) await seedPackages(db);
   if ((await count("users")) === 0 && opts.adminUsername && opts.adminPassword) {
     await db.run("INSERT OR IGNORE INTO users (username, password_hash) VALUES (?, ?)", opts.adminUsername, bcrypt.hashSync(opts.adminPassword, 10));
@@ -173,26 +198,29 @@ function createStmt(table: string) {
 }
 
 /**
- * Bangun ulang tabel sesuai SCHEMA terbaru, menyalin kolom yang sama.
- * foreign_keys dimatikan & legacy_alter_table dinyalakan agar referensi tabel lain tidak ikut berubah.
+ * Bangun ulang tabel sesuai SCHEMA terbaru, menyalin kolom yang sama, dalam satu transaksi.
+ * Data disimpan sementara di tabel "stash" tanpa constraint, tabel lama dihapus, tabel baru dibuat
+ * dengan nama asli, lalu data dimasukkan kembali. defer_foreign_keys membuat pemeriksaan foreign key
+ * dilakukan saat commit (ketika semua baris induk sudah kembali), sehingga aman walau foreign key aktif.
  */
 async function rebuildTable(client: Client, db: DB, table: string) {
   const oldCols = (await db.all<{ name: string }>(`PRAGMA table_info(${table})`)).map((c) => c.name);
-  const tmp = `${table}__new`;
-  const create = createStmt(table).replace(`CREATE TABLE IF NOT EXISTS ${table} (`, `CREATE TABLE ${tmp} (`);
-  const fk = (await db.get<{ foreign_keys: number }>("PRAGMA foreign_keys"))?.foreign_keys ? 1 : 0;
-  await client.executeMultiple(`DROP TABLE IF EXISTS ${tmp}; ${create}`);
-  const newCols = (await db.all<{ name: string }>(`PRAGMA table_info(${tmp})`)).map((c) => c.name);
+  const stash = `${table}__stash`;
+  const create = createStmt(table).replace("CREATE TABLE IF NOT EXISTS", "CREATE TABLE");
+  const newCols = [...create.matchAll(/^\s{2}(\w+)\s+(?:INTEGER|TEXT)/gm)].map((m) => m[1]);
   const cols = newCols.filter((c) => oldCols.includes(c)).join(", ");
-  await client.executeMultiple(`
-    PRAGMA foreign_keys=OFF;
-    PRAGMA legacy_alter_table=ON;
-    INSERT INTO ${tmp} (${cols}) SELECT ${cols} FROM ${table};
-    DROP TABLE ${table};
-    ALTER TABLE ${tmp} RENAME TO ${table};
-    PRAGMA legacy_alter_table=OFF;
-    PRAGMA foreign_keys=${fk ? "ON" : "OFF"};
-  `);
+  await client.batch(
+    [
+      "PRAGMA defer_foreign_keys=ON",
+      `DROP TABLE IF EXISTS ${stash}`,
+      `CREATE TABLE ${stash} AS SELECT * FROM ${table}`,
+      `DROP TABLE ${table}`,
+      create,
+      `INSERT INTO ${table} (${cols}) SELECT ${cols} FROM ${stash}`,
+      `DROP TABLE ${stash}`,
+    ],
+    "write",
+  );
 }
 
 /** Migrasi database lama (versi paket bulanan saja) + perbaikan migrasi sebelumnya yang gagal. */
@@ -210,10 +238,9 @@ async function migrate(client: Client, db: DB) {
     const n = (await db.get<{ c: number }>("SELECT COUNT(*) c FROM packages"))?.c ?? 0;
     if (n === 0)
       await db.run("INSERT INTO packages (id, name, duration_months, duration_days, price, is_active) SELECT id, name, duration_months, 0, price, is_active FROM packages_old");
-    const fk = (await db.get<{ foreign_keys: number }>("PRAGMA foreign_keys"))?.foreign_keys ? "ON" : "OFF";
-    await client.executeMultiple(`PRAGMA foreign_keys=OFF; DROP TABLE packages_old; PRAGMA foreign_keys=${fk};`);
+    await client.execute("DROP TABLE packages_old");
   }
-  await client.executeMultiple(SCHEMA); // pulihkan index yang ikut terhapus
+  await execEach(client, SCHEMA, "pulihkan index"); // pulihkan index yang ikut terhapus
 
   // Ganti paket contoh lama (1/2/3 bulan) dengan paket default baru jika belum ada transaksi.
   const pk = await db.all<{ name: string; price: number }>("SELECT name, price FROM packages ORDER BY id");
