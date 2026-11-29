@@ -1,0 +1,139 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getDb } from "@/db";
+import { createTransactionAction, updateCustomerAction } from "@/app/actions";
+import { activePackages, listTransactions } from "@/lib/queries";
+import { availableSlotIds, listCustomers } from "@/lib/subscription";
+import { formatRupiah, formatTanggal, timeJakarta, todayJakarta } from "@/lib/time";
+import { ActionForm, Modal, TransactionFields } from "@/components/client";
+import { Empty, PageHeader, StatCard, SubscriptionBadge, TableWrap } from "@/components/ui";
+import { TransactionTable } from "@/components/transactions";
+
+export default async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const db = getDb();
+  const today = todayJakarta();
+  const all = listCustomers(db, today);
+  const c = all.find((x) => x.customer_id === Number(id));
+  if (!c) notFound();
+  const trx = listTransactions(db, { customerId: c.customer_id }, today);
+  const history = db
+    .prepare("SELECT * FROM subscription_history WHERE customer_id=? ORDER BY new_start_date DESC")
+    .all(c.customer_id) as {
+    history_id: number;
+    transaction_id: string;
+    slot_id: number;
+    previous_end_date: string | null;
+    new_start_date: string;
+    new_end_date: string;
+    created_at: string;
+  }[];
+  const logs = db
+    .prepare(
+      `SELECT * FROM audit_logs WHERE (entity='customer' AND entity_id=?) OR (entity='transaction' AND entity_id IN
+        (SELECT transaction_id FROM transactions WHERE customer_id=?)) ORDER BY id DESC LIMIT 30`,
+    )
+    .all(String(c.customer_id), c.customer_id) as { id: number; entity_id: string; action: string; summary: string; created_at: string }[];
+  const freeSlots = availableSlotIds(db, today);
+
+  return (
+    <>
+      <Link href="/pelanggan" className="mb-2 inline-block text-sm text-slate-500 hover:underline">← Pelanggan</Link>
+      <PageHeader
+        title={c.customer_name}
+        subtitle={c.phone_number || "Tanpa nomor HP"}
+        actions={
+          <>
+            <Modal trigger="Edit data" triggerClassName="btn-secondary" title="Edit pelanggan">
+              <ActionForm action={updateCustomerAction}>
+                <input type="hidden" name="customer_id" value={c.customer_id} />
+                <div>
+                  <label className="label">Nama *</label>
+                  <input name="customer_name" className="input" defaultValue={c.customer_name} required />
+                </div>
+                <div>
+                  <label className="label">No. HP</label>
+                  <input name="phone_number" className="input" defaultValue={c.phone_number ?? ""} />
+                </div>
+                <div>
+                  <label className="label">Catatan</label>
+                  <textarea name="notes" className="input" rows={2} defaultValue={c.notes ?? ""} />
+                </div>
+              </ActionForm>
+            </Modal>
+            <Modal trigger={c.status === "belum_ada" ? "Beli paket" : "Perpanjang"} triggerClassName="btn-primary" title={`Perpanjang – ${c.customer_name}`} wide>
+              <ActionForm action={createTransactionAction} submitLabel="Simpan perpanjangan">
+                <TransactionFields
+                  packages={activePackages(db)}
+                  customers={[{ customer_id: c.customer_id, customer_name: c.customer_name, phone_number: c.phone_number, status: c.status, slot_id: c.slot_id, end_date: c.end_date }]}
+                  freeSlots={freeSlots}
+                  today={today}
+                  now={timeJakarta()}
+                  presetCustomerId={c.customer_id}
+                />
+              </ActionForm>
+            </Modal>
+          </>
+        }
+      />
+      <div className="space-y-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatCard label="Status" value={<SubscriptionBadge status={c.status} endsToday={c.ends_today} />} />
+          <StatCard label="Slot" value={c.slot_id ? `Slot ${c.slot_id}` : "—"} />
+          <StatCard label="Berlaku s/d" value={<span className="text-base">{formatTanggal(c.end_date)}</span>} />
+          <StatCard label="Total bayar" value={formatRupiah(c.total_spent)} hint={`${c.trx_count} transaksi`} />
+        </div>
+        {c.notes && <p className="card p-4 text-sm text-slate-600">{c.notes}</p>}
+
+        <section>
+          <h2 className="mb-3 font-semibold text-slate-900">Riwayat transaksi</h2>
+          <TransactionTable rows={trx} freeSlots={freeSlots} today={today} showCustomer={false} />
+        </section>
+
+        <section className="grid gap-6 lg:grid-cols-2">
+          <div>
+            <h2 className="mb-3 font-semibold text-slate-900">Riwayat masa berlaku</h2>
+            <TableWrap>
+              {history.length === 0 ? (
+                <Empty>Belum ada periode aktif.</Empty>
+              ) : (
+                <table className="table">
+                  <thead>
+                    <tr><th>Transaksi</th><th>Slot</th><th>Akhir sebelumnya</th><th>Periode baru</th></tr>
+                  </thead>
+                  <tbody>
+                    {history.map((h) => (
+                      <tr key={h.history_id}>
+                        <td className="font-mono text-xs">{h.transaction_id}</td>
+                        <td>Slot {h.slot_id}</td>
+                        <td className="whitespace-nowrap">{formatTanggal(h.previous_end_date)}</td>
+                        <td className="whitespace-nowrap">{formatTanggal(h.new_start_date)} – {formatTanggal(h.new_end_date)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </TableWrap>
+          </div>
+          <div>
+            <h2 className="mb-3 font-semibold text-slate-900">Log aktivitas</h2>
+            <TableWrap>
+              {logs.length === 0 ? (
+                <Empty>Belum ada aktivitas.</Empty>
+              ) : (
+                <ul className="divide-y divide-slate-100 text-sm">
+                  {logs.map((l) => (
+                    <li key={l.id} className="px-4 py-2.5">
+                      <p>{l.summary}</p>
+                      <p className="text-xs text-slate-400">{l.created_at} WIB · {l.entity_id}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </TableWrap>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}

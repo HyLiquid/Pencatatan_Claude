@@ -1,0 +1,79 @@
+import { getDb } from "@/db";
+import { listTransactions, packageNames } from "@/lib/queries";
+import { availableSlotIds } from "@/lib/subscription";
+import { formatRupiah, todayJakarta } from "@/lib/time";
+import { PageHeader } from "@/components/ui";
+import { TransactionTable } from "@/components/transactions";
+
+type SP = { q?: string; from?: string; to?: string; package?: string; status?: string; slot?: string };
+
+export default async function RiwayatPage({ searchParams }: { searchParams: Promise<SP> }) {
+  const sp = await searchParams;
+  const db = getDb();
+  const today = todayJakarta();
+  const rows = listTransactions(db, sp, today);
+  const qs = new URLSearchParams(Object.entries(sp).filter(([, v]) => v) as [string, string][]).toString();
+  const paidTotal = rows.filter((r) => r.payment_status === "lunas" && r.subscription_status !== "dibatalkan").reduce((s, r) => s + r.price, 0);
+
+  return (
+    <>
+      <PageHeader
+        title="Riwayat Pembelian"
+        subtitle="Seluruh pembelian pertama dan perpanjangan, termasuk pelanggan yang sudah tidak aktif"
+        actions={
+          <>
+            <a className="btn-secondary" href={`/api/export/riwayat?format=csv&${qs}`}>Ekspor CSV</a>
+            <a className="btn-secondary" href={`/api/export/riwayat?format=xlsx&${qs}`}>Ekspor Excel</a>
+          </>
+        }
+      />
+      <form className="card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-7">
+        <div className="lg:col-span-2">
+          <label className="label">Nama / No. transaksi</label>
+          <input name="q" defaultValue={sp.q} className="input" placeholder="Cari…" />
+        </div>
+        <div>
+          <label className="label">Dari tanggal</label>
+          <input name="from" type="date" defaultValue={sp.from} className="input" />
+        </div>
+        <div>
+          <label className="label">Sampai tanggal</label>
+          <input name="to" type="date" defaultValue={sp.to} className="input" />
+        </div>
+        <div>
+          <label className="label">Paket</label>
+          <select name="package" defaultValue={sp.package ?? ""} className="input">
+            <option value="">Semua</option>
+            {packageNames(db).map((p) => <option key={p}>{p}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="label">Status</label>
+          <select name="status" defaultValue={sp.status ?? ""} className="input">
+            <option value="">Semua</option>
+            <option value="lunas">Lunas</option>
+            <option value="belum_lunas">Belum lunas</option>
+            <option value="aktif">Langganan aktif</option>
+            <option value="berakhir">Langganan berakhir</option>
+            <option value="dibatalkan">Dibatalkan</option>
+          </select>
+        </div>
+        <div>
+          <label className="label">Slot</label>
+          <select name="slot" defaultValue={sp.slot ?? ""} className="input">
+            <option value="">Semua</option>
+            {[1, 2, 3].map((s) => <option key={s} value={s}>Slot {s}</option>)}
+          </select>
+        </div>
+        <div className="flex gap-2 sm:col-span-2 lg:col-span-7">
+          <button className="btn-primary">Terapkan filter</button>
+          <a href="/riwayat" className="btn-ghost">Reset</a>
+          <p className="ml-auto self-center text-sm text-slate-500">
+            {rows.length} transaksi · lunas {formatRupiah(paidTotal)}
+          </p>
+        </div>
+      </form>
+      <TransactionTable rows={rows} freeSlots={availableSlotIds(db, today)} today={today} />
+    </>
+  );
+}

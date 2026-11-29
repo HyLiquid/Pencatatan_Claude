@@ -1,0 +1,36 @@
+import { getDb } from "@/db";
+import { getSlotsOverview } from "@/lib/subscription";
+import { formatTanggal, todayJakarta } from "@/lib/time";
+import { PageHeader } from "@/components/ui";
+import { SlotCards } from "@/components/slots";
+import { TransactionTable, type TrxRow } from "@/components/transactions";
+
+export default function SlotPage() {
+  const db = getDb();
+  const today = todayJakarta();
+  const slots = getSlotsOverview(db, today);
+  const upcoming = db
+    .prepare(
+      `SELECT t.*, c.customer_name FROM transactions t JOIN customers c ON c.customer_id=t.customer_id
+       WHERE t.payment_status='lunas' AND t.subscription_status!='dibatalkan' AND t.end_date >= ?
+       ORDER BY t.slot_id, t.start_date`,
+    )
+    .all(today) as TrxRow[];
+  return (
+    <>
+      <PageHeader title="Manajemen Slot" subtitle={`Kapasitas tetap 3 slot · status per ${formatTanggal(today)}`} />
+      <div className="space-y-6">
+        <SlotCards slots={slots} />
+        <div className="card grid gap-2 p-4 text-sm text-slate-600 sm:grid-cols-3">
+          <p><b className="text-emerald-700">Tersedia</b> — tidak ada pelanggan aktif, bisa diisi pelanggan baru.</p>
+          <p><b className="text-sky-700">Terisi</b> — sedang digunakan pelanggan aktif (termasuk perpanjangan terjadwal).</p>
+          <p><b className="text-amber-700">Akan berakhir</b> — pelanggan berakhir hari ini dan belum diperpanjang.</p>
+        </div>
+        <section>
+          <h2 className="mb-3 font-semibold text-slate-900">Periode aktif & terjadwal per slot</h2>
+          <TransactionTable rows={upcoming} freeSlots={[]} today={today} showActions={false} />
+        </section>
+      </div>
+    </>
+  );
+}

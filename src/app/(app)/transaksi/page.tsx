@@ -1,0 +1,68 @@
+import { getDb } from "@/db";
+import { createTransactionAction } from "@/app/actions";
+import { activePackages, listTransactions } from "@/lib/queries";
+import { availableSlotIds, listCustomers } from "@/lib/subscription";
+import { timeJakarta, todayJakarta } from "@/lib/time";
+import { ActionForm, TransactionFields } from "@/components/client";
+import { PageHeader } from "@/components/ui";
+import { TransactionTable } from "@/components/transactions";
+
+export default async function TransaksiPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab = "semua" } = await searchParams;
+  const db = getDb();
+  const today = todayJakarta();
+  const freeSlots = availableSlotIds(db, today);
+  const customers = listCustomers(db, today);
+  const packages = activePackages(db);
+  const status = tab === "belum_lunas" ? "belum_lunas" : tab === "aktif" ? "aktif" : undefined;
+  const rows = listTransactions(db, { status, limit: 200 }, today);
+  const pendingCount = listTransactions(db, { status: "belum_lunas" }, today).length;
+
+  return (
+    <>
+      <PageHeader title="Transaksi" subtitle="Catat pembelian baru, perpanjangan, dan konfirmasi pembayaran" />
+      <div className="grid gap-6 2xl:grid-cols-[440px_1fr]">
+        <section className="card h-fit max-w-3xl p-5">
+          <h2 className="mb-1 font-semibold text-slate-900">Transaksi baru</h2>
+          <p className="mb-4 text-xs text-slate-500">
+            Slot tersedia: {freeSlots.length ? freeSlots.map((s) => `Slot ${s}`).join(", ") : "tidak ada (3/3 terisi)"}
+          </p>
+          {packages.length === 0 ? (
+            <p className="text-sm text-red-600">Belum ada paket aktif. Tambahkan di menu Pengaturan.</p>
+          ) : (
+            <ActionForm action={createTransactionAction} submitLabel="Simpan transaksi" submitClassName="btn-primary w-full" resetOnSuccess inline>
+              <TransactionFields
+                packages={packages}
+                customers={customers.map((c) => ({
+                  customer_id: c.customer_id,
+                  customer_name: c.customer_name,
+                  phone_number: c.phone_number,
+                  status: c.status,
+                  slot_id: c.slot_id,
+                  end_date: c.end_date,
+                }))}
+                freeSlots={freeSlots}
+                today={today}
+                now={timeJakarta()}
+              />
+            </ActionForm>
+          )}
+        </section>
+        <section className="min-w-0">
+          <div className="mb-3 flex gap-1 rounded-lg bg-slate-100 p-1 text-sm sm:w-fit">
+            {[
+              ["semua", "Semua"],
+              ["belum_lunas", `Belum lunas${pendingCount ? ` (${pendingCount})` : ""}`],
+              ["aktif", "Aktif"],
+            ].map(([k, l]) => (
+              <a key={k} href={`/transaksi?tab=${k}`} className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-center font-medium ${tab === k ? "bg-white shadow-sm" : "text-slate-500"}`}>
+                {l}
+              </a>
+            ))}
+          </div>
+          <TransactionTable rows={rows} freeSlots={freeSlots} today={today} />
+        </section>
+      </div>
+    </>
+  );
+}
