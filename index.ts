@@ -1,0 +1,257 @@
+import { createClient, type Client, type InArgs, type Transaction as LibsqlTx } from "@libsql/client";
+import bcrypt from "bcryptjs";
+import fs from "node:fs";
+import path from "node:path";
+
+type Arg = string | number | null;
+type Executor = Pick<Client, "execute"> | Pick<LibsqlTx, "execute">;
+
+/** Pembungkus kecil di atas libSQL (Turso / file SQLite lokal). */
+export interface DB {
+  get<T>(sql: string, ...args: Arg[]): Promise<T | undefined>;
+  all<T>(sql: string, ...args: Arg[]): Promise<T[]>;
+  run(sql: string, ...args: Arg[]): Promise<{ lastInsertRowid: number; changes: number }>;
+  /** Jalankan fn dalam satu transaksi tulis (atomik). Di dalam transaksi, fn menerima DB yang sama. */
+  tx<T>(fn: (db: DB) => Promise<T>): Promise<T>;
+}
+
+function wrap(exec: Executor, client: Client | null): DB {
+  const q = async (sql: string, args: Arg[]) => exec.execute({ sql, args: args as InArgs });
+  const plain = (r: Awaited<ReturnType<typeof q>>) =>
+    r.rows.map((row) => Object.fromEntries(r.columns.map((c) => [c, row[c]])));
+  const db: DB = {
+    async get<T>(sql: string, ...args: Arg[]) {
+      return plain(await q(sql, args))[0] as T | undefined;
+    },
+    async all<T>(sql: string, ...args: Arg[]) {
+      return plain(await q(sql, args)) as T[];
+    },
+    async run(sql: string, ...args: Arg[]) {
+      const r = await q(sql, args);
+      return { lastInsertRowid: Number(r.lastInsertRowid ?? 0), changes: r.rowsAffected };
+    },
+    async tx<T>(fn: (db: DB) => Promise<T>) {
+      if (!client) return fn(db); // sudah di dalam transaksi
+      const t = await client.transaction("write");
+      try {
+        const out = await fn(wrap(t, null));
+        await t.commit();
+        return out;
+      } catch (e) {
+        await t.rollback().catch(() => {});
+        throw e;
+      } finally {
+        t.close();
+      }
+    },
+  };
+  return db;
+}
+
+export const SCHEMA = `
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS customers (
+  customer_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  customer_name TEXT NOT NULL,
+  phone_number TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS slots (
+  slot_id INTEGER PRIMARY KEY CHECK (slot_id BETWEEN 1 AND 3),
+  slot_name TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'tersedia'
+);
+CREATE TABLE IF NOT EXISTS packages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  duration_months INTEGER NOT NULL DEFAULT 0 CHECK (duration_months >= 0),
+  duration_days INTEGER NOT NULL DEFAULT 0 CHECK (duration_days >= 0),
+  price INTEGER NOT NULL CHECK (price >= 0),
+  is_active INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS transactions (
+  transaction_id TEXT PRIMARY KEY,
+  customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
+  slot_id INTEGER REFERENCES slots(slot_id),
+  package_id INTEGER REFERENCES packages(id),
+  package_name TEXT NOT NULL,
+  duration_months INTEGER NOT NULL DEFAULT 0,
+  duration_days INTEGER NOT NULL DEFAULT 0,
+  price INTEGER NOT NULL,
+  type TEXT NOT NULL CHECK (type IN ('baru','perpanjangan')),
+  purchase_date TEXT NOT NULL,
+  purchase_time TEXT NOT NULL,
+  paid_at TEXT,
+  start_date TEXT,
+  end_date TEXT,
+  payment_status TEXT NOT NULL CHECK (payment_status IN ('lunas','belum_lunas')),
+  subscription_status TEXT NOT NULL CHECK (subscription_status IN ('menunggu_pembayaran','aktif','berakhir','dibatalkan')),
+  cancel_reason TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_trx_customer ON transactions(customer_id);
+CREATE INDEX IF NOT EXISTS idx_trx_slot ON transactions(slot_id, end_date);
+CREATE TABLE IF NOT EXISTS hpp (
+  hpp_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  account_name TEXT NOT NULL,
+  period TEXT NOT NULL,
+  amount INTEGER NOT NULL CHECK (amount >= 0),
+  payment_date TEXT NOT NULL,
+  description TEXT,
+  UNIQUE (account_name, period)
+);
+CREATE TABLE IF NOT EXISTS operational_expenses (
+  expense_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  expense_date TEXT NOT NULL,
+  category TEXT NOT NULL,
+  amount INTEGER NOT NULL CHECK (amount >= 0),
+  description TEXT
+);
+CREATE TABLE IF NOT EXISTS subscription_history (
+  history_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
+  transaction_id TEXT NOT NULL REFERENCES transactions(transaction_id),
+  slot_id INTEGER NOT NULL REFERENCES slots(slot_id),
+  previous_end_date TEXT,
+  new_start_date TEXT NOT NULL,
+  new_end_date TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entity TEXT NOT NULL,
+  entity_id TEXT NOT NULL,
+  action TEXT NOT NULL,
+  summary TEXT,
+  before_json TEXT,
+  after_json TEXT,
+  created_at TEXT NOT NULL
+);
+`;
+
+export async function initDb(client: Client, opts: { adminUsername?: string; adminPassword?: string } = {}) {
+  await client.executeMultiple(SCHEMA);
+  const db = wrap(client, client);
+  const count = async (t: string) => ((await db.get<{ c: number }>(`SELECT COUNT(*) c FROM ${t}`))?.c ?? 0);
+  if ((await count("slots")) === 0) {
+    for (const i of [1, 2, 3]) await db.run("INSERT OR IGNORE INTO slots (slot_id, slot_name, status) VALUES (?, ?, 'tersedia')", i, `Slot ${i}`);
+  }
+  await migrate(client, db);
+  if ((await count("packages")) === 0) await seedPackages(db);
+  if ((await count("users")) === 0 && opts.adminUsername && opts.adminPassword) {
+    await db.run("INSERT OR IGNORE INTO users (username, password_hash) VALUES (?, ?)", opts.adminUsername, bcrypt.hashSync(opts.adminPassword, 10));
+  }
+  return db;
+}
+
+export const DEFAULT_PACKAGES: [string, number, number, number][] = [
+  // nama, bulan, hari, harga
+  ["1 Hari", 0, 1, 20000],
+  ["3 Hari", 0, 3, 50000],
+  ["1 Minggu", 0, 7, 80000],
+  ["2 Minggu", 0, 14, 100000],
+  ["1 Bulan", 1, 0, 200000],
+];
+
+async function seedPackages(db: DB) {
+  for (const [name, m, d, price] of DEFAULT_PACKAGES)
+    await db.run("INSERT INTO packages (name, duration_months, duration_days, price) VALUES (?, ?, ?, ?)", name, m, d, price);
+}
+
+/** Ambil pernyataan CREATE TABLE dari SCHEMA. */
+function createStmt(table: string) {
+  const m = SCHEMA.match(new RegExp(`CREATE TABLE IF NOT EXISTS ${table} \\([\\s\\S]*?\\n\\);`));
+  if (!m) throw new Error(`schema ${table} tidak ditemukan`);
+  return m[0];
+}
+
+/**
+ * Bangun ulang tabel sesuai SCHEMA terbaru, menyalin kolom yang sama.
+ * foreign_keys dimatikan & legacy_alter_table dinyalakan agar referensi tabel lain tidak ikut berubah.
+ */
+async function rebuildTable(client: Client, db: DB, table: string) {
+  const oldCols = (await db.all<{ name: string }>(`PRAGMA table_info(${table})`)).map((c) => c.name);
+  const tmp = `${table}__new`;
+  const create = createStmt(table).replace(`CREATE TABLE IF NOT EXISTS ${table} (`, `CREATE TABLE ${tmp} (`);
+  const fk = (await db.get<{ foreign_keys: number }>("PRAGMA foreign_keys"))?.foreign_keys ? 1 : 0;
+  await client.executeMultiple(`DROP TABLE IF EXISTS ${tmp}; ${create}`);
+  const newCols = (await db.all<{ name: string }>(`PRAGMA table_info(${tmp})`)).map((c) => c.name);
+  const cols = newCols.filter((c) => oldCols.includes(c)).join(", ");
+  await client.executeMultiple(`
+    PRAGMA foreign_keys=OFF;
+    PRAGMA legacy_alter_table=ON;
+    INSERT INTO ${tmp} (${cols}) SELECT ${cols} FROM ${table};
+    DROP TABLE ${table};
+    ALTER TABLE ${tmp} RENAME TO ${table};
+    PRAGMA legacy_alter_table=OFF;
+    PRAGMA foreign_keys=${fk ? "ON" : "OFF"};
+  `);
+}
+
+/** Migrasi database lama (versi paket bulanan saja) + perbaikan migrasi sebelumnya yang gagal. */
+async function migrate(client: Client, db: DB) {
+  const sqlOf = async (t: string) => (await db.get<{ sql: string }>("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", t))?.sql ?? "";
+
+  if (!(await sqlOf("packages")).includes("duration_days")) await rebuildTable(client, db, "packages");
+
+  const trxSql = await sqlOf("transactions");
+  // Rebuild jika kolom duration_days belum ada, atau referensinya rusak ke "packages_old" (bug migrasi versi sebelumnya).
+  if (!trxSql.includes("duration_days") || trxSql.includes("packages_old")) await rebuildTable(client, db, "transactions");
+
+  if (await sqlOf("packages_old")) {
+    // Sisa migrasi lama: pindahkan paket bila tabel baru kosong, lalu hapus.
+    const n = (await db.get<{ c: number }>("SELECT COUNT(*) c FROM packages"))?.c ?? 0;
+    if (n === 0)
+      await db.run("INSERT INTO packages (id, name, duration_months, duration_days, price, is_active) SELECT id, name, duration_months, 0, price, is_active FROM packages_old");
+    const fk = (await db.get<{ foreign_keys: number }>("PRAGMA foreign_keys"))?.foreign_keys ? "ON" : "OFF";
+    await client.executeMultiple(`PRAGMA foreign_keys=OFF; DROP TABLE packages_old; PRAGMA foreign_keys=${fk};`);
+  }
+  await client.executeMultiple(SCHEMA); // pulihkan index yang ikut terhapus
+
+  // Ganti paket contoh lama (1/2/3 bulan) dengan paket default baru jika belum ada transaksi.
+  const pk = await db.all<{ name: string; price: number }>("SELECT name, price FROM packages ORDER BY id");
+  const oldDefault = pk.length === 3 && pk.map((p) => `${p.name}:${p.price}`).join(",") === "1 Bulan:100000,2 Bulan:190000,3 Bulan:270000";
+  const trxCount = (await db.get<{ c: number }>("SELECT COUNT(*) c FROM transactions"))?.c ?? 0;
+  if (oldDefault && trxCount === 0) {
+    await db.run("DELETE FROM packages");
+    await db.run("DELETE FROM sqlite_sequence WHERE name='packages'");
+    await seedPackages(db);
+  }
+}
+
+/** Buat koneksi baru (dipakai juga oleh unit test dengan url ":memory:"). */
+export async function openDb(url: string, authToken?: string, opts?: { adminUsername?: string; adminPassword?: string }) {
+  const client = createClient({ url, authToken });
+  return initDb(client, opts);
+}
+
+function defaultUrl() {
+  if (process.env.TURSO_DATABASE_URL) return process.env.TURSO_DATABASE_URL.trim();
+  if (process.env.VERCEL)
+    throw new Error("TURSO_DATABASE_URL belum diisi di Vercel (Settings → Environment Variables), lalu Redeploy.");
+  const p = path.resolve(process.env.DATABASE_PATH || "./data/app.db");
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  return "file:" + p;
+}
+
+const g = globalThis as unknown as { __db?: Promise<DB> };
+
+export function getDb(): Promise<DB> {
+  if (!g.__db) {
+    g.__db = openDb(defaultUrl(), process.env.TURSO_AUTH_TOKEN?.trim(), {
+      adminUsername: process.env.ADMIN_USERNAME || "admin",
+      adminPassword: process.env.ADMIN_PASSWORD || "admin123",
+    }).catch((e) => {
+      g.__db = undefined;
+      throw e;
+    });
+  }
+  return g.__db;
+}
