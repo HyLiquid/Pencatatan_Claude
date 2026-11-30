@@ -52,16 +52,16 @@ export default async function DashboardPage() {
 
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-semibold text-slate-900">Status Slot</h2>
-            <Link href="/slot" className="text-sm text-orange-700 hover:underline">Kelola slot →</Link>
+            <h2 className="font-semibold text-foreground">Status Slot</h2>
+            <Link href="/slot" className="text-sm text-brand hover:underline">Kelola slot →</Link>
           </div>
           <SlotCards slots={slots} />
         </section>
 
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-semibold text-slate-900">Transaksi Terbaru</h2>
-            <Link href="/riwayat" className="text-sm text-orange-700 hover:underline">Lihat semua →</Link>
+            <h2 className="font-semibold text-foreground">Transaksi Terbaru</h2>
+            <Link href="/riwayat" className="text-sm text-brand hover:underline">Lihat semua →</Link>
           </div>
           <TransactionTable rows={recent} freeSlots={(await availableSlotIds(db, today))} today={today} />
         </section>

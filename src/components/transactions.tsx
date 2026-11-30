@@ -13,7 +13,7 @@ import { formatRupiah, formatTanggal, timeJakarta, todayJakarta } from "@/lib/ti
 export type TrxRow = Transaction & { customer_name: string };
 
 export function TransactionActions({ t, freeSlots }: { t: TrxRow; freeSlots: number[] }) {
-  if (t.subscription_status === "dibatalkan") return <span className="text-xs text-slate-400">{t.cancel_reason}</span>;
+  if (t.subscription_status === "dibatalkan") return <span className="text-xs text-muted-foreground/80">{t.cancel_reason}</span>;
   const unpaid = t.payment_status !== "lunas";
   return (
     <div className="flex flex-nowrap gap-1.5 whitespace-nowrap">
@@ -21,7 +21,7 @@ export function TransactionActions({ t, freeSlots }: { t: TrxRow; freeSlots: num
         <Modal trigger="Tandai lunas" triggerClassName="btn-primary btn-sm" title={`Konfirmasi pembayaran ${t.transaction_id}`}>
           <ActionForm action={payTransactionAction} submitLabel="Konfirmasi lunas">
             <input type="hidden" name="transaction_id" value={t.transaction_id} />
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-muted-foreground">
               {t.customer_name} · {t.package_name} · <b>{formatRupiah(t.price)}</b>
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -45,7 +45,7 @@ export function TransactionActions({ t, freeSlots }: { t: TrxRow; freeSlots: num
                 ))}
               </select>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Jika pelanggan masih aktif, masa baru otomatis disambung setelah tanggal akhir sebelumnya di slot yang sama.
             </p>
           </ActionForm>
@@ -78,7 +78,7 @@ export function TransactionActions({ t, freeSlots }: { t: TrxRow; freeSlots: num
               <textarea name="notes" rows={2} className="input" defaultValue={t.notes ?? ""} />
             </div>
           </div>
-          <p className="text-xs text-slate-500">Setiap perubahan dicatat di log aktivitas.</p>
+          <p className="text-xs text-muted-foreground">Setiap perubahan dicatat di log aktivitas.</p>
         </ActionForm>
       </Modal>
       {!unpaid && t.start_date! <= todayJakarta() && t.end_date! > todayJakarta() && (
@@ -87,13 +87,13 @@ export function TransactionActions({ t, freeSlots }: { t: TrxRow; freeSlots: num
           inline
           className="inline"
           submitLabel="Akhiri sekarang"
-          submitClassName="btn-ghost btn-sm text-amber-700"
+          submitClassName="btn-ghost btn-sm text-amber-700 dark:text-amber-400"
           confirm={`Akhiri langganan ${t.customer_name} hari ini? Slot ${t.slot_id} akan langsung kosong. Pembayaran tetap tercatat.`}
         >
           <input type="hidden" name="transaction_id" value={t.transaction_id} />
         </ActionForm>
       )}
-      <Modal trigger="Batalkan" triggerClassName="btn-ghost btn-sm text-red-600" title={`Batalkan ${t.transaction_id}`}>
+      <Modal trigger="Batalkan" triggerClassName="btn-ghost btn-sm text-red-600 dark:text-red-400" title={`Batalkan ${t.transaction_id}`}>
         <ActionForm
           action={cancelTransactionAction}
           submitLabel="Batalkan transaksi"
@@ -101,7 +101,7 @@ export function TransactionActions({ t, freeSlots }: { t: TrxRow; freeSlots: num
           confirm={`Yakin membatalkan transaksi ${t.transaction_id}? Data tetap tersimpan di riwayat.`}
         >
           <input type="hidden" name="transaction_id" value={t.transaction_id} />
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted-foreground">
             Transaksi dibatalkan tetap tersimpan di riwayat, tidak dihitung sebagai pemasukan, dan slotnya dibebaskan.
           </p>
           <div>
@@ -116,7 +116,7 @@ export function TransactionActions({ t, freeSlots }: { t: TrxRow; freeSlots: num
           inline
           className="inline"
           submitLabel="Hapus"
-          submitClassName="btn-ghost btn-sm text-red-600"
+          submitClassName="btn-ghost btn-sm text-red-600 dark:text-red-400"
           confirm={`Hapus permanen transaksi belum lunas ${t.transaction_id}?`}
         >
           <input type="hidden" name="transaction_id" value={t.transaction_id} />
@@ -139,11 +139,53 @@ export function TransactionTable({
   showActions?: boolean;
   showCustomer?: boolean;
 }) {
-  return (
-    <TableWrap>
-      {rows.length === 0 ? (
+  if (rows.length === 0)
+    return (
+      <TableWrap>
         <Empty>Belum ada transaksi.</Empty>
-      ) : (
+      </TableWrap>
+    );
+  return (
+    <>
+    {/* Tampilan kartu untuk HP */}
+    <ul className="space-y-3 md:hidden">
+      {rows.map((t) => {
+        const st = effectiveStatus(t, today);
+        return (
+          <li key={t.transaction_id} className={`card p-4 ${st === "dibatalkan" ? "opacity-60" : ""}`}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                {showCustomer ? (
+                  <CustomerLink id={t.customer_id} name={t.customer_name} />
+                ) : (
+                  <p className="font-medium">{t.package_name}</p>
+                )}
+                <p className="truncate font-mono text-[11px] text-muted-foreground">
+                  {t.transaction_id} · {t.type === "baru" ? "Baru" : "Perpanjangan"}
+                </p>
+              </div>
+              <p className="shrink-0 font-semibold tabular-nums">{formatRupiah(t.price)}</p>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <PaymentBadge status={t.payment_status} />
+              <SubscriptionBadge status={st} endsToday={st === "aktif" && t.end_date === today} />
+              {showCustomer && <span className="text-xs text-muted-foreground">{t.package_name}</span>}
+              <span className="text-xs text-muted-foreground">· {t.slot_id ? `Slot ${t.slot_id}` : "tanpa slot"}</span>
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">
+              {t.start_date ? `${formatTanggal(t.start_date)} – ${formatTanggal(t.end_date)}` : `Dibeli ${formatTanggal(t.purchase_date)} ${t.purchase_time}`}
+            </p>
+            {showActions && (
+              <div className="-mx-1 mt-3 overflow-x-auto border-t pt-3">
+                <TransactionActions t={t} freeSlots={freeSlots} />
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+    <div className="hidden md:block">
+    <TableWrap>
         <table className="table">
           <thead>
             <tr>
@@ -166,7 +208,7 @@ export function TransactionTable({
                 <tr key={t.transaction_id} className={st === "dibatalkan" ? "opacity-60" : ""}>
                   <td className="whitespace-nowrap font-mono text-xs">
                     {t.transaction_id}
-                    <div className="font-sans text-[11px] text-slate-400">{t.type === "baru" ? "Pembelian baru" : "Perpanjangan"}</div>
+                    <div className="font-sans text-[11px] text-muted-foreground/80">{t.type === "baru" ? "Pembelian baru" : "Perpanjangan"}</div>
                   </td>
                   {showCustomer && (
                     <td>
@@ -177,16 +219,16 @@ export function TransactionTable({
                   <td className="whitespace-nowrap text-right tabular-nums">{formatRupiah(t.price)}</td>
                   <td className="whitespace-nowrap">
                     {formatTanggal(t.purchase_date)}
-                    <div className="text-[11px] text-slate-400">{t.purchase_time} WIB</div>
+                    <div className="text-[11px] text-muted-foreground/80">{t.purchase_time} WIB</div>
                   </td>
                   <td className="whitespace-nowrap">
                     {t.start_date ? (
                       <>
                         {formatTanggal(t.start_date)}
-                        <div className="text-[11px] text-slate-400">s/d {formatTanggal(t.end_date)}</div>
+                        <div className="text-[11px] text-muted-foreground/80">s/d {formatTanggal(t.end_date)}</div>
                       </>
                     ) : (
-                      <span className="text-slate-400">—</span>
+                      <span className="text-muted-foreground/80">—</span>
                     )}
                   </td>
                   <td className="whitespace-nowrap">{t.slot_id ? `Slot ${t.slot_id}` : "—"}</td>
@@ -206,7 +248,8 @@ export function TransactionTable({
             })}
           </tbody>
         </table>
-      )}
     </TableWrap>
+    </div>
+    </>
   );
 }

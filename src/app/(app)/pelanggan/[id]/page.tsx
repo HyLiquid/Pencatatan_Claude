@@ -32,7 +32,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
 
   return (
     <>
-      <Link href="/pelanggan" className="mb-2 inline-block text-sm text-slate-500 hover:underline">← Pelanggan</Link>
+      <Link href="/pelanggan" className="mb-2 inline-block text-sm text-muted-foreground hover:underline">← Pelanggan</Link>
       <PageHeader
         title={c.customer_name}
         subtitle={c.phone_number || "Tanpa nomor HP"}
@@ -77,16 +77,16 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
           <StatCard label="Berlaku s/d" value={<span className="text-base">{formatTanggal(c.end_date)}</span>} />
           <StatCard label="Total bayar" value={formatRupiah(c.total_spent)} hint={`${c.trx_count} transaksi`} />
         </div>
-        {c.notes && <p className="card p-4 text-sm text-slate-600">{c.notes}</p>}
+        {c.notes && <p className="card p-4 text-sm text-muted-foreground">{c.notes}</p>}
 
         <section>
-          <h2 className="mb-3 font-semibold text-slate-900">Riwayat transaksi</h2>
+          <h2 className="mb-3 font-semibold text-foreground">Riwayat transaksi</h2>
           <TransactionTable rows={trx} freeSlots={freeSlots} today={today} showCustomer={false} />
         </section>
 
         <section className="grid gap-6 lg:grid-cols-2">
           <div>
-            <h2 className="mb-3 font-semibold text-slate-900">Riwayat masa berlaku</h2>
+            <h2 className="mb-3 font-semibold text-foreground">Riwayat masa berlaku</h2>
             <TableWrap>
               {history.length === 0 ? (
                 <Empty>Belum ada periode aktif.</Empty>
@@ -110,16 +110,16 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
             </TableWrap>
           </div>
           <div>
-            <h2 className="mb-3 font-semibold text-slate-900">Log aktivitas</h2>
+            <h2 className="mb-3 font-semibold text-foreground">Log aktivitas</h2>
             <TableWrap>
               {logs.length === 0 ? (
                 <Empty>Belum ada aktivitas.</Empty>
               ) : (
-                <ul className="divide-y divide-slate-100 text-sm">
+                <ul className="divide-y divide-border text-sm">
                   {logs.map((l) => (
                     <li key={l.id} className="px-4 py-2.5">
                       <p>{l.summary}</p>
-                      <p className="text-xs text-slate-400">{l.created_at} WIB · {l.entity_id}</p>
+                      <p className="text-xs text-muted-foreground/80">{l.created_at} WIB · {l.entity_id}</p>
                     </li>
                   ))}
                 </ul>

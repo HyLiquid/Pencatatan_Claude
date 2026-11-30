@@ -68,7 +68,7 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
         <div className="flex gap-2 sm:col-span-2 lg:col-span-7">
           <button className="btn-primary">Terapkan filter</button>
           <a href="/riwayat" className="btn-ghost">Reset</a>
-          <p className="ml-auto self-center text-sm text-slate-500">
+          <p className="ml-auto self-center text-sm text-muted-foreground">
             {rows.length} transaksi · lunas {formatRupiah(paidTotal)}
           </p>
         </div>

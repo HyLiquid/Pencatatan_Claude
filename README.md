@@ -36,6 +36,12 @@ Mode pengembangan: `npm run dev`. Jika `TURSO_DATABASE_URL` kosong, database dib
 
 > Cookie login memakai flag `Secure` di mode produksi, jadi akses lewat HTTPS. Untuk uji coba lokal tanpa HTTPS jalankan dengan `INSECURE_COOKIE=1`.
 
+## Tampilan & keamanan
+
+- Tema dan komponen dasar diadaptasi dari [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT): `src/components/ui/*`, token warna di `src/app/globals.css`. Mode gelap mengikuti pengaturan HP/komputer.
+- HP (Android/iOS): navigasi bawah, dialog berupa *bottom sheet*, tabel menjadi kartu, aman untuk notch iPhone. Bisa dipasang ke layar utama (Chrome: *Tambahkan ke layar utama*; Safari: *Bagikan → Tambahkan ke Layar Utama*).
+- Keluar otomatis setelah `SESSION_IDLE_MINUTES` menit (default 30) tanpa aktivitas; peringatan muncul 1 menit sebelumnya. Sesi di server juga kedaluwarsa dengan batas yang sama.
+
 ## Menu
 
 | Menu | Fungsi |

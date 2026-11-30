@@ -44,15 +44,15 @@ export function Modal({
       <dialog
         ref={ref}
         onClose={() => setOpen(false)}
-        className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-2xl" : "max-w-md"} rounded-xl p-0 shadow-xl`}
+        className={`sheet w-full max-w-full rounded-t-2xl border bg-background p-0 text-foreground shadow-xl sm:w-[calc(100%-2rem)] sm:rounded-xl ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-          <h2 className="text-base font-semibold text-slate-800">{title}</h2>
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background px-5 py-3">
+          <h2 className="text-base font-semibold text-foreground">{title}</h2>
           <button type="button" onClick={close} className="btn-ghost btn-sm" aria-label="Tutup">
             ✕
           </button>
         </div>
-        <div className="max-h-[75vh] overflow-y-auto p-5 text-left">
+        <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-left sm:pb-5">
           <ModalCtx.Provider value={{ close }}>{open && children}</ModalCtx.Provider>
         </div>
       </dialog>
@@ -122,13 +122,13 @@ export function ActionForm({
     >
       {children}
       {!inline && state.error && modal && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-400">
           {state.error}
         </p>
       )}
       <Submit label={submitLabel} className={submitClassName} pending={pending} />
       {persistResult && state.ts && (
-        <p role="status" className={`rounded-lg px-3 py-2 text-sm ${!state.ok ? "bg-red-50 text-red-700" : state.message?.includes("gagal") ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}>
+        <p role="status" className={`rounded-lg px-3 py-2 text-sm ${!state.ok ? "bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-400" : state.message?.includes("gagal") ? "bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300" : "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"}`}>
           {state.ok ? state.message : state.error}
         </p>
       )}
@@ -157,13 +157,13 @@ export function Toaster() {
     };
   }, []);
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[55] flex flex-col items-center gap-2 px-4 lg:bottom-6">
       {items.map((t) => (
         <div
           key={t.id}
           role="status"
-          className={`pointer-events-auto max-w-md rounded-lg px-4 py-2.5 text-sm font-medium shadow-lg ${
-            t.kind === "ok" ? "bg-slate-900 text-white" : "bg-red-600 text-white"
+          className={`pointer-events-auto w-full max-w-md rounded-lg border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-lg ${
+            t.kind === "ok" ? "" : "border-red-600/30 text-red-700 dark:text-red-400"
           }`}
         >
           {t.text}
@@ -225,13 +225,13 @@ export function TransactionFields({
   return (
     <>
       {!presetCustomerId && (
-        <div className="flex gap-2 rounded-lg bg-slate-100 p-1 text-sm">
+        <div className="flex gap-2 rounded-lg bg-muted p-1 text-sm">
           {(["new", "existing"] as const).map((m) => (
             <button
               key={m}
               type="button"
               onClick={() => setMode(m)}
-              className={`flex-1 rounded-md px-3 py-1.5 font-medium ${mode === m ? "bg-white shadow-sm" : "text-slate-500"}`}
+              className={`flex-1 rounded-md px-3 py-1.5 font-medium ${mode === m ? "bg-background shadow-sm" : "text-muted-foreground"}`}
             >
               {m === "new" ? "Pelanggan baru" : "Pelanggan lama / perpanjang"}
             </button>
@@ -270,7 +270,7 @@ export function TransactionFields({
             ))}
           </select>
           {holdsSlot && (
-            <p className="mt-1 text-xs text-emerald-700">
+            <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">
               Perpanjangan: masa aktif baru disambung mulai {selected?.end_date} di Slot {selected?.slot_id}.
             </p>
           )}
@@ -285,7 +285,7 @@ export function TransactionFields({
                 <button
                   key={p.id}
                   type="button"
-                  className="rounded-full border border-slate-300 px-2.5 py-1 text-xs hover:border-orange-500 hover:bg-orange-50"
+                  className="rounded-full border border-input px-2.5 py-1 text-xs hover:border-foreground/40 hover:bg-accent"
                   onClick={() => {
                     const d = unitOf(p);
                     setDurValue(String(d.v));
@@ -331,7 +331,7 @@ export function TransactionFields({
             onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))}
             required
           />
-          {price !== "" && <p className="mt-1 text-xs text-slate-500">{formatRupiah(Number(price))}</p>}
+          {price !== "" && <p className="mt-1 text-xs text-muted-foreground">{formatRupiah(Number(price))}</p>}
         </div>
         <div>
           <label className="label" htmlFor="purchase_date">Tanggal pembelian / bayar</label>
@@ -370,7 +370,7 @@ export function TransactionFields({
         </div>
       </div>
       {paid && (
-        <label className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm">
+        <label className="flex items-start gap-2 rounded-lg bg-muted/50 px-3 py-2 text-sm">
           <input type="checkbox" className="mt-0.5" checked={old} onChange={(e) => setOld(e.target.checked)} />
           <span>
             <b>Transaksi lama</b> — isi tanggal mulai sesuai catatan sebelumnya. Jika masa berlakunya sudah habis, transaksi hanya dicatat dan tidak memakai slot.
@@ -390,12 +390,12 @@ export function TransactionFields({
         </div>
       )}
       {!paid && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <p className="rounded-lg bg-amber-50 dark:bg-amber-500/15 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
           Transaksi belum lunas tidak menempati slot. Masa berlaku dihitung saat pembayaran dikonfirmasi.
         </p>
       )}
       {paid && !old && !holdsSlot && freeSlots.length === 0 && (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
+        <p className="rounded-lg bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-400">
           Semua slot sedang terisi — transaksi pelanggan yang tidak aktif akan ditolak.
         </p>
       )}
@@ -403,27 +403,6 @@ export function TransactionFields({
         <label className="label" htmlFor="notes">Catatan</label>
         <textarea id="notes" name="notes" rows={2} className="input" />
       </div>
-    </>
-  );
-}
-
-// ------------------------------------------------------------------ Navigasi
-
-export function MobileNavToggle({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button type="button" className="btn-ghost lg:hidden" onClick={() => setOpen(true)} aria-label="Buka menu">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
-      {open && (
-        <div className="fixed inset-0 z-40 lg:hidden" onClick={() => setOpen(false)}>
-          <div className="absolute inset-0 bg-slate-900/40" />
-          <div className="absolute inset-y-0 left-0 w-64 bg-white shadow-xl">{children}</div>
-        </div>
-      )}
     </>
   );
 }

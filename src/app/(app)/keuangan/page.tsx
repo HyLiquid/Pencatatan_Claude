@@ -105,8 +105,8 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
         <section>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-semibold text-slate-900">HPP (biaya langganan akun Claude)</h2>
-              <p className="text-xs text-slate-500">Dicatat per akun per bulan — tidak bertambah karena perpanjangan pelanggan.</p>
+              <h2 className="font-semibold text-foreground">HPP (biaya langganan akun Claude)</h2>
+              <p className="text-xs text-muted-foreground">Dicatat per akun per bulan — tidak bertambah karena perpanjangan pelanggan.</p>
             </div>
             <Modal trigger="+ Catat HPP" triggerClassName="btn-primary" title="Catat HPP">
               <ActionForm action={saveHppAction}><HppFields today={today} /></ActionForm>
@@ -127,7 +127,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                       <td>
                         <div className="flex gap-1.5">
                           <Modal trigger="Edit" title="Edit HPP"><ActionForm action={saveHppAction}><HppFields h={h} today={today} /></ActionForm></Modal>
-                          <ActionForm action={deleteHppAction} inline className="inline" submitLabel="Hapus" submitClassName="btn-ghost btn-sm text-red-600" confirm="Hapus data HPP ini?">
+                          <ActionForm action={deleteHppAction} inline className="inline" submitLabel="Hapus" submitClassName="btn-ghost btn-sm text-red-600 dark:text-red-400" confirm="Hapus data HPP ini?">
                             <input type="hidden" name="hpp_id" value={h.hpp_id} />
                           </ActionForm>
                         </div>
@@ -142,7 +142,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
 
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-semibold text-slate-900">Biaya operasional lainnya</h2>
+            <h2 className="font-semibold text-foreground">Biaya operasional lainnya</h2>
             <Modal trigger="+ Catat biaya" triggerClassName="btn-primary" title="Catat biaya operasional">
               <ActionForm action={saveExpenseAction}><ExpenseFields today={today} /></ActionForm>
             </Modal>
@@ -161,7 +161,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                       <td>
                         <div className="flex gap-1.5">
                           <Modal trigger="Edit" title="Edit biaya"><ActionForm action={saveExpenseAction}><ExpenseFields e={e} today={today} /></ActionForm></Modal>
-                          <ActionForm action={deleteExpenseAction} inline className="inline" submitLabel="Hapus" submitClassName="btn-ghost btn-sm text-red-600" confirm="Hapus biaya ini?">
+                          <ActionForm action={deleteExpenseAction} inline className="inline" submitLabel="Hapus" submitClassName="btn-ghost btn-sm text-red-600 dark:text-red-400" confirm="Hapus biaya ini?">
                             <input type="hidden" name="expense_id" value={e.expense_id} />
                           </ActionForm>
                         </div>
@@ -175,7 +175,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
         </section>
 
         <section>
-          <h2 className="mb-3 font-semibold text-slate-900">Pemasukan dari transaksi</h2>
+          <h2 className="mb-3 font-semibold text-foreground">Pemasukan dari transaksi</h2>
           <TableWrap>
             {income.length === 0 ? <Empty>Belum ada pemasukan pada {p.label}.</Empty> : (
               <table className="table">
@@ -186,7 +186,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                       <td className="whitespace-nowrap">{formatTanggal(i.paid_at)}</td>
                       <td className="font-mono text-xs">{i.transaction_id}</td>
                       <td>{i.customer_name}</td>
-                      <td>{i.package_name} <span className="text-xs text-slate-400">({i.type})</span></td>
+                      <td>{i.package_name} <span className="text-xs text-muted-foreground/80">({i.type})</span></td>
                       <td className="whitespace-nowrap text-right tabular-nums">{formatRupiah(i.price)}</td>
                     </tr>
                   ))}

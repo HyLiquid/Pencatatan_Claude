@@ -14,10 +14,10 @@ export default async function ImportPage() {
       <PageHeader title="Import Data" subtitle="Masukkan transaksi lama (sebelum ada sistem) sekaligus dari file CSV / Excel" />
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card space-y-4 p-5">
-          <h2 className="font-semibold text-slate-900">1. Siapkan file</h2>
-          <ol className="list-decimal space-y-1.5 pl-5 text-sm text-slate-600">
+          <h2 className="font-semibold text-foreground">1. Siapkan file</h2>
+          <ol className="list-decimal space-y-1.5 pl-5 text-sm text-muted-foreground">
             <li>
-              Unduh <a href="/api/import-template" className="font-medium text-orange-700 hover:underline">template CSV</a>, buka di Excel /
+              Unduh <a href="/api/import-template" className="font-medium text-brand hover:underline">template CSV</a>, buka di Excel /
               Google Sheets.
             </li>
             <li>Isi satu baris per transaksi (pembelian pertama dan setiap perpanjangan dibuat baris terpisah).</li>
@@ -43,10 +43,10 @@ export default async function ImportPage() {
             </table>
           </TableWrap>
           <div className="text-sm">
-            <p className="mb-1 font-medium text-slate-700">Paket yang dikenali:</p>
+            <p className="mb-1 font-medium text-foreground">Paket yang dikenali:</p>
             <ul className="flex flex-wrap gap-1.5">
               {pkgs.map((p) => (
-                <li key={p.name} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs">
+                <li key={p.name} className="rounded-md bg-muted px-2 py-0.5 text-xs">
                   {p.name} ({formatDurasi(p.duration_months, p.duration_days)}, {formatRupiah(p.price)})
                 </li>
               ))}
@@ -55,7 +55,7 @@ export default async function ImportPage() {
         </section>
 
         <section className="card h-fit space-y-4 p-5">
-          <h2 className="font-semibold text-slate-900">2. Upload</h2>
+          <h2 className="font-semibold text-foreground">2. Upload</h2>
           <ActionForm action={importAction} inline persistResult resetOnSuccess submitLabel="Import transaksi">
             <div>
               <label className="label" htmlFor="file">File CSV</label>
@@ -71,7 +71,7 @@ export default async function ImportPage() {
                 placeholder={"nama,no_hp,paket,harga,tanggal_mulai,tanggal_berakhir,slot,catatan\nAndi,0812...,1 Bulan,200000,01/10/2026,,1,"}
               />
             </div>
-            <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            <p className="rounded-lg bg-amber-50 dark:bg-amber-500/15 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
               Transaksi yang <b>sudah berakhir</b> cukup dicatat (masuk riwayat & laporan) dan <b>tidak memakai slot</b>.
               Transaksi yang masih berjalan akan otomatis mendapat slot kosong. Hasil bisa dicek di menu Riwayat Pembelian.
             </p>

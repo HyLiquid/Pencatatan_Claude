@@ -66,7 +66,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
         </div>
 
         <section>
-          <h2 className="mb-3 font-semibold text-slate-900">Rincian ({formatTanggal(p.from)} – {formatTanggal(p.to)})</h2>
+          <h2 className="mb-3 font-semibold text-foreground">Rincian ({formatTanggal(p.from)} – {formatTanggal(p.to)})</h2>
           <TableWrap>
             {rows.length === 0 ? <Empty>Tidak ada data pada periode ini.</Empty> : (
               <table className="table">
@@ -78,14 +78,14 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
                       <td><Badge tone={r.kind === "Pemasukan" ? "green" : r.kind === "HPP" ? "amber" : "slate"}>{r.kind}</Badge></td>
                       <td className="font-mono text-xs">{r.reference}</td>
                       <td>{r.description}</td>
-                      <td className={`whitespace-nowrap text-right tabular-nums ${r.amount < 0 ? "text-red-600" : "text-emerald-700"}`}>{formatRupiah(r.amount)}</td>
+                      <td className={`whitespace-nowrap text-right tabular-nums ${r.amount < 0 ? "text-red-600 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400"}`}>{formatRupiah(r.amount)}</td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="bg-slate-50 font-semibold">
+                  <tr className="bg-muted/50 font-semibold">
                     <td colSpan={4} className="px-3 py-2.5">Profit/Loss</td>
-                    <td className={`px-3 py-2.5 text-right tabular-nums ${s.profit < 0 ? "text-red-600" : "text-emerald-700"}`}>{formatRupiah(s.profit)}</td>
+                    <td className={`px-3 py-2.5 text-right tabular-nums ${s.profit < 0 ? "text-red-600 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400"}`}>{formatRupiah(s.profit)}</td>
                   </tr>
                 </tfoot>
               </table>

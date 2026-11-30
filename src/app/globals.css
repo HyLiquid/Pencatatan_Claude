@@ -2,23 +2,115 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
-body { @apply bg-slate-50 text-slate-800 antialiased; }
+/* Tema diadaptasi dari shadcn/ui (MIT, https://github.com/shadcn-ui/ui), palet "neutral". */
+:root {
+  --radius: 0.625rem;
+  --background: 1 0 0;
+  --foreground: 0.145 0 0;
+  --card: 1 0 0;
+  --card-foreground: 0.145 0 0;
+  --popover: 1 0 0;
+  --popover-foreground: 0.145 0 0;
+  --primary: 0.205 0 0;
+  --primary-foreground: 0.985 0 0;
+  --secondary: 0.97 0 0;
+  --secondary-foreground: 0.205 0 0;
+  --muted: 0.97 0 0;
+  --muted-foreground: 0.556 0 0;
+  --accent: 0.97 0 0;
+  --accent-foreground: 0.205 0 0;
+  --destructive: 0.577 0.245 27.325;
+  --destructive-foreground: 0.985 0 0;
+  --border: 0.922 0 0;
+  --input: 0.922 0 0;
+  --ring: 0.708 0 0;
+  --sidebar: 0.985 0 0;
+  --sidebar-foreground: 0.145 0 0;
+  --sidebar-accent: 0.97 0 0;
+  --brand: 0.646 0.222 41.116;
+  --brand-foreground: 0.985 0 0;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: 0.145 0 0;
+    --foreground: 0.985 0 0;
+    --card: 0.205 0 0;
+    --card-foreground: 0.985 0 0;
+    --popover: 0.205 0 0;
+    --popover-foreground: 0.985 0 0;
+    --primary: 0.922 0 0;
+    --primary-foreground: 0.205 0 0;
+    --secondary: 0.269 0 0;
+    --secondary-foreground: 0.985 0 0;
+    --muted: 0.269 0 0;
+    --muted-foreground: 0.708 0 0;
+    --accent: 0.269 0 0;
+    --accent-foreground: 0.985 0 0;
+    --destructive: 0.704 0.191 22.216;
+    --destructive-foreground: 0.985 0 0;
+    --border: 0.3 0 0;
+    --input: 0.33 0 0;
+    --ring: 0.556 0 0;
+    --sidebar: 0.205 0 0;
+    --sidebar-foreground: 0.985 0 0;
+    --sidebar-accent: 0.269 0 0;
+    --brand: 0.705 0.213 47.604;
+    color-scheme: dark;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-background text-foreground antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  ::selection { @apply bg-primary text-primary-foreground; }
+  input, select, textarea, button { font: inherit; }
+}
 
 @layer components {
-  .card { @apply rounded-xl border border-slate-200 bg-white shadow-sm; }
-  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply btn bg-orange-600 text-white hover:bg-orange-700; }
-  .btn-secondary { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50; }
-  .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
-  .btn-ghost { @apply btn text-slate-600 hover:bg-slate-100; }
-  .btn-sm { @apply px-2.5 py-1 text-xs; }
-  .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20; }
-  .label { @apply mb-1 block text-xs font-medium text-slate-600; }
-  .table { @apply w-full text-left text-sm; }
-  .table th { @apply whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-500; }
-  .table td { @apply border-b border-slate-100 px-3 py-2.5 align-top; }
+  /* Card (shadcn) */
+  .card { @apply rounded-xl border bg-card text-card-foreground shadow-sm; }
+
+  /* Button (shadcn buttonVariants) */
+  .btn {
+    @apply inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium outline-none transition-all
+      h-10 px-4 md:h-9
+      focus-visible:ring-[3px] focus-visible:ring-ring/50
+      disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary { @apply btn bg-primary text-primary-foreground shadow-xs hover:bg-primary/90; }
+  .btn-secondary { @apply btn border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground; }
+  .btn-danger { @apply btn bg-destructive text-white shadow-xs hover:bg-destructive/90; }
+  .btn-ghost { @apply btn hover:bg-accent hover:text-accent-foreground; }
+  .btn-sm { @apply h-9 gap-1.5 px-3 text-sm md:h-8 md:text-xs; }
+
+  /* Input (shadcn) — 16px di HP agar iOS tidak auto-zoom */
+  .input {
+    @apply h-10 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs outline-none transition-[color,box-shadow]
+      placeholder:text-muted-foreground
+      focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50
+      disabled:cursor-not-allowed disabled:opacity-50
+      md:h-9 md:text-sm;
+  }
+  textarea.input { @apply h-auto py-2; }
+  input[type="file"].input { @apply h-auto py-2 file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-sm file:font-medium file:text-foreground; }
+  .label { @apply mb-1.5 block text-sm font-medium leading-none; }
+
+  /* Table (shadcn) */
+  .table { @apply w-full caption-bottom text-sm; }
+  .table th { @apply h-10 whitespace-nowrap border-b px-3 text-left align-middle font-medium text-muted-foreground; }
+  .table td { @apply border-b px-3 py-2.5 align-top; }
+  .table tbody tr { @apply transition-colors hover:bg-muted/50; }
   .table tr:last-child td { @apply border-b-0; }
 }
 
-dialog::backdrop { background: rgb(15 23 42 / 0.45); }
+/* Dialog: bottom sheet di HP, dialog di tengah pada layar lebar */
+dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+dialog.sheet { margin: auto auto 0; max-height: 92dvh; }
+@media (min-width: 640px) { dialog.sheet { margin: auto; max-height: 85dvh; } }

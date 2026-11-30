@@ -34,6 +34,24 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
         </select>
         <button className="btn-secondary">Terapkan</button>
       </form>
+      <ul className="space-y-3 md:hidden">
+        {rows.length === 0 && <li className="card"><Empty>Tidak ada pelanggan.</Empty></li>}
+        {rows.map((c) => (
+          <li key={c.customer_id} className="card">
+            <Link href={`/pelanggan/${c.customer_id}`} className="flex items-center justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <p className="truncate font-medium">{c.customer_name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {c.slot_id ? `Slot ${c.slot_id} · ` : ""}
+                  {c.end_date ? `s/d ${formatTanggal(c.end_date)}` : "belum ada periode"} · {c.trx_count} transaksi
+                </p>
+              </div>
+              <SubscriptionBadge status={c.status} endsToday={c.ends_today} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden md:block">
       <TableWrap>
         {rows.length === 0 ? (
           <Empty>Tidak ada pelanggan.</Empty>
@@ -52,7 +70,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
             </thead>
             <tbody>
               {rows.map((c) => (
-                <tr key={c.customer_id} className={c.ends_today ? "bg-amber-50/60" : ""}>
+                <tr key={c.customer_id} className={c.ends_today ? "bg-amber-50/60 dark:bg-amber-500/10" : ""}>
                   <td><CustomerLink id={c.customer_id} name={c.customer_name} /></td>
                   <td className="whitespace-nowrap">{c.phone_number || "—"}</td>
                   <td>{c.slot_id ? `Slot ${c.slot_id}` : "—"}</td>
@@ -66,6 +84,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
           </table>
         )}
       </TableWrap>
+      </div>
     </>
   );
 }

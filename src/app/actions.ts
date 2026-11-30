@@ -68,13 +68,13 @@ export async function loginAction(_: ActionState, f: FormData): Promise<ActionSt
   if (!row || !bcrypt.compareSync(password, row.password_hash)) {
     return { ok: false, error: "Username atau password salah." };
   }
-  (await cookies()).set(SESSION_COOKIE, await signSession(row.username), sessionCookieOptions);
+  (await cookies()).set(SESSION_COOKIE, await signSession(row.username), sessionCookieOptions());
   redirect("/dashboard");
 }
 
-export async function logoutAction() {
+export async function logoutAction(reason?: unknown) {
   (await cookies()).delete(SESSION_COOKIE);
-  redirect("/login");
+  redirect(reason === "idle" ? "/login?alasan=idle" : "/login");
 }
 
 export async function changePasswordAction(_: ActionState, f: FormData): Promise<ActionState> {

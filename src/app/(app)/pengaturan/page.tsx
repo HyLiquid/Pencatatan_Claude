@@ -61,7 +61,7 @@ export default async function PengaturanPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="space-y-3 lg:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-slate-900">Paket langganan</h2>
+            <h2 className="font-semibold text-foreground">Paket langganan</h2>
             <Modal trigger="+ Tambah paket" triggerClassName="btn-primary" title="Tambah paket">
               <ActionForm action={savePackageAction}><PackageFields /></ActionForm>
             </Modal>
@@ -86,12 +86,12 @@ export default async function PengaturanPage() {
               </tbody>
             </table>
           </TableWrap>
-          <p className="text-xs text-slate-500">Harga di sini adalah harga normal; saat input transaksi harga bisa diubah untuk diskon. Perubahan paket tidak mengubah transaksi lama (nama, durasi, dan harga disimpan per transaksi).</p>
+          <p className="text-xs text-muted-foreground">Harga di sini adalah harga normal; saat input transaksi harga bisa diubah untuk diskon. Perubahan paket tidak mengubah transaksi lama (nama, durasi, dan harga disimpan per transaksi).</p>
         </section>
 
         <section className="card space-y-3 p-5">
-          <h2 className="font-semibold text-slate-900">Nama slot</h2>
-          <p className="text-xs text-slate-500">Kapasitas tetap 3 slot dan tidak dapat ditambah.</p>
+          <h2 className="font-semibold text-foreground">Nama slot</h2>
+          <p className="text-xs text-muted-foreground">Kapasitas tetap 3 slot dan tidak dapat ditambah.</p>
           {slots.map((s) => (
             <ActionForm key={s.slot_id} action={renameSlotAction} inline className="flex gap-2" submitLabel="Simpan" submitClassName="btn-secondary">
               <input type="hidden" name="slot_id" value={s.slot_id} />
@@ -101,7 +101,7 @@ export default async function PengaturanPage() {
         </section>
 
         <section className="card p-5">
-          <h2 className="mb-3 font-semibold text-slate-900">Ganti password</h2>
+          <h2 className="mb-3 font-semibold text-foreground">Ganti password</h2>
           <ActionForm action={changePasswordAction} inline resetOnSuccess>
             <input name="current" type="password" className="input" placeholder="Password lama" autoComplete="current-password" required />
             <input name="next" type="password" className="input" placeholder="Password baru (min. 6 karakter)" autoComplete="new-password" required />
@@ -110,23 +110,23 @@ export default async function PengaturanPage() {
         </section>
 
         <section className="card space-y-3 p-5">
-          <h2 className="font-semibold text-slate-900">Backup data</h2>
-          <p className="text-sm text-slate-600">
+          <h2 className="font-semibold text-foreground">Backup data</h2>
+          <p className="text-sm text-muted-foreground">
             Unduh salinan lengkap seluruh data (pelanggan, transaksi, HPP, biaya, log) dalam format JSON secara berkala.
             Database Turso juga menyimpan cadangan otomatis di dashboard Turso.
           </p>
           <a href="/api/backup" className="btn-primary">Unduh backup (JSON)</a>
-          <p className="text-xs text-slate-500">Dari komputer: <code>npm run backup</code> menyimpan file ke <code>data/backups/</code>.</p>
+          <p className="text-xs text-muted-foreground">Dari komputer: <code>npm run backup</code> menyimpan file ke <code>data/backups/</code>.</p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-semibold text-slate-900">Log aktivitas terbaru</h2>
+          <h2 className="font-semibold text-foreground">Log aktivitas terbaru</h2>
           <TableWrap>
-            <ul className="max-h-80 divide-y divide-slate-100 overflow-y-auto text-sm">
+            <ul className="max-h-80 divide-y divide-border overflow-y-auto text-sm">
               {logs.map((l) => (
                 <li key={l.id} className="px-4 py-2">
                   <p>{l.summary}</p>
-                  <p className="text-xs text-slate-400">{l.created_at} WIB · {l.entity} {l.entity_id} · {l.action}</p>
+                  <p className="text-xs text-muted-foreground/80">{l.created_at} WIB · {l.entity} {l.entity_id} · {l.action}</p>
                 </li>
               ))}
             </ul>
