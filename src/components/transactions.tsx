@@ -1,4 +1,5 @@
 import {
+  endSubscriptionAction,
   cancelTransactionAction,
   deleteTransactionAction,
   editTransactionAction,
@@ -80,6 +81,18 @@ export function TransactionActions({ t, freeSlots }: { t: TrxRow; freeSlots: num
           <p className="text-xs text-slate-500">Setiap perubahan dicatat di log aktivitas.</p>
         </ActionForm>
       </Modal>
+      {!unpaid && t.start_date! <= todayJakarta() && t.end_date! > todayJakarta() && (
+        <ActionForm
+          action={endSubscriptionAction}
+          inline
+          className="inline"
+          submitLabel="Akhiri sekarang"
+          submitClassName="btn-ghost btn-sm text-amber-700"
+          confirm={`Akhiri langganan ${t.customer_name} hari ini? Slot ${t.slot_id} akan langsung kosong. Pembayaran tetap tercatat.`}
+        >
+          <input type="hidden" name="transaction_id" value={t.transaction_id} />
+        </ActionForm>
+      )}
       <Modal trigger="Batalkan" triggerClassName="btn-ghost btn-sm text-red-600" title={`Batalkan ${t.transaction_id}`}>
         <ActionForm
           action={cancelTransactionAction}

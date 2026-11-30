@@ -43,15 +43,28 @@ export interface Customer {
 // ---------------------------------------------------------------- periode
 
 /**
- * Periode aktif: mulai `start`, berakhir sehari sebelum start + n bulan (inklusif).
- * Jika tanggal target tidak ada (mis. 31 Okt + 1 bulan), berakhir di hari terakhir bulan itu (30 Nov).
+ * Periode aktif: mulai `start`, berakhir pada tanggal yang sama setelah durasi
+ * (1 Hari: 29 Nov -> 30 Nov, 1 Minggu: 29 Nov -> 6 Des, 1 Bulan: 29 Nov -> 29 Des; 31 Okt + 1 bulan -> 30 Nov).
+ * Tanggal berakhir adalah hari serah-terima: pelanggan lama masih diingatkan hari itu,
+ * dan slot sudah boleh dipakai pelanggan baru mulai hari itu.
  */
 export function computePeriod(start: string, months: number, days = 0) {
-  // Paket harian/mingguan: berakhir N hari setelah tanggal mulai (1 Hari dibeli 29 Nov -> berakhir 30 Nov).
   if (days > 0) return { start, end: addDays(start, days) };
-  const target = addMonths(start, months);
-  const clamped = target.slice(8) !== start.slice(8);
-  return { start, end: clamped ? target : addDays(target, -1) };
+  return { start, end: addMonths(start, months) };
+}
+
+export type DurationUnit = "hari" | "minggu" | "bulan";
+
+/** Ubah durasi (angka + satuan) menjadi bulan/hari serta nama paket, mis. "3 Hari". */
+export function resolveDuration(value: number, unit: string) {
+  if (!Number.isInteger(value) || value < 1 || value > 1000) throw new BusinessError("Durasi tidak valid.");
+  if (unit === "bulan") {
+    if (value > 36) throw new BusinessError("Durasi maksimal 36 bulan.");
+    return { months: value, days: 0, name: `${value} Bulan` };
+  }
+  if (unit === "minggu") return { months: 0, days: value * 7, name: `${value} Minggu` };
+  if (unit === "hari") return { months: 0, days: value, name: `${value} Hari` };
+  throw new BusinessError("Satuan durasi harus hari, minggu, atau bulan.");
 }
 
 export function effectiveStatus(
@@ -156,8 +169,14 @@ export async function getSlotsOverview(db: DB, today: string): Promise<SlotOverv
         transaction_id: null,
       };
     }
-    const current = live.find((t) => t.start_date! <= today) ?? live[0];
-    const finalEnd = live.reduce((m, t) => (t.end_date! > m ? t.end_date! : m), live[0].end_date!);
+    // Pelanggan yang benar-benar memakai slot sekarang: periode berjalan (end > today) diutamakan,
+    // lalu yang berakhir hari ini, lalu yang terjadwal berikutnya.
+    const current =
+      [...live].reverse().find((t) => t.start_date! <= today && t.end_date! > today) ??
+      live.find((t) => t.start_date! <= today) ??
+      live[0];
+    const mine = live.filter((t) => t.customer_id === current.customer_id);
+    const finalEnd = mine.reduce((m, t) => (t.end_date! > m ? t.end_date! : m), current.end_date!);
     return {
       slot_id: s.slot_id,
       slot_name: s.slot_name,
@@ -178,7 +197,7 @@ export async function getSlotsOverview(db: DB, today: string): Promise<SlotOverv
 async function slotConflict(db: DB, slotId: number, start: string, end: string, customerId: number) {
   return await db.get(`SELECT t.transaction_id, c.customer_name FROM transactions t JOIN customers c ON c.customer_id=t.customer_id
        WHERE t.slot_id = ? AND t.customer_id != ? AND t.payment_status='lunas'
-         AND t.subscription_status != 'dibatalkan' AND t.start_date <= ? AND t.end_date >= ?
+         AND t.subscription_status != 'dibatalkan' AND t.start_date < ? AND t.end_date > ?
        LIMIT 1`, slotId, customerId, end, start) as { transaction_id: string; customer_name: string } | undefined;
 }
 
@@ -190,8 +209,9 @@ export async function latestPaidTransaction(db: DB, customerId: number, excludeI
 }
 
 export async function availableSlotIds(db: DB, today: string): Promise<number[]> {
+  // Slot yang pelanggannya berakhir hari ini sudah boleh dipakai pelanggan baru.
   return (await getSlotsOverview(db, today))
-    .filter((s) => s.status === "tersedia")
+    .filter((s) => s.status !== "terisi")
     .map((s) => s.slot_id);
 }
 
@@ -225,8 +245,11 @@ export async function updateCustomer(db: DB, id: number, data: { name: string; p
 export interface NewTransactionInput {
   customerId?: number | null;
   newCustomer?: { name: string; phone?: string | null } | null;
-  /** id paket, atau 0 untuk durasi custom (customDays). */
-  packageId: number;
+  /** Durasi manual (dipakai jika diisi): angka + satuan hari/minggu/bulan. */
+  durationValue?: number | null;
+  durationUnit?: string | null;
+  /** Atau pilih paket tersimpan. */
+  packageId?: number | null;
   customDays?: number | null;
   price?: number | null;
   purchaseDate: string;
@@ -269,7 +292,7 @@ async function applyPayment(db: DB, trx: Transaction, pay: PayInput, today: stri
     start = pay.startDate;
     previousEnd = prev?.end_date ?? null;
     const { end } = period(start);
-    if (prev && prev.end_date! >= start) {
+    if (prev && prev.end_date! > start) {
       // masih menyambung dengan periode sebelumnya -> slot sama
       slotId = prev.slot_id!;
     } else if (pay.slotId) {
@@ -282,8 +305,8 @@ async function applyPayment(db: DB, trx: Transaction, pay: PayInput, today: stri
       slotId = candidate;
     }
   } else if (prev && prev.end_date! >= pay.paidDate) {
-    // Masih aktif: masa baru disambung setelah tanggal akhir sebelumnya, slot tetap sama.
-    start = addDays(prev.end_date!, 1);
+    // Masih aktif: masa baru disambung mulai tanggal akhir sebelumnya, slot tetap sama.
+    start = prev.end_date!;
     slotId = prev.slot_id!;
     previousEnd = prev.end_date;
   } else {
@@ -327,11 +350,13 @@ export async function createTransaction(db: DB, input: NewTransactionInput, toda
     if (!/^\d{2}:\d{2}$/.test(input.purchaseTime)) throw new BusinessError("Jam transaksi tidak valid.");
     type Pkg = { id: number | null; name: string; duration_months: number; duration_days: number; price: number };
     let pkg: Pkg | undefined;
-    if (!input.packageId) {
-      const d = Number(input.customDays);
-      if (!Number.isInteger(d) || d < 1 || d > 3660) throw new BusinessError("Durasi custom harus 1–3660 hari.");
-      pkg = { id: null, name: `Custom ${d} hari`, duration_months: 0, duration_days: d, price: input.price ?? 0 };
+    if (input.durationValue != null || input.customDays != null) {
+      const d = input.durationValue != null
+        ? resolveDuration(Number(input.durationValue), input.durationUnit ?? "hari")
+        : resolveDuration(Number(input.customDays), "hari");
+      pkg = { id: null, name: d.name, duration_months: d.months, duration_days: d.days, price: input.price ?? 0 };
     } else {
+      if (!input.packageId) throw new BusinessError("Isi durasi paket.");
       pkg = await db.get<Pkg>("SELECT * FROM packages WHERE id=?", input.packageId);
     }
     if (!pkg) throw new BusinessError("Paket tidak ditemukan.");
@@ -345,7 +370,7 @@ export async function createTransaction(db: DB, input: NewTransactionInput, toda
     }
 
     const prev = customerId ? await latestPaidTransaction(db, customerId) : undefined;
-    const holdsSlot = !!prev && prev.end_date! >= today;
+    const holdsSlot = !!prev && prev.end_date! > today;
     // Transaksi belum lunas dari pelanggan yang tidak sedang menempati slot ditolak bila ketiga slot masih terisi.
     // (Transaksi lunas dicek saat penetapan slot, sehingga transaksi lama yang sudah selesai tetap bisa dicatat.)
     if (!input.paid && !holdsSlot && (await availableSlotIds(db, today)).length === 0) {
@@ -459,7 +484,7 @@ export async function editTransaction(db: DB, transactionId: string, input: Edit
       if (input.endDate < trx.start_date!) throw new BusinessError("Tanggal berakhir tidak boleh sebelum tanggal mulai.");
       const next = await db.get(`SELECT start_date FROM transactions WHERE customer_id=? AND payment_status='lunas'
              AND subscription_status!='dibatalkan' AND start_date > ? ORDER BY start_date LIMIT 1`, trx.customer_id, trx.start_date) as { start_date: string } | undefined;
-      if (next && input.endDate >= next.start_date)
+      if (next && input.endDate > next.start_date)
         throw new BusinessError("Tanggal berakhir bertabrakan dengan periode perpanjangan berikutnya.");
       const c = await slotConflict(db, trx.slot_id!, trx.start_date!, input.endDate, trx.customer_id);
       if (c) throw new BusinessError(`Slot ${trx.slot_id} bentrok dengan ${c.customer_name}.`);
@@ -512,4 +537,28 @@ export async function listCustomers(db: DB, today: string): Promise<CustomerSumm
 
 export async function expiringToday(db: DB, today: string) {
   return (await getSlotsOverview(db, today)).filter((s) => s.status === "akan_berakhir");
+}
+
+/** Akhiri langganan lebih awal (mis. pelanggan berhenti): tanggal berakhir diubah ke hari ini sehingga slot bisa dipakai. */
+export async function endSubscriptionNow(db: DB, transactionId: string, today: string) {
+  await db.tx(async (db) => {
+    const trx = await getTransaction(db, transactionId);
+    if (!trx) throw new BusinessError("Transaksi tidak ditemukan.");
+    if (trx.payment_status !== "lunas" || trx.subscription_status === "dibatalkan")
+      throw new BusinessError("Hanya langganan lunas yang bisa diakhiri.");
+    if (trx.end_date! <= today) throw new BusinessError("Langganan ini sudah berakhir.");
+    if (trx.start_date! > today)
+      throw new BusinessError("Periode ini belum dimulai. Gunakan Batalkan untuk perpanjangan yang belum berjalan.");
+    const later = await db.get<{ transaction_id: string }>(
+      `SELECT transaction_id FROM transactions WHERE customer_id=? AND payment_status='lunas'
+         AND subscription_status!='dibatalkan' AND start_date > ? LIMIT 1`,
+      trx.customer_id,
+      trx.start_date,
+    );
+    if (later) throw new BusinessError(`Batalkan dulu perpanjangan berikutnya (${later.transaction_id}).`);
+    await db.run("UPDATE transactions SET end_date=?, updated_at=? WHERE transaction_id=?", today, nowJakarta(), transactionId);
+    await db.run("UPDATE subscription_history SET new_end_date=? WHERE transaction_id=?", today, transactionId);
+    await logAudit(db, "transaction", transactionId, "end", `Langganan diakhiri lebih awal (semula s/d ${trx.end_date})`, trx);
+    await syncStatuses(db, today);
+  });
 }

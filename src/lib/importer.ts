@@ -6,9 +6,9 @@ import { isValidDate } from "./time";
 export const IMPORT_HEADERS = ["nama", "no_hp", "paket", "harga", "tanggal_mulai", "tanggal_berakhir", "slot", "catatan"];
 
 export const IMPORT_EXAMPLE = [
-  ["Andi", "081234567890", "1 Bulan", "200000", "2026-10-01", "", "1", "pelanggan lama"],
-  ["Budi", "", "1 Minggu", "70000", "15/11/2026", "", "", "diskon 10rb"],
-  ["Citra", "", "3 Hari", "50000", "20/11/2026", "23/11/2026", "3", ""],
+  ["Andi", "081234567890", "1 bulan", "200000", "2026-10-01", "", "1", "pelanggan lama"],
+  ["Budi", "", "1 minggu", "70000", "15/11/2026", "", "", "diskon 10rb"],
+  ["Citra", "", "3 hari", "45000", "20/11/2026", "23/11/2026", "3", ""],
 ];
 
 /** Parser CSV sederhana (mendukung tanda kutip, pemisah koma atau titik koma). */
@@ -59,21 +59,18 @@ export function parseHarga(v: string): number | null {
 
 type Pkg = { id: number; name: string; duration_months: number; duration_days: number; price: number };
 
-/** Cocokkan teks paket: nama paket di Pengaturan, atau "N hari/minggu/bulan". */
-function matchPackage(text: string, pkgs: Pkg[]): { packageId: number; customDays?: number } | null {
+/** Cocokkan teks paket: nama paket tersimpan, atau "N hari/minggu/bulan". */
+function matchPackage(text: string, pkgs: Pkg[]): { durationValue: number; durationUnit: string } | null {
   const t = text.trim().toLowerCase();
   const byName = pkgs.find((p) => p.name.toLowerCase() === t);
-  if (byName) return { packageId: byName.id };
+  if (byName) {
+    if (byName.duration_months > 0) return { durationValue: byName.duration_months, durationUnit: "bulan" };
+    return { durationValue: byName.duration_days, durationUnit: "hari" };
+  }
   const m = t.match(/^(\d+)\s*(hari|h|minggu|mg|bulan|bln)$/);
   if (!m) return null;
-  const n = Number(m[1]);
-  const unit = m[2].startsWith("h") ? "d" : m[2].startsWith("m") && m[2] !== "bulan" ? "w" : "m";
-  const months = unit === "m" ? n : 0;
-  const days = unit === "d" ? n : unit === "w" ? n * 7 : 0;
-  const same = pkgs.find((p) => p.duration_months === months && p.duration_days === days);
-  if (same) return { packageId: same.id };
-  if (months) return null; // bulan custom: tambahkan dulu paketnya di Pengaturan
-  return { packageId: 0, customDays: days };
+  const unit = m[2].startsWith("h") ? "hari" : m[2] === "bulan" || m[2] === "bln" ? "bulan" : "minggu";
+  return { durationValue: Number(m[1]), durationUnit: unit };
 }
 
 export interface ImportResult {
@@ -115,8 +112,8 @@ export async function importTransactions(db: DB, csv: string, today: string): Pr
       name,
       phone: get("no_hp"),
       data: {
-        packageId: pkg.packageId,
-        customDays: pkg.customDays,
+        durationValue: pkg.durationValue,
+        durationUnit: pkg.durationUnit,
         price,
         purchaseDate: start,
         purchaseTime: "00:00",

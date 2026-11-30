@@ -20,7 +20,7 @@ export default async function SlotPage() {
         <div className="card grid gap-2 p-4 text-sm text-slate-600 sm:grid-cols-3">
           <p><b className="text-emerald-700">Tersedia</b> — tidak ada pelanggan aktif, bisa diisi pelanggan baru.</p>
           <p><b className="text-sky-700">Terisi</b> — sedang digunakan pelanggan aktif (termasuk perpanjangan terjadwal).</p>
-          <p><b className="text-amber-700">Akan berakhir</b> — pelanggan berakhir hari ini dan belum diperpanjang.</p>
+          <p><b className="text-amber-700">Akan berakhir</b> — pelanggan berakhir hari ini; slot sudah bisa diisi pelanggan baru. Tombol <i>Akhiri sekarang</i> mengosongkan slot lebih awal.</p>
         </div>
         <section>
           <h2 className="mb-3 font-semibold text-slate-900">Periode aktif & terjadwal per slot</h2>

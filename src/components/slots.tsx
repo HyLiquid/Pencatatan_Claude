@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { SlotBadge } from "@/components/ui";
+import { ActionForm } from "@/components/client";
+import { endSubscriptionAction } from "@/app/actions";
 import type { SlotOverview } from "@/lib/subscription";
 import { formatTanggal } from "@/lib/time";
 
@@ -27,8 +29,20 @@ export function SlotCards({ slots }: { slots: SlotOverview[] }) {
                   <p className="text-xs text-sky-700">Sudah diperpanjang s/d {formatTanggal(s.final_end)}</p>
                 )}
                 <p className={`text-xs font-medium ${s.days_left === 0 ? "text-amber-700" : "text-slate-600"}`}>
-                  {s.days_left === 0 ? "Berakhir hari ini" : `Sisa ${s.days_left} hari`}
+                  {s.days_left === 0 ? "Berakhir hari ini — slot sudah bisa dipakai pelanggan baru" : `Sisa ${s.days_left} hari`}
                 </p>
+                {s.status === "terisi" && s.final_end === s.current_end && s.transaction_id && (
+                  <ActionForm
+                    action={endSubscriptionAction}
+                    inline
+                    className="pt-1"
+                    submitLabel="Akhiri sekarang"
+                    submitClassName="btn-ghost btn-sm px-0 text-amber-700"
+                    confirm={`Akhiri langganan ${s.customer_name} hari ini? ${s.slot_name} akan langsung kosong.`}
+                  >
+                    <input type="hidden" name="transaction_id" value={s.transaction_id} />
+                  </ActionForm>
+                )}
               </div>
             ) : (
               <div className="mt-3 text-sm text-slate-500">

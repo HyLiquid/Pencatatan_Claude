@@ -14,6 +14,7 @@ import {
   createTransaction,
   deleteTransaction,
   editTransaction,
+  endSubscriptionNow,
   logAudit,
   updateCustomer,
 } from "@/lib/subscription";
@@ -102,8 +103,8 @@ export async function createTransactionAction(_: ActionState, f: FormData): Prom
       {
         customerId: mode === "existing" ? int(f, "customer_id") : null,
         newCustomer: mode === "existing" ? null : { name: str(f, "customer_name"), phone: str(f, "phone_number") },
-        packageId: str(f, "package_id") === "custom" ? 0 : Number(str(f, "package_id")),
-        customDays: int(f, "custom_days"),
+        durationValue: Number(str(f, "duration_value")),
+        durationUnit: str(f, "duration_unit") || "hari",
         price: requireMoney(money(f, "price"), "Harga"),
         startDate: str(f, "start_date") || null,
         endDate: str(f, "end_date") || null,
@@ -116,6 +117,14 @@ export async function createTransactionAction(_: ActionState, f: FormData): Prom
       todayJakarta(),
     ));
     return `Transaksi ${id} tersimpan.`;
+  });
+}
+
+export async function endSubscriptionAction(_: ActionState, f: FormData): Promise<ActionState> {
+  return run(async () => {
+    const id = str(f, "transaction_id");
+    await endSubscriptionNow(await getDb(), id, todayJakarta());
+    return "Langganan diakhiri, slot sekarang kosong.";
   });
 }
 

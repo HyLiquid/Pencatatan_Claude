@@ -2,7 +2,7 @@
 
 import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState } from "react";
 import type { ActionState } from "@/app/actions";
-import { formatDurasi, formatRupiah } from "@/lib/time";
+import { formatRupiah } from "@/lib/time";
 
 type Action = (prev: ActionState, f: FormData) => Promise<ActionState>;
 
@@ -208,12 +208,17 @@ export function TransactionFields({
 }) {
   const [mode, setMode] = useState<"new" | "existing">(presetCustomerId || customers.length === 0 ? (presetCustomerId ? "existing" : "new") : "new");
   const [customerId, setCustomerId] = useState<number | "">(presetCustomerId ?? "");
-  const [pkgId, setPkgId] = useState<string>(String(packages[0]?.id ?? "custom"));
-  const [price, setPrice] = useState<string>(String(packages[0]?.price ?? ""));
+  const [durValue, setDurValue] = useState<string>("1");
+  const [durUnit, setDurUnit] = useState<string>("hari");
+  const [price, setPrice] = useState<string>("");
   const [paid, setPaid] = useState(true);
   const [old, setOld] = useState(false);
-  const pkg = packages.find((p) => String(p.id) === pkgId);
-  const discount = pkg && price !== "" ? pkg.price - Number(price) : 0;
+  const unitOf = (p: PackageOpt) =>
+    p.duration_months > 0
+      ? { v: p.duration_months, u: "bulan" }
+      : p.duration_days % 7 === 0
+        ? { v: p.duration_days / 7, u: "minggu" }
+        : { v: p.duration_days, u: "hari" };
   const selected = customers.find((c) => c.customer_id === customerId);
   const holdsSlot = mode === "existing" && selected?.status === "aktif";
 
@@ -266,61 +271,67 @@ export function TransactionFields({
           </select>
           {holdsSlot && (
             <p className="mt-1 text-xs text-emerald-700">
-              Perpanjangan: masa aktif baru dimulai setelah {selected?.end_date} di Slot {selected?.slot_id}.
+              Perpanjangan: masa aktif baru disambung mulai {selected?.end_date} di Slot {selected?.slot_id}.
             </p>
           )}
         </div>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label className="label" htmlFor="package_id">Paket *</label>
-          <select
-            id="package_id"
-            name="package_id"
-            className="input"
-            value={pkgId}
-            onChange={(e) => {
-              setPkgId(e.target.value);
-              const p = packages.find((x) => String(x.id) === e.target.value);
-              if (p) setPrice(String(p.price));
-            }}
-          >
-            {packages.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-                {p.name.toLowerCase() !== formatDurasi(p.duration_months, p.duration_days) && ` · ${formatDurasi(p.duration_months, p.duration_days)}`}
-                {" · "}{formatRupiah(p.price)}
-              </option>
-            ))}
-            <option value="custom">Durasi lain (isi jumlah hari)…</option>
-          </select>
-        </div>
-        {pkgId === "custom" ? (
-          <div>
-            <label className="label" htmlFor="custom_days">Jumlah hari *</label>
-            <input id="custom_days" name="custom_days" type="number" min={1} className="input" required />
+        {packages.length > 0 && (
+          <div className="sm:col-span-2">
+            <p className="label">Isi cepat (opsional)</p>
+            <div className="flex flex-wrap gap-1.5">
+              {packages.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="rounded-full border border-slate-300 px-2.5 py-1 text-xs hover:border-orange-500 hover:bg-orange-50"
+                  onClick={() => {
+                    const d = unitOf(p);
+                    setDurValue(String(d.v));
+                    setDurUnit(d.u);
+                    setPrice(String(p.price));
+                  }}
+                >
+                  {p.name} · {formatRupiah(p.price)}
+                </button>
+              ))}
+            </div>
           </div>
-        ) : (
-          <div className="hidden sm:block" />
         )}
-        <div className="sm:col-span-2">
-          <label className="label" htmlFor="price">Harga dibayar (Rp) * — boleh diubah untuk diskon</label>
+        <div>
+          <label className="label" htmlFor="duration_value">Durasi *</label>
+          <div className="flex gap-2">
+            <input
+              id="duration_value"
+              name="duration_value"
+              type="number"
+              min={1}
+              className="input w-24"
+              value={durValue}
+              onChange={(e) => setDurValue(e.target.value)}
+              required
+            />
+            <select name="duration_unit" aria-label="Satuan durasi" className="input" value={durUnit} onChange={(e) => setDurUnit(e.target.value)}>
+              <option value="hari">hari</option>
+              <option value="minggu">minggu</option>
+              <option value="bulan">bulan</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label className="label" htmlFor="price">Harga dibayar (Rp) *</label>
           <input
             id="price"
             name="price"
             className="input"
             inputMode="numeric"
+            placeholder="mis. 20000"
             value={price}
             onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))}
             required
           />
-          {pkg && (
-            <p className={`mt-1 text-xs ${discount > 0 ? "text-emerald-700" : "text-slate-500"}`}>
-              Harga normal {formatRupiah(pkg.price)}
-              {discount > 0 && ` · diskon ${formatRupiah(discount)}`}
-              {discount < 0 && ` · lebih ${formatRupiah(-discount)}`}
-            </p>
-          )}
+          {price !== "" && <p className="mt-1 text-xs text-slate-500">{formatRupiah(Number(price))}</p>}
         </div>
         <div>
           <label className="label" htmlFor="purchase_date">Tanggal pembelian / bayar</label>

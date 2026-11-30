@@ -243,13 +243,20 @@ async function migrate(client: Client, db: DB) {
   await execEach(client, SCHEMA, "pulihkan index"); // pulihkan index yang ikut terhapus
 
   // Ganti paket contoh lama (1/2/3 bulan) dengan paket default baru jika belum ada transaksi.
-  const pk = await db.all<{ name: string; price: number }>("SELECT name, price FROM packages ORDER BY id");
+  const pk = await db.all<{ id: number; name: string; price: number }>("SELECT id, name, price FROM packages ORDER BY id");
   const oldDefault = pk.length === 3 && pk.map((p) => `${p.name}:${p.price}`).join(",") === "1 Bulan:100000,2 Bulan:190000,3 Bulan:270000";
   const trxCount = (await db.get<{ c: number }>("SELECT COUNT(*) c FROM transactions"))?.c ?? 0;
   if (oldDefault && trxCount === 0) {
     await db.run("DELETE FROM packages");
     await db.run("DELETE FROM sqlite_sequence WHERE name='packages'");
     await seedPackages(db);
+  } else if (oldDefault) {
+    // Sudah ada transaksi (yang menyimpan salinan nama/harga paket): ubah paket contoh lama di tempat.
+    const [p1, p2, p3] = pk;
+    await db.run("UPDATE packages SET name='1 Hari', duration_months=0, duration_days=1, price=20000 WHERE id=?", p2.id);
+    await db.run("UPDATE packages SET name='3 Hari', duration_months=0, duration_days=3, price=50000 WHERE id=?", p3.id);
+    await db.run("UPDATE packages SET name='1 Bulan', duration_months=1, duration_days=0, price=200000 WHERE id=?", p1.id);
+    await db.run("INSERT INTO packages (name, duration_months, duration_days, price) VALUES ('1 Minggu', 0, 7, 80000), ('2 Minggu', 0, 14, 100000)");
   }
 }
 
