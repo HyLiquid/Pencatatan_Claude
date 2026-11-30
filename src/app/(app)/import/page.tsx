@@ -37,7 +37,7 @@ export default async function ImportPage() {
                 <tr><td className="font-mono text-xs">harga *</td><td>Harga yang benar-benar dibayar (setelah diskon), mis. <code>70000</code>.</td></tr>
                 <tr><td className="font-mono text-xs">tanggal_mulai *</td><td><code>2026-11-15</code> atau <code>15/11/2026</code>. Dipakai juga sebagai tanggal bayar.</td></tr>
                 <tr><td className="font-mono text-xs">tanggal_berakhir</td><td>Opsional. Kosong = dihitung otomatis dari paket.</td></tr>
-                <tr><td className="font-mono text-xs">slot</td><td>Opsional 1/2/3. Kosong = otomatis.</td></tr>
+                <tr><td className="font-mono text-xs">slot</td><td>Opsional 1/2/3. Untuk transaksi yang sudah berakhir boleh dikosongkan.</td></tr>
                 <tr><td className="font-mono text-xs">catatan</td><td>Opsional.</td></tr>
               </tbody>
             </table>
@@ -72,8 +72,8 @@ export default async function ImportPage() {
               />
             </div>
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-              Transaksi diurutkan menurut tanggal mulai dan dicatat sebagai lunas. Slot yang bentrok dengan pelanggan lain pada
-              tanggal yang sama akan ditolak dan dilaporkan per baris. Hasil import bisa dicek di menu Riwayat Pembelian.
+              Transaksi yang <b>sudah berakhir</b> cukup dicatat (masuk riwayat & laporan) dan <b>tidak memakai slot</b>.
+              Transaksi yang masih berjalan akan otomatis mendapat slot kosong. Hasil bisa dicek di menu Riwayat Pembelian.
             </p>
           </ActionForm>
         </section>

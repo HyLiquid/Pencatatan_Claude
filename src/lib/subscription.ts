@@ -271,77 +271,98 @@ export interface PayInput {
   endDate?: string | null;
 }
 
-/** Konfirmasi pembayaran: menetapkan slot dan masa berlaku. Dijalankan di dalam db.transaction oleh pemanggil. */
+/** Tandai transaksi lunas paling awal pelanggan sebagai "baru", sisanya "perpanjangan". */
+async function recalcTypes(db: DB, customerId: number) {
+  const first = await db.get<{ transaction_id: string }>(
+    `SELECT transaction_id FROM transactions WHERE customer_id=? AND payment_status='lunas' AND subscription_status!='dibatalkan'
+     ORDER BY start_date, transaction_id LIMIT 1`,
+    customerId,
+  );
+  if (!first) return;
+  await db.run(
+    `UPDATE transactions SET type = CASE WHEN transaction_id=? THEN 'baru' ELSE 'perpanjangan' END
+     WHERE customer_id=? AND payment_status='lunas' AND subscription_status!='dibatalkan'`,
+    first.transaction_id,
+    customerId,
+  );
+}
+
+/**
+ * Konfirmasi pembayaran: menetapkan masa berlaku dan slot. Dijalankan di dalam db.tx oleh pemanggil.
+ * - Transaksi yang masa berlakunya SUDAH HABIS (transaksi lama sebelum ada sistem) cukup dicatat:
+ *   tidak memakai slot dan tidak dicek bentrok.
+ * - Pelanggan yang masih aktif: periode baru disambung dari tanggal berakhir sebelumnya di slot yang sama.
+ */
 async function applyPayment(db: DB, trx: Transaction, pay: PayInput, today: string) {
   if (trx.subscription_status === "dibatalkan") throw new BusinessError("Transaksi sudah dibatalkan.");
   if (trx.payment_status === "lunas") throw new BusinessError("Transaksi sudah lunas.");
   if (!isValidDate(pay.paidDate)) throw new BusinessError("Tanggal pembayaran tidak valid.");
+  if (pay.startDate && !isValidDate(pay.startDate)) throw new BusinessError("Tanggal mulai tidak valid.");
+  if (pay.startDate && pay.endDate && (!isValidDate(pay.endDate) || pay.endDate < pay.startDate))
+    throw new BusinessError("Tanggal berakhir tidak valid.");
 
-  const prev = await latestPaidTransaction(db, trx.customer_id, trx.transaction_id);
+  // Periode sebelumnya milik pelanggan ini yang dimulai sebelum/pada tanggal acuan.
+  const ref = pay.startDate || pay.paidDate;
+  const prev = await db.get<Transaction>(
+    `SELECT * FROM transactions WHERE customer_id=? AND payment_status='lunas' AND subscription_status!='dibatalkan'
+       AND transaction_id != ? AND start_date <= ? ORDER BY end_date DESC LIMIT 1`,
+    trx.customer_id,
+    trx.transaction_id,
+    ref,
+  );
+
   let start: string;
-  let slotId: number;
-  let previousEnd: string | null = null;
+  if (pay.startDate) start = pay.startDate;
+  else if (prev && prev.end_date! > pay.paidDate) start = prev.end_date!; // masih aktif -> disambung
+  else start = pay.paidDate;
+  const end = pay.startDate && pay.endDate ? pay.endDate : computePeriod(start, trx.duration_months, trx.duration_days).end;
+  const previousEnd = prev?.end_date ?? null;
 
-  const period = (st: string) =>
-    pay.startDate && pay.endDate ? { start: st, end: pay.endDate } : computePeriod(st, trx.duration_months, trx.duration_days);
-
-  if (pay.startDate) {
-    if (!isValidDate(pay.startDate)) throw new BusinessError("Tanggal mulai tidak valid.");
-    if (pay.endDate && (!isValidDate(pay.endDate) || pay.endDate < pay.startDate))
-      throw new BusinessError("Tanggal berakhir tidak valid.");
-    start = pay.startDate;
-    previousEnd = prev?.end_date ?? null;
-    const { end } = period(start);
-    if (prev && prev.end_date! > start) {
-      // masih menyambung dengan periode sebelumnya -> slot sama
-      slotId = prev.slot_id!;
-    } else if (pay.slotId) {
-      slotId = pay.slotId;
-    } else {
-      let candidate: number | undefined;
-      const order = prev?.slot_id ? [prev.slot_id, 1, 2, 3] : [1, 2, 3];
-      for (const id of order) if (!(await slotConflict(db, id, start, end, trx.customer_id))) { candidate = id; break; }
-      if (!candidate) throw new BusinessError(`Semua slot terisi pada ${start} s/d ${end}.`);
-      slotId = candidate;
-    }
-  } else if (prev && prev.end_date! >= pay.paidDate) {
-    // Masih aktif: masa baru disambung mulai tanggal akhir sebelumnya, slot tetap sama.
-    start = prev.end_date!;
-    slotId = prev.slot_id!;
-    previousEnd = prev.end_date;
+  let slotId: number | null;
+  if (end <= today) {
+    // Transaksi lama yang sudah selesai: cukup dicatat, tidak dihitung memakai slot.
+    slotId = pay.slotId && pay.slotId >= 1 && pay.slotId <= TOTAL_SLOTS ? pay.slotId : null;
   } else {
-    // Baru / sudah berakhir: mulai dari tanggal pembayaran dikonfirmasi.
-    start = pay.paidDate;
-    previousEnd = prev?.end_date ?? null;
-    const { end } = period(start);
     const free = async (id: number) => !(await slotConflict(db, id, start, end, trx.customer_id));
     if (pay.slotId) {
+      if (pay.slotId < 1 || pay.slotId > TOTAL_SLOTS) throw new BusinessError("Slot tidak valid.");
       const c = await slotConflict(db, pay.slotId, start, end, trx.customer_id);
       if (c) throw new BusinessError(`Slot ${pay.slotId} masih dipakai ${c.customer_name} pada periode tersebut.`);
       slotId = pay.slotId;
-    } else if (prev?.slot_id && (await free(prev.slot_id))) {
-      slotId = prev.slot_id;
     } else {
-      let candidate: number | undefined;
-      for (const id of [1, 2, 3]) if (await free(id)) { candidate = id; break; }
+      const order = [...(prev?.slot_id && prev.end_date! >= start ? [prev.slot_id] : []), ...(prev?.slot_id ? [prev.slot_id] : []), 1, 2, 3];
+      let candidate: number | null = null;
+      for (const id of order) if (await free(id)) { candidate = id; break; }
       if (!candidate) throw new BusinessError("Semua slot (3/3) masih terisi. Transaksi ditolak.");
       slotId = candidate;
     }
   }
-  if (slotId < 1 || slotId > TOTAL_SLOTS) throw new BusinessError("Slot tidak valid.");
-
-  const { end } = period(start);
-  const conflict = await slotConflict(db, slotId, start, end, trx.customer_id);
-  if (conflict) throw new BusinessError(`Slot ${slotId} bentrok dengan ${conflict.customer_name}.`);
 
   const now = nowJakarta();
-  await db.run(`UPDATE transactions SET payment_status='lunas', subscription_status=?, paid_at=?, start_date=?, end_date=?,
-       slot_id=?, updated_at=? WHERE transaction_id=?`, end < today ? "berakhir" : "aktif", `${pay.paidDate} ${pay.paidTime}`, start, end, slotId, now, trx.transaction_id);
-
-  await db.run(`INSERT INTO subscription_history (customer_id, transaction_id, slot_id, previous_end_date, new_start_date, new_end_date, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`, trx.customer_id, trx.transaction_id, slotId, previousEnd, start, end, now);
-
-  await logAudit(db, "transaction", trx.transaction_id, "pay", `Pembayaran lunas, Slot ${slotId}, ${start} s/d ${end}`, trx, await getTransaction(db, trx.transaction_id));
+  await db.run(
+    `UPDATE transactions SET payment_status='lunas', subscription_status=?, paid_at=?, start_date=?, end_date=?,
+       slot_id=?, updated_at=? WHERE transaction_id=?`,
+    end < today ? "berakhir" : "aktif",
+    `${pay.paidDate} ${pay.paidTime}`,
+    start,
+    end,
+    slotId,
+    now,
+    trx.transaction_id,
+  );
+  if (slotId) {
+    await db.run(
+      `INSERT INTO subscription_history (customer_id, transaction_id, slot_id, previous_end_date, new_start_date, new_end_date, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      trx.customer_id, trx.transaction_id, slotId, previousEnd, start, end, now,
+    );
+  }
+  await recalcTypes(db, trx.customer_id);
+  await logAudit(
+    db, "transaction", trx.transaction_id, "pay",
+    `Pembayaran lunas, ${slotId ? `Slot ${slotId}` : "tanpa slot (transaksi lama)"}, ${start} s/d ${end}`,
+    trx, await getTransaction(db, trx.transaction_id),
+  );
 }
 
 export async function createTransaction(db: DB, input: NewTransactionInput, today: string): Promise<string> {

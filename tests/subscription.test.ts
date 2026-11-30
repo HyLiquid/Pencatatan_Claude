@@ -11,6 +11,7 @@ import {
   expiringToday,
   getSlotsOverview,
   getTransaction,
+  type Transaction,
 } from "@/lib/subscription";
 import { financeSummary } from "@/lib/finance";
 import { addMonths } from "@/lib/time";
@@ -186,16 +187,19 @@ describe("paket harian, diskon, transaksi lama & import", () => {
     ].join("\n");
     const { importTransactions } = await import("@/lib/importer");
     const r = await importTransactions(db, csv, "2026-11-29");
-    expect(r.imported).toBe(3);
-    expect(r.errors.map((e) => e.line)).toEqual([5, 6]);
-    const rows = await db.all<{ customer_name: string; type: string; start_date: string; end_date: string; slot_id: number; price: number }>(
-      "SELECT c.customer_name, t.type, t.start_date, t.end_date, t.slot_id, t.price FROM transactions t JOIN customers c USING(customer_id) ORDER BY t.start_date",
+    // Semua baris sudah berakhir sebelum "hari ini" -> cukup dicatat, tanpa cek bentrok slot.
+    expect(r.imported).toBe(4);
+    expect(r.errors.map((e) => e.line)).toEqual([5]);
+    const rows = await db.all<{ customer_name: string; type: string; start_date: string; end_date: string; slot_id: number | null; price: number }>(
+      "SELECT c.customer_name, t.type, t.start_date, t.end_date, t.slot_id, t.price FROM transactions t JOIN customers c USING(customer_id) ORDER BY t.start_date, c.customer_name",
     );
     expect(rows).toEqual([
       { customer_name: "Andi", type: "baru", start_date: "2026-10-01", end_date: "2026-11-01", slot_id: 1, price: 200000 },
-      { customer_name: "Andi", type: "perpanjangan", start_date: "2026-10-31", end_date: "2026-11-07", slot_id: 1, price: 70000 },
+      { customer_name: "Andi", type: "perpanjangan", start_date: "2026-10-31", end_date: "2026-11-07", slot_id: null, price: 70000 },
+      { customer_name: "Dodi", type: "baru", start_date: "2026-10-31", end_date: "2026-11-01", slot_id: 1, price: 20000 },
       { customer_name: "Budi", type: "baru", start_date: "2026-11-02", end_date: "2026-11-07", slot_id: 2, price: 50000 },
     ]);
+    expect((await getSlotsOverview(db, "2026-11-29")).every((s) => s.status === "tersedia")).toBe(true);
   });
 });
 
@@ -240,5 +244,50 @@ describe("slot kosong saat langganan berakhir", () => {
     expect(await trx(a)).toMatchObject({ end_date: "2026-11-29", price: 200000 });
     const d = await buy("D", "2026-11-29");
     expect((await trx(d)).slot_id).toBe(1);
+  });
+});
+
+describe("transaksi lama tidak memakan slot", () => {
+  it("bisa import transaksi lama walau 3 slot sedang penuh, lalu tetap penuh oleh pelanggan aktif saja", async () => {
+    const today = "2026-11-30";
+    for (const n of ["A", "B", "C"]) await buy(n, today);
+    const { importTransactions } = await import("@/lib/importer");
+    const r = await importTransactions(
+      db,
+      "nama,no_hp,paket,harga,tanggal_mulai,tanggal_berakhir,slot,catatan\nJavier,,1 hari,20000,24/11/2026,25/11/2026,,\nAPRIALDI,,3 hari,45000,25/11/2026,28/11/2026,,",
+      today,
+    );
+    expect(r).toEqual({ imported: 2, errors: [] });
+    const jav = await db.get<Transaction>("SELECT t.* FROM transactions t JOIN customers c USING(customer_id) WHERE c.customer_name='Javier'");
+    expect(jav).toMatchObject({ slot_id: null, start_date: "2026-11-24", end_date: "2026-11-25", subscription_status: "berakhir" });
+    expect((await getSlotsOverview(db, today)).map((s) => s.customer_name)).toEqual(["A", "B", "C"]);
+  });
+
+  it("pelanggan aktif lalu input transaksi lamanya: tidak menggeser slot / periode aktif", async () => {
+    const today = "2026-11-30";
+    const now = await buy("Rina", today, { pkg: PKG_1W }); // 30 Nov -> 7 Des, Slot 1
+    const cid = (await trx(now)).customer_id;
+    const old = await createTransaction(
+      db,
+      { customerId: cid, durationValue: 3, durationUnit: "hari", price: 45000, purchaseDate: "2026-11-01", purchaseTime: "00:00", paid: true, startDate: "2026-11-01" },
+      today,
+    );
+    expect(await trx(old)).toMatchObject({ start_date: "2026-11-01", end_date: "2026-11-04", slot_id: null, type: "baru" });
+    expect(await trx(now)).toMatchObject({ start_date: "2026-11-30", end_date: "2026-12-07", slot_id: 1, type: "perpanjangan" });
+    // form biasa dengan tanggal beli lama (tanpa centang transaksi lama) juga tidak memakai slot
+    const old2 = await createTransaction(
+      db,
+      { newCustomer: { name: "Lama" }, durationValue: 1, durationUnit: "hari", price: 20000, purchaseDate: "2026-11-10", purchaseTime: "10:00", paid: true },
+      today,
+    );
+    expect(await trx(old2)).toMatchObject({ start_date: "2026-11-10", end_date: "2026-11-11", slot_id: null });
+  });
+
+  it("slot otomatis kosong pada tanggal berakhir", async () => {
+    await buy("A", "2026-11-30", { pkg: PKG_1D }); // berakhir 1 Des
+    expect((await getSlotsOverview(db, "2026-11-30"))[0].status).toBe("terisi");
+    expect((await getSlotsOverview(db, "2026-12-01"))[0].status).toBe("akan_berakhir");
+    expect(await (await import("@/lib/subscription")).availableSlotIds(db, "2026-12-01")).toEqual([1, 2, 3]);
+    expect((await getSlotsOverview(db, "2026-12-02"))[0].status).toBe("tersedia");
   });
 });

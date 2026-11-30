@@ -373,7 +373,7 @@ export function TransactionFields({
         <label className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm">
           <input type="checkbox" className="mt-0.5" checked={old} onChange={(e) => setOld(e.target.checked)} />
           <span>
-            <b>Transaksi lama</b> — isi tanggal mulai &amp; berakhir sesuai catatan sebelumnya (untuk transaksi sebelum ada sistem).
+            <b>Transaksi lama</b> — isi tanggal mulai sesuai catatan sebelumnya. Jika masa berlakunya sudah habis, transaksi hanya dicatat dan tidak memakai slot.
           </span>
         </label>
       )}
