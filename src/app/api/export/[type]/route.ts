@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/db";
-import { financeSummary, reportDetail } from "@/lib/finance";
+import { financeByAccount, financeSummary, reportDetail } from "@/lib/finance";
 import { resolvePeriod } from "@/lib/period";
 import { listTransactions } from "@/lib/queries";
 import { effectiveStatus } from "@/lib/subscription";
@@ -55,6 +55,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ type
         package: sp.get("package") || undefined,
         status: sp.get("status") || undefined,
         slot: sp.get("slot") || undefined,
+        account: sp.get("account") || undefined,
       },
       today,
     ));
@@ -64,10 +65,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ type
         name: "Riwayat",
         moneyCols: [5],
         rows: [
-          ["No. Transaksi", "Pelanggan", "Jenis", "Paket", "Durasi", "Harga", "Tanggal Pembelian", "Jam", "Tanggal Bayar", "Mulai", "Berakhir", "Slot", "Status Pembayaran", "Status Langganan", "Catatan"],
+          ["No. Transaksi", "Pelanggan", "Jenis", "Paket", "Durasi", "Harga", "Tanggal Pembelian", "Jam", "Tanggal Bayar", "Mulai", "Berakhir", "Akun", "Slot", "Status Pembayaran", "Status Langganan", "Catatan"],
           ...rows.map((t) => [
             t.transaction_id, t.customer_name, t.type, t.package_name, formatDurasi(t.duration_months, t.duration_days), t.price, t.purchase_date, t.purchase_time,
-            t.paid_at, t.start_date, t.end_date, t.slot_id, t.payment_status === "lunas" ? "Lunas" : "Belum lunas",
+            t.paid_at, t.start_date, t.end_date, t.account_name ?? "", t.slot_label ?? "", t.payment_status === "lunas" ? "Lunas" : "Belum lunas",
             effectiveStatus(t, today), t.cancel_reason ? `Dibatalkan: ${t.cancel_reason}` : t.notes,
           ]),
         ],
@@ -75,15 +76,22 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ type
     ];
   } else if (type === "laporan") {
     const p = resolvePeriod(sp.get("periode") ?? "bulanan", sp.get("tanggal") || today, sp.get("from") ?? undefined, sp.get("to") ?? undefined);
-    const s = (await financeSummary(db, p.from, p.to));
-    const detail = (await reportDetail(db, p.from, p.to));
-    filename = `laporan-${p.type}-${p.from}_${p.to}`;
+    const akunRaw = sp.get("akun");
+    const akun = akunRaw && /^\d+$/.test(akunRaw) ? Number(akunRaw) : null;
+    const acc = akun ? await db.get<{ account_name: string }>("SELECT account_name FROM accounts WHERE account_id=?", akun) : undefined;
+    const accName = acc?.account_name ?? "Semua akun";
+    const s = await financeSummary(db, p.from, p.to, akun);
+    const detail = await reportDetail(db, p.from, p.to, akun);
+    const byAcc = akun ? null : await financeByAccount(db, p.from, p.to);
+    const slug = accName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    filename = `laporan-${slug}-${p.from}_${p.to}`;
     sheets = [
       {
         name: "Ringkasan",
         moneyCols: [1],
         rows: [
           ["Komponen", "Nilai"],
+          ["Akun", accName],
           ["Periode", `${p.label} (${p.from} s/d ${p.to})`],
           ["Total Transaksi", s.total_transactions],
           ["Total Pelanggan", s.total_customers],
@@ -93,10 +101,23 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ type
           ["Profit/Loss", s.profit],
         ],
       },
+      ...(byAcc
+        ? [
+            {
+              name: "Per Akun",
+              moneyCols: [2, 3, 4, 5],
+              rows: [
+                ["Akun", "Transaksi", "Dana Masuk", "HPP", "Biaya Operasional", "Profit/Loss"],
+                ...byAcc.rows.map((r) => [r.account_name, r.total_transactions, r.income, r.hpp, r.opex, r.profit] as Cell[]),
+                ["Gabungan", byAcc.all.total_transactions, byAcc.all.income, byAcc.all.hpp, byAcc.all.opex, byAcc.all.profit],
+              ],
+            },
+          ]
+        : []),
       {
         name: "Rincian",
-        moneyCols: [4],
-        rows: [["Tanggal", "Jenis", "Referensi", "Keterangan", "Nominal"], ...detail.map((r) => [r.date, r.kind, r.reference, r.description, r.amount])],
+        moneyCols: [5],
+        rows: [["Tanggal", "Jenis", "Akun", "Referensi", "Keterangan", "Nominal"], ...detail.map((r) => [r.date, r.kind, r.account, r.reference, r.description, r.amount])],
       },
     ];
   } else {

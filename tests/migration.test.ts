@@ -3,7 +3,15 @@ import { it, expect } from "vitest";
 import { initDb, SCHEMA } from "@/db";
 import { createTransaction, getTransaction } from "@/lib/subscription";
 
-const OLD = SCHEMA.replace("duration_months INTEGER NOT NULL DEFAULT 0 CHECK (duration_months >= 0),\n  duration_days INTEGER NOT NULL DEFAULT 0 CHECK (duration_days >= 0),", "duration_months INTEGER NOT NULL CHECK (duration_months > 0),")
+const OLD_SLOTS = `CREATE TABLE IF NOT EXISTS slots (
+  slot_id INTEGER PRIMARY KEY CHECK (slot_id BETWEEN 1 AND 3),
+  slot_name TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'tersedia'
+);`;
+const OLD = SCHEMA.replace(/CREATE TABLE IF NOT EXISTS accounts \([\s\S]*?\n\);\n/, "")
+  .replace(/CREATE TABLE IF NOT EXISTS slots \([\s\S]*?\n\);/, OLD_SLOTS)
+  .replace(/\n  account_id INTEGER REFERENCES accounts\(account_id\),/g, "")
+  .replace("duration_months INTEGER NOT NULL DEFAULT 0 CHECK (duration_months >= 0),\n  duration_days INTEGER NOT NULL DEFAULT 0 CHECK (duration_days >= 0),", "duration_months INTEGER NOT NULL CHECK (duration_months > 0),")
   .replace("duration_months INTEGER NOT NULL DEFAULT 0,\n  duration_days INTEGER NOT NULL DEFAULT 0,", "duration_months INTEGER NOT NULL,");
 
 async function oldDb(withTrx: boolean) {
@@ -46,6 +54,14 @@ for (const [label, withTrx, broken] of [["v2 kosong", false, false], ["v2 berisi
     const names = (await db.all<{ name: string }>("SELECT name FROM packages ORDER BY id")).map((p) => p.name);
     expect([...names].sort()).toEqual(["1 Bulan", "1 Hari", "1 Minggu", "2 Minggu", "3 Hari"]);
     if (withTrx) expect(await getTransaction(db, "TRX-1")).toMatchObject({ end_date: "2026-11-30", duration_days: 0 });
+    // multi akun: data lama masuk ke "Akun 3 User"
+    expect(await db.all("SELECT account_id, account_name, capacity FROM accounts")).toEqual([{ account_id: 1, account_name: "Akun 3 User", capacity: 3 }]);
+    expect(await db.all("SELECT slot_id, account_id, slot_no, is_active FROM slots ORDER BY slot_id")).toEqual([
+      { slot_id: 1, account_id: 1, slot_no: 1, is_active: 1 },
+      { slot_id: 2, account_id: 1, slot_no: 2, is_active: 1 },
+      { slot_id: 3, account_id: 1, slot_no: 3, is_active: 1 },
+    ]);
+    if (withTrx) expect((await getTransaction(db, "TRX-1"))!.account_id).toBe(1);
     const id = await createTransaction(db, { newCustomer: { name: "Baru" }, packageId: 1, purchaseDate: "2026-12-05", purchaseTime: "10:00", paid: true }, "2026-12-05");
     expect((await getTransaction(db, id))!.slot_id).toBeGreaterThan(0);
   });

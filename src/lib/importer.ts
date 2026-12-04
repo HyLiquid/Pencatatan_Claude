@@ -3,13 +3,31 @@ import { BusinessError, createTransaction } from "./subscription";
 import { isValidDate } from "./time";
 
 /** Kolom template import (baris pertama file). */
-export const IMPORT_HEADERS = ["nama", "no_hp", "paket", "harga", "tanggal_mulai", "tanggal_berakhir", "slot", "catatan"];
+export const IMPORT_HEADERS = ["nama", "no_hp", "akun", "paket", "harga", "tanggal_mulai", "tanggal_berakhir", "slot", "catatan"];
 
 export const IMPORT_EXAMPLE = [
-  ["Andi", "081234567890", "1 bulan", "200000", "2026-10-01", "", "1", "pelanggan lama"],
-  ["Budi", "", "1 minggu", "70000", "15/11/2026", "", "", "diskon 10rb"],
-  ["Citra", "", "3 hari", "45000", "20/11/2026", "23/11/2026", "3", ""],
+  ["Andi", "081234567890", "3", "1 bulan", "200000", "2026-10-01", "", "1", "pelanggan lama"],
+  ["Budi", "", "5", "1 minggu", "70000", "15/11/2026", "", "", "diskon 10rb"],
+  ["Citra", "", "Akun 3 User", "3 hari", "45000", "20/11/2026", "23/11/2026", "3", ""],
 ];
+
+type Acc = { account_id: number; account_name: string; capacity: number };
+
+/** Cocokkan teks akun: nama akun, atau jumlah user ("3", "5", "3u", "5 user"). */
+export function matchAccount(text: string, accs: Acc[]): Acc | null | "ambigu" {
+  const t = text.trim().toLowerCase();
+  if (!t) return null;
+  const byName = accs.find((a) => a.account_name.toLowerCase() === t);
+  if (byName) return byName;
+  const m = t.match(/^(\d+)\s*(u|user|users|slot)?$/);
+  if (m) {
+    const hits = accs.filter((a) => a.capacity === Number(m[1]));
+    if (hits.length === 1) return hits[0];
+    if (hits.length > 1) return "ambigu";
+  }
+  const partial = accs.filter((a) => a.account_name.toLowerCase().includes(t));
+  return partial.length === 1 ? partial[0] : null;
+}
 
 /** Parser CSV sederhana (mendukung tanda kutip, pemisah koma atau titik koma). */
 export function parseCsv(text: string): string[][] {
@@ -87,6 +105,8 @@ export async function importTransactions(db: DB, csv: string, today: string): Pr
     if (col(req) < 0) throw new BusinessError(`Kolom "${req}" tidak ditemukan. Gunakan template yang disediakan.`);
 
   const pkgs = await db.all<Pkg>("SELECT id, name, duration_months, duration_days, price FROM packages");
+  const accs = await db.all<Acc>("SELECT account_id, account_name, capacity FROM accounts ORDER BY account_id");
+  const slots = await db.all<{ slot_id: number; account_id: number; slot_no: number }>("SELECT slot_id, account_id, slot_no FROM slots");
   const errors: ImportResult["errors"] = [];
   const parsed: { line: number; data: Parameters<typeof createTransaction>[1]; name: string; phone: string }[] = [];
 
@@ -104,9 +124,20 @@ export async function importTransactions(db: DB, csv: string, today: string): Pr
     const endRaw = get("tanggal_berakhir");
     const end = endRaw ? parseTanggal(endRaw) : null;
     if (endRaw && !end) return errors.push({ line, message: `Tanggal berakhir "${endRaw}" tidak valid.` });
+    const accRaw = get("akun");
+    const acc = matchAccount(accRaw, accs);
+    if (acc === "ambigu") return errors.push({ line, message: `Akun "${accRaw}" cocok dengan lebih dari satu akun. Tulis nama akunnya.` });
+    if (accRaw && !acc) return errors.push({ line, message: `Akun "${accRaw}" tidak ditemukan.` });
+    const account = acc ?? (accs.length === 1 ? accs[0] : null);
     const slotRaw = get("slot");
-    const slot = slotRaw ? Number(slotRaw.replace(/\D/g, "")) : null;
-    if (slotRaw && (!slot || slot < 1 || slot > 3)) return errors.push({ line, message: `Slot "${slotRaw}" harus 1, 2, atau 3.` });
+    let slotId: number | null = null;
+    if (slotRaw) {
+      const no = Number(slotRaw.replace(/\D/g, ""));
+      if (!account) return errors.push({ line, message: "Isi kolom akun agar nomor slot bisa dikenali." });
+      const sl = slots.find((x) => x.account_id === account.account_id && x.slot_no === no);
+      if (!sl) return errors.push({ line, message: `Slot "${slotRaw}" tidak ada di ${account.account_name}.` });
+      slotId = sl.slot_id;
+    }
     parsed.push({
       line,
       name,
@@ -118,7 +149,8 @@ export async function importTransactions(db: DB, csv: string, today: string): Pr
         purchaseDate: start,
         purchaseTime: "00:00",
         paid: true,
-        slotId: slot,
+        slotId,
+        accountId: account?.account_id ?? null,
         startDate: start,
         endDate: end,
         notes: [get("catatan"), "import"].filter(Boolean).join(" · "),

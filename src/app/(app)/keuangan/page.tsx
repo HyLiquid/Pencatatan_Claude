@@ -1,4 +1,7 @@
 import { getDb } from "@/db";
+import { listAccounts } from "@/lib/subscription";
+import { ReportFilter } from "@/components/report-filter";
+import { parseFilter, type FilterParams } from "@/lib/filter";
 import { deleteExpenseAction, deleteHppAction, saveExpenseAction, saveHppAction } from "@/app/actions";
 import { financeSummary } from "@/lib/finance";
 import { resolvePeriod } from "@/lib/period";
@@ -6,17 +9,24 @@ import { formatBulan, formatRupiah, formatTanggal, todayJakarta } from "@/lib/ti
 import { ActionForm, Modal } from "@/components/client";
 import { Empty, PageHeader, StatCard, TableWrap } from "@/components/ui";
 
-type Hpp = { hpp_id: number; account_name: string; period: string; amount: number; payment_date: string; description: string | null };
-type Exp = { expense_id: number; expense_date: string; category: string; amount: number; description: string | null };
+type Acc = { account_id: number; account_name: string };
+type Hpp = { hpp_id: number; account_id: number | null; account_name: string; period: string; amount: number; payment_date: string; description: string | null };
+type Exp = { expense_id: number; account_id: number | null; acc: string | null; expense_date: string; category: string; amount: number; description: string | null };
 
-function HppFields({ h, today }: { h?: Hpp; today: string }) {
+function HppFields({ h, today, accounts, defaultAccount }: { h?: Hpp; today: string; accounts: Acc[]; defaultAccount?: number | null }) {
   return (
     <>
       {h && <input type="hidden" name="hpp_id" value={h.hpp_id} />}
       <div className="grid grid-cols-2 gap-3">
         <div className="col-span-2">
-          <label className="label">Nama akun Claude *</label>
-          <input name="account_name" className="input" defaultValue={h?.account_name ?? "Akun Claude 1"} required />
+          <label className="label">Akun Claude *</label>
+          <select name="account_id" className="input" defaultValue={h?.account_id ?? defaultAccount ?? accounts[0]?.account_id} required>
+            {accounts.map((a) => (
+              <option key={a.account_id} value={a.account_id}>
+                {a.account_name}
+              </option>
+            ))}
+          </select>
         </div>
         <div>
           <label className="label">Periode biaya *</label>
@@ -39,10 +49,21 @@ function HppFields({ h, today }: { h?: Hpp; today: string }) {
   );
 }
 
-function ExpenseFields({ e, today }: { e?: Exp; today: string }) {
+function ExpenseFields({ e, today, accounts, defaultAccount }: { e?: Exp; today: string; accounts: Acc[]; defaultAccount?: number | null }) {
   return (
     <>
       {e && <input type="hidden" name="expense_id" value={e.expense_id} />}
+      <div className="mb-3">
+        <label className="label">Untuk akun</label>
+        <select name="account_id" className="input" defaultValue={e ? (e.account_id ?? "") : (defaultAccount ?? "")}>
+          <option value="">Umum (semua akun)</option>
+          {accounts.map((a) => (
+            <option key={a.account_id} value={a.account_id}>
+              {a.account_name}
+            </option>
+          ))}
+        </select>
+      </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="label">Tanggal *</label>
@@ -68,32 +89,39 @@ function ExpenseFields({ e, today }: { e?: Exp; today: string }) {
   );
 }
 
-export default async function KeuanganPage({ searchParams }: { searchParams: Promise<{ bulan?: string }> }) {
-  const { bulan } = await searchParams;
+export default async function KeuanganPage({ searchParams }: { searchParams: Promise<FilterParams & { bulan?: string }> }) {
+  const sp = await searchParams;
   const db = await getDb();
   const today = todayJakarta();
-  const ref = bulan && /^\d{4}-\d{2}$/.test(bulan) ? `${bulan}-01` : today;
-  const p = resolvePeriod("bulanan", ref);
-  const s = (await financeSummary(db, p.from, p.to));
-  const hpp = await db.all("SELECT * FROM hpp WHERE payment_date BETWEEN ? AND ? ORDER BY payment_date DESC", p.from, p.to) as Hpp[];
-  const exp = await db.all("SELECT * FROM operational_expenses WHERE expense_date BETWEEN ? AND ? ORDER BY expense_date DESC", p.from, p.to) as Exp[];
-  const income = await db.all(`SELECT t.transaction_id, c.customer_name, t.package_name, t.type, t.price, t.paid_at FROM transactions t
-       JOIN customers c ON c.customer_id=t.customer_id
-       WHERE t.payment_status='lunas' AND t.subscription_status!='dibatalkan' AND substr(t.paid_at,1,10) BETWEEN ? AND ?
-       ORDER BY t.paid_at DESC`, p.from, p.to) as { transaction_id: string; customer_name: string; package_name: string; type: string; price: number; paid_at: string }[];
+  const accounts = await listAccounts(db);
+  const { akun } = parseFilter(sp);
+  const ref = sp.bulan && /^\d{4}-\d{2}$/.test(sp.bulan) ? `${sp.bulan}-01` : sp.tanggal || today;
+  const p = resolvePeriod(sp.periode ?? "bulanan", ref, sp.from, sp.to);
+  const accName = akun ? accounts.find((x) => x.account_id === akun)?.account_name ?? "Akun" : "Semua akun";
+  const s = await financeSummary(db, p.from, p.to, akun);
+  const af = akun ? " AND account_id = ?" : "";
+  const aa = akun ? [akun] : [];
+  const hpp = await db.all<Hpp>(`SELECT * FROM hpp WHERE payment_date BETWEEN ? AND ?${af} ORDER BY payment_date DESC`, p.from, p.to, ...aa);
+  const exp = await db.all<Exp>(
+    `SELECT o.*, a.account_name acc FROM operational_expenses o LEFT JOIN accounts a ON a.account_id=o.account_id
+     WHERE o.expense_date BETWEEN ? AND ?${akun ? " AND o.account_id = ?" : ""} ORDER BY o.expense_date DESC`,
+    p.from, p.to, ...aa,
+  );
+  const income = await db.all<{ transaction_id: string; customer_name: string; package_name: string; type: string; price: number; paid_at: string; acc: string | null }>(
+    `SELECT t.transaction_id, c.customer_name, t.package_name, t.type, t.price, t.paid_at, a.account_name acc FROM transactions t
+     JOIN customers c ON c.customer_id=t.customer_id LEFT JOIN accounts a ON a.account_id=t.account_id
+     WHERE t.payment_status='lunas' AND t.subscription_status!='dibatalkan' AND substr(t.paid_at,1,10) BETWEEN ? AND ?${akun ? " AND t.account_id = ?" : ""}
+     ORDER BY t.paid_at DESC`,
+    p.from, p.to, ...aa,
+  );
 
   return (
     <>
       <PageHeader
         title="Keuangan"
-        subtitle={`Pemasukan, HPP, dan biaya operasional · ${p.label}`}
-        actions={
-          <form className="flex gap-2">
-            <input type="month" name="bulan" defaultValue={p.from.slice(0, 7)} className="input w-auto" />
-            <button className="btn-secondary">Tampilkan</button>
-          </form>
-        }
+        subtitle={`${accName} · ${p.label}`}
       />
+      <ReportFilter period={p} params={sp} today={today} accounts={accounts} action="/keuangan" />
       <div className="space-y-6">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard label="Dana Masuk" value={formatRupiah(s.income)} hint={`${s.total_transactions} transaksi lunas`} />
@@ -109,7 +137,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
               <p className="text-xs text-muted-foreground">Dicatat per akun per bulan — tidak bertambah karena perpanjangan pelanggan.</p>
             </div>
             <Modal trigger="+ Catat HPP" triggerClassName="btn-primary" title="Catat HPP">
-              <ActionForm action={saveHppAction}><HppFields today={today} /></ActionForm>
+              <ActionForm action={saveHppAction}><HppFields today={today} accounts={accounts} defaultAccount={akun} /></ActionForm>
             </Modal>
           </div>
           <TableWrap>
@@ -126,7 +154,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
                       <td className="whitespace-nowrap text-right tabular-nums">{formatRupiah(h.amount)}</td>
                       <td>
                         <div className="flex gap-1.5">
-                          <Modal trigger="Edit" title="Edit HPP"><ActionForm action={saveHppAction}><HppFields h={h} today={today} /></ActionForm></Modal>
+                          <Modal trigger="Edit" title="Edit HPP"><ActionForm action={saveHppAction}><HppFields h={h} today={today} accounts={accounts} /></ActionForm></Modal>
                           <ActionForm action={deleteHppAction} inline className="inline" submitLabel="Hapus" submitClassName="btn-ghost btn-sm text-red-600 dark:text-red-400" confirm="Hapus data HPP ini?">
                             <input type="hidden" name="hpp_id" value={h.hpp_id} />
                           </ActionForm>
@@ -144,23 +172,24 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold text-foreground">Biaya operasional lainnya</h2>
             <Modal trigger="+ Catat biaya" triggerClassName="btn-primary" title="Catat biaya operasional">
-              <ActionForm action={saveExpenseAction}><ExpenseFields today={today} /></ActionForm>
+              <ActionForm action={saveExpenseAction}><ExpenseFields today={today} accounts={accounts} defaultAccount={akun} /></ActionForm>
             </Modal>
           </div>
           <TableWrap>
             {exp.length === 0 ? <Empty>Belum ada biaya operasional pada {p.label}.</Empty> : (
               <table className="table">
-                <thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th className="text-right">Nominal</th><th>Aksi</th></tr></thead>
+                <thead><tr><th>Tanggal</th><th>Akun</th><th>Kategori</th><th>Keterangan</th><th className="text-right">Nominal</th><th>Aksi</th></tr></thead>
                 <tbody>
                   {exp.map((e) => (
                     <tr key={e.expense_id}>
                       <td className="whitespace-nowrap">{formatTanggal(e.expense_date)}</td>
+                      <td className="whitespace-nowrap text-muted-foreground">{e.acc ?? "Umum"}</td>
                       <td className="font-medium">{e.category}</td>
                       <td>{e.description || "—"}</td>
                       <td className="whitespace-nowrap text-right tabular-nums">{formatRupiah(e.amount)}</td>
                       <td>
                         <div className="flex gap-1.5">
-                          <Modal trigger="Edit" title="Edit biaya"><ActionForm action={saveExpenseAction}><ExpenseFields e={e} today={today} /></ActionForm></Modal>
+                          <Modal trigger="Edit" title="Edit biaya"><ActionForm action={saveExpenseAction}><ExpenseFields e={e} today={today} accounts={accounts} /></ActionForm></Modal>
                           <ActionForm action={deleteExpenseAction} inline className="inline" submitLabel="Hapus" submitClassName="btn-ghost btn-sm text-red-600 dark:text-red-400" confirm="Hapus biaya ini?">
                             <input type="hidden" name="expense_id" value={e.expense_id} />
                           </ActionForm>
@@ -179,12 +208,13 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           <TableWrap>
             {income.length === 0 ? <Empty>Belum ada pemasukan pada {p.label}.</Empty> : (
               <table className="table">
-                <thead><tr><th>Tgl bayar</th><th>No. transaksi</th><th>Pelanggan</th><th>Paket</th><th className="text-right">Nominal</th></tr></thead>
+                <thead><tr><th>Tgl bayar</th><th>No. transaksi</th><th>Akun</th><th>Pelanggan</th><th>Paket</th><th className="text-right">Nominal</th></tr></thead>
                 <tbody>
                   {income.map((i) => (
                     <tr key={i.transaction_id}>
                       <td className="whitespace-nowrap">{formatTanggal(i.paid_at)}</td>
                       <td className="font-mono text-xs">{i.transaction_id}</td>
+                      <td className="whitespace-nowrap text-muted-foreground">{i.acc ?? "—"}</td>
                       <td>{i.customer_name}</td>
                       <td>{i.package_name} <span className="text-xs text-muted-foreground/80">({i.type})</span></td>
                       <td className="whitespace-nowrap text-right tabular-nums">{formatRupiah(i.price)}</td>

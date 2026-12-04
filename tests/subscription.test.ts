@@ -72,7 +72,7 @@ describe("slot & transaksi", () => {
     expect((await getSlotsOverview(db, "2026-11-01")).every((s) => s.status === "terisi")).toBe(true);
     await expect(buy("D", "2026-11-01")).rejects.toThrow(BusinessError);
     expect((await db.get<{ c: number }>("SELECT COUNT(*) c FROM customers"))!.c).toBe(3);
-    await expect(buy("E", "2026-11-01", { paid: false })).rejects.toThrow(/3\/3/);
+    await expect(buy("E", "2026-11-01", { paid: false })).rejects.toThrow(/masih terisi/);
   });
 
   it("transaksi belum lunas tidak memakai slot", async () => {
@@ -289,5 +289,66 @@ describe("transaksi lama tidak memakan slot", () => {
     expect((await getSlotsOverview(db, "2026-12-01"))[0].status).toBe("akan_berakhir");
     expect(await (await import("@/lib/subscription")).availableSlotIds(db, "2026-12-01")).toEqual([1, 2, 3]);
     expect((await getSlotsOverview(db, "2026-12-02"))[0].status).toBe("tersedia");
+  });
+});
+
+describe("multi akun (3 user & 5 user)", () => {
+  it("tambah akun 5 user, slot terpisah, laporan per akun & gabungan", async () => {
+    const { createAccount, listSlots, availableSlotIds, updateAccount } = await import("@/lib/subscription");
+    const { financeSummary, financeByAccount } = await import("@/lib/finance");
+    const a5 = await createAccount(db, "Akun 5 User", 5);
+    expect((await listSlots(db)).map((s) => s.label)).toEqual([
+      "Akun 3 User · Slot 1", "Akun 3 User · Slot 2", "Akun 3 User · Slot 3",
+      "Akun 5 User · Slot 1", "Akun 5 User · Slot 2", "Akun 5 User · Slot 3", "Akun 5 User · Slot 4", "Akun 5 User · Slot 5",
+    ]);
+    await expect(createAccount(db, "akun 5 user", 5)).rejects.toThrow(/sudah ada/);
+    const today = "2026-11-22";
+    // isi penuh akun 3 user lalu pelanggan berikutnya otomatis ke akun 5 user
+    for (const n of ["A", "B", "C"]) await createTransaction(db, { newCustomer: { name: n }, durationValue: 1, durationUnit: "bulan", price: 200000, purchaseDate: today, purchaseTime: "10:00", paid: true, accountId: 1 }, today);
+    await expect(
+      createTransaction(db, { newCustomer: { name: "X" }, durationValue: 1, durationUnit: "bulan", price: 1, purchaseDate: today, purchaseTime: "10:00", paid: true, accountId: 1 }, today),
+    ).rejects.toThrow(/Akun 3 User masih terisi/);
+    const d = await createTransaction(db, { newCustomer: { name: "D" }, durationValue: 1, durationUnit: "minggu", price: 80000, purchaseDate: today, purchaseTime: "10:00", paid: true }, today);
+    expect(await getTransaction(db, d)).toMatchObject({ account_id: a5, slot_id: 4 });
+    const e = await createTransaction(db, { newCustomer: { name: "E" }, durationValue: 3, durationUnit: "hari", price: 45000, purchaseDate: "2026-12-01", purchaseTime: "10:00", paid: true, accountId: a5 }, "2026-12-01");
+    expect((await getTransaction(db, e))!.account_id).toBe(a5);
+    expect(await availableSlotIds(db, today, 1)).toEqual([]);
+    expect((await availableSlotIds(db, today, a5)).length).toBe(4);
+    // perpanjangan tetap di akun & slot yang sama
+    const cidA = (await getTransaction(db, (await db.get<{ transaction_id: string }>("SELECT t.transaction_id FROM transactions t JOIN customers c USING(customer_id) WHERE c.customer_name='A'"))!.transaction_id))!.customer_id;
+    const ren = await createTransaction(db, { customerId: cidA, durationValue: 1, durationUnit: "bulan", price: 200000, purchaseDate: "2026-12-10", purchaseTime: "10:00", paid: true }, "2026-12-10");
+    expect(await getTransaction(db, ren)).toMatchObject({ account_id: 1, slot_id: 1, start_date: "2026-12-22" });
+    // HPP & biaya per akun
+    await db.run("INSERT INTO hpp (account_id, account_name, period, amount, payment_date) VALUES (1,'Akun 3 User','2026-11',300000,'2026-11-22'), (?, 'Akun 5 User','2026-11',350000,'2026-11-23')", a5);
+    await db.run("INSERT INTO operational_expenses (expense_date, category, amount, account_id) VALUES ('2026-11-25','Internet',10000,NULL), ('2026-11-25','Iklan',5000,?)", a5);
+    const from = "2026-11-22", to = "2026-12-22";
+    expect(await financeSummary(db, from, to, 1)).toMatchObject({ income: 800000, hpp: 300000, opex: 0, profit: 500000, total_transactions: 4 });
+    expect(await financeSummary(db, from, to, a5)).toMatchObject({ income: 125000, hpp: 350000, opex: 5000, profit: -230000, total_transactions: 2 });
+    expect(await financeSummary(db, from, to)).toMatchObject({ income: 925000, hpp: 650000, opex: 15000, profit: 260000, total_transactions: 6 });
+    const by = await financeByAccount(db, from, to);
+    expect(by.rows.map((r) => [r.account_name, r.profit])).toEqual([["Akun 3 User", 500000], ["Akun 5 User", -230000], ["Umum / tanpa akun", -10000]]);
+    // ubah kapasitas: kurangi slot hanya yang kosong
+    await updateAccount(db, a5, "Akun 5 User", 3, "2026-12-02");
+    expect((await listSlots(db, a5)).length).toBe(3);
+    await expect(updateAccount(db, 1, "Akun 3 User", 1, today)).rejects.toThrow(/masih dipakai/);
+    await updateAccount(db, a5, "Akun 5 User", 6, "2026-12-02");
+    expect((await listSlots(db, a5)).map((s) => s.slot_no)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it("import dengan kolom akun", async () => {
+    const { createAccount } = await import("@/lib/subscription");
+    const { importTransactions } = await import("@/lib/importer");
+    const a5 = await createAccount(db, "Akun 5 User", 5);
+    const r = await importTransactions(
+      db,
+      "nama,akun,paket,harga,tanggal_mulai,slot\nRani,5,1 minggu,80000,22/11/2026,2\nSoni,Akun 3 User,3 hari,45000,20/11/2026,\nTono,9,1 hari,20000,20/11/2026,\nUdin,3,1 hari,20000,20/11/2026,7",
+      "2026-11-23",
+    );
+    expect(r.imported).toBe(2);
+    expect(r.errors.map((e) => e.line)).toEqual([4, 5]);
+    const rani = await db.get<{ account_id: number; slot_id: number }>("SELECT t.account_id, t.slot_id FROM transactions t JOIN customers c USING(customer_id) WHERE c.customer_name='Rani'");
+    expect(rani).toEqual({ account_id: a5, slot_id: 5 });
+    const soni = await db.get<{ account_id: number; slot_id: number | null }>("SELECT t.account_id, t.slot_id FROM transactions t JOIN customers c USING(customer_id) WHERE c.customer_name='Soni'");
+    expect(soni).toEqual({ account_id: 1, slot_id: null });
   });
 });

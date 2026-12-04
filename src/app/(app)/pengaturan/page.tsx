@@ -1,4 +1,5 @@
 import { getDb } from "@/db";
+import { listSlots } from "@/lib/subscription";
 import { changePasswordAction, renameSlotAction, savePackageAction } from "@/app/actions";
 import { formatDurasi, formatRupiah } from "@/lib/time";
 import { ActionForm, Modal } from "@/components/client";
@@ -50,7 +51,7 @@ function PackageFields({ p }: { p?: Pkg }) {
 export default async function PengaturanPage() {
   const db = await getDb();
   const packages = await db.all("SELECT * FROM packages ORDER BY duration_months * 31 + duration_days") as Pkg[];
-  const slots = await db.all("SELECT * FROM slots ORDER BY slot_id") as { slot_id: number; slot_name: string }[];
+  const slots = await listSlots(db);
   const logs = await db.all("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 50") as {
     id: number; entity: string; entity_id: string; action: string; summary: string; created_at: string;
   }[];
@@ -91,11 +92,14 @@ export default async function PengaturanPage() {
 
         <section className="card space-y-3 p-5">
           <h2 className="font-semibold text-foreground">Nama slot</h2>
-          <p className="text-xs text-muted-foreground">Kapasitas tetap 3 slot dan tidak dapat ditambah.</p>
+          <p className="text-xs text-muted-foreground">
+            Tambah/kurangi slot dan akun di menu <a href="/slot" className="underline">Manajemen Slot</a>.
+          </p>
           {slots.map((s) => (
-            <ActionForm key={s.slot_id} action={renameSlotAction} inline className="flex gap-2" submitLabel="Simpan" submitClassName="btn-secondary">
+            <ActionForm key={s.slot_id} action={renameSlotAction} inline className="flex items-center gap-2" submitLabel="Simpan" submitClassName="btn-secondary">
               <input type="hidden" name="slot_id" value={s.slot_id} />
-              <input name="slot_name" className="input" defaultValue={s.slot_name} aria-label={`Nama slot ${s.slot_id}`} required />
+              <span className="w-28 shrink-0 truncate text-xs text-muted-foreground">{s.account_name}</span>
+              <input name="slot_name" className="input" defaultValue={s.slot_name} aria-label={`Nama ${s.label}`} required />
             </ActionForm>
           ))}
         </section>

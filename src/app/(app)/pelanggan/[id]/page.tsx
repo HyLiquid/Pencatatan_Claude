@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db";
 import { createTransactionAction, updateCustomerAction } from "@/app/actions";
-import { activePackages, listTransactions } from "@/lib/queries";
-import { availableSlotIds, listCustomers } from "@/lib/subscription";
+import { activePackages, listTransactions, slotOptions } from "@/lib/queries";
+import { listCustomers } from "@/lib/subscription";
 import { formatRupiah, formatTanggal, timeJakarta, todayJakarta } from "@/lib/time";
 import { ActionForm, Modal, TransactionFields } from "@/components/client";
 import { Empty, PageHeader, StatCard, SubscriptionBadge, TableWrap } from "@/components/ui";
@@ -28,7 +28,8 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
   }[];
   const logs = await db.all(`SELECT * FROM audit_logs WHERE (entity='customer' AND entity_id=?) OR (entity='transaction' AND entity_id IN
         (SELECT transaction_id FROM transactions WHERE customer_id=?)) ORDER BY id DESC LIMIT 30`, String(c.customer_id), c.customer_id) as { id: number; entity_id: string; action: string; summary: string; created_at: string }[];
-  const freeSlots = (await availableSlotIds(db, today));
+  const opts = await slotOptions(db, today);
+  const freeSlots = opts.free;
 
   return (
     <>
@@ -59,8 +60,9 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
               <ActionForm action={createTransactionAction} submitLabel="Simpan perpanjangan">
                 <TransactionFields
                   packages={(await activePackages(db))}
-                  customers={[{ customer_id: c.customer_id, customer_name: c.customer_name, phone_number: c.phone_number, status: c.status, slot_id: c.slot_id, end_date: c.end_date }]}
-                  freeSlots={freeSlots}
+                  customers={[{ customer_id: c.customer_id, customer_name: c.customer_name, phone_number: c.phone_number, status: c.status, slot_id: c.slot_id, slot_label: c.slot_label, end_date: c.end_date }]}
+                  slots={opts.slots}
+                  accounts={opts.accounts}
                   today={today}
                   now={timeJakarta()}
                   presetCustomerId={c.customer_id}
@@ -73,7 +75,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
       <div className="space-y-6">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard label="Status" value={<SubscriptionBadge status={c.status} endsToday={c.ends_today} />} />
-          <StatCard label="Slot" value={c.slot_id ? `Slot ${c.slot_id}` : "—"} />
+          <StatCard label="Slot" value={<span className="text-base">{c.slot_label ?? "—"}</span>} />
           <StatCard label="Berlaku s/d" value={<span className="text-base">{formatTanggal(c.end_date)}</span>} />
           <StatCard label="Total bayar" value={formatRupiah(c.total_spent)} hint={`${c.trx_count} transaksi`} />
         </div>

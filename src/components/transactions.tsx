@@ -10,9 +10,11 @@ import { CustomerLink, Empty, PaymentBadge, SubscriptionBadge, TableWrap } from 
 import { effectiveStatus, type Transaction } from "@/lib/subscription";
 import { formatRupiah, formatTanggal, timeJakarta, todayJakarta } from "@/lib/time";
 
-export type TrxRow = Transaction & { customer_name: string };
+export type TrxRow = Transaction & { customer_name: string; account_name?: string | null; slot_label?: string | null };
 
-export function TransactionActions({ t, freeSlots }: { t: TrxRow; freeSlots: number[] }) {
+export type SlotOpt = { slot_id: number; label: string };
+
+export function TransactionActions({ t, freeSlots }: { t: TrxRow; freeSlots: SlotOpt[] }) {
   if (t.subscription_status === "dibatalkan") return <span className="text-xs text-muted-foreground/80">{t.cancel_reason}</span>;
   const unpaid = t.payment_status !== "lunas";
   return (
@@ -39,8 +41,8 @@ export function TransactionActions({ t, freeSlots }: { t: TrxRow; freeSlots: num
               <select name="slot_id" className="input" defaultValue="">
                 <option value="">Otomatis / slot yang sama</option>
                 {freeSlots.map((s) => (
-                  <option key={s} value={s}>
-                    Slot {s}
+                  <option key={s.slot_id} value={s.slot_id}>
+                    {s.label}
                   </option>
                 ))}
               </select>
@@ -88,7 +90,7 @@ export function TransactionActions({ t, freeSlots }: { t: TrxRow; freeSlots: num
           className="inline"
           submitLabel="Akhiri sekarang"
           submitClassName="btn-ghost btn-sm text-amber-700 dark:text-amber-400"
-          confirm={`Akhiri langganan ${t.customer_name} hari ini? Slot ${t.slot_id} akan langsung kosong. Pembayaran tetap tercatat.`}
+          confirm={`Akhiri langganan ${t.customer_name} hari ini? ${t.slot_label ?? "Slot"} akan langsung kosong. Pembayaran tetap tercatat.`}
         >
           <input type="hidden" name="transaction_id" value={t.transaction_id} />
         </ActionForm>
@@ -134,7 +136,7 @@ export function TransactionTable({
   showCustomer = true,
 }: {
   rows: TrxRow[];
-  freeSlots: number[];
+  freeSlots: SlotOpt[];
   today: string;
   showActions?: boolean;
   showCustomer?: boolean;
@@ -170,7 +172,7 @@ export function TransactionTable({
               <PaymentBadge status={t.payment_status} />
               <SubscriptionBadge status={st} endsToday={st === "aktif" && t.end_date === today} />
               {showCustomer && <span className="text-xs text-muted-foreground">{t.package_name}</span>}
-              <span className="text-xs text-muted-foreground">· {t.slot_id ? `Slot ${t.slot_id}` : "tanpa slot"}</span>
+              <span className="text-xs text-muted-foreground">· {t.slot_label ?? (t.account_name ? `${t.account_name} · tanpa slot` : "tanpa slot")}</span>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
               {t.start_date ? `${formatTanggal(t.start_date)} – ${formatTanggal(t.end_date)}` : `Dibeli ${formatTanggal(t.purchase_date)} ${t.purchase_time}`}
@@ -231,7 +233,7 @@ export function TransactionTable({
                       <span className="text-muted-foreground/80">—</span>
                     )}
                   </td>
-                  <td className="whitespace-nowrap">{t.slot_id ? `Slot ${t.slot_id}` : "—"}</td>
+                  <td className="whitespace-nowrap">{t.slot_label ?? (t.account_name ? <span className="text-muted-foreground">{t.account_name}</span> : "—")}</td>
                   <td>
                     <PaymentBadge status={t.payment_status} />
                   </td>

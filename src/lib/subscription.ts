@@ -1,7 +1,6 @@
 import type { DB } from "@/db";
 import { addDays, addMonths, diffDays, isValidDate, nowJakarta } from "./time";
 
-export const TOTAL_SLOTS = 3;
 
 export class BusinessError extends Error {}
 
@@ -13,6 +12,7 @@ export interface Transaction {
   transaction_id: string;
   customer_id: number;
   slot_id: number | null;
+  account_id: number | null;
   package_id: number | null;
   package_name: string;
   duration_months: number;
@@ -120,7 +120,49 @@ export async function syncStatuses(db: DB, today: string) {
     await db.run("UPDATE slots SET status=? WHERE slot_id=? AND status != ?", s.status, s.slot_id, s.status);
 }
 
-// ---------------------------------------------------------------- slot
+// ---------------------------------------------------------------- akun & slot
+
+export interface Account {
+  account_id: number;
+  account_name: string;
+  capacity: number;
+  notes: string | null;
+}
+
+export interface SlotInfo {
+  slot_id: number;
+  account_id: number;
+  account_name: string;
+  slot_no: number;
+  slot_name: string;
+  /** Label lengkap, mis. "Akun 5 User · Slot 2". */
+  label: string;
+}
+
+export async function listAccounts(db: DB): Promise<Account[]> {
+  return db.all<Account>("SELECT account_id, account_name, capacity, notes FROM accounts ORDER BY account_id");
+}
+
+/** Slot aktif semua akun, urut per akun lalu nomor slot. */
+export async function listSlots(db: DB, accountId?: number | null): Promise<SlotInfo[]> {
+  const rows = await db.all<Omit<SlotInfo, "label">>(
+    `SELECT s.slot_id, s.account_id, a.account_name, s.slot_no, s.slot_name FROM slots s
+     JOIN accounts a ON a.account_id = s.account_id
+     WHERE s.is_active = 1 ${accountId ? "AND s.account_id = ?" : ""}
+     ORDER BY s.account_id, s.slot_no`,
+    ...(accountId ? [accountId] : []),
+  );
+  return rows.map((r) => ({ ...r, label: `${r.account_name} · ${r.slot_name}` }));
+}
+
+async function slotInfo(db: DB, slotId: number) {
+  const r = await db.get<Omit<SlotInfo, "label"> & { is_active: number }>(
+    `SELECT s.slot_id, s.account_id, a.account_name, s.slot_no, s.slot_name, s.is_active FROM slots s
+     LEFT JOIN accounts a ON a.account_id = s.account_id WHERE s.slot_id = ?`,
+    slotId,
+  );
+  return r ? { ...r, label: `${r.account_name} · ${r.slot_name}` } : undefined;
+}
 
 /** Transaksi lunas & tidak dibatalkan yang masih berlaku (end_date >= today), termasuk perpanjangan terjadwal. */
 async function liveTransactionsInSlot(db: DB, slotId: number, today: string) {
@@ -136,6 +178,10 @@ export type SlotStatus = "tersedia" | "terisi" | "akan_berakhir";
 export interface SlotOverview {
   slot_id: number;
   slot_name: string;
+  account_id: number;
+  account_name: string;
+  slot_no: number;
+  label: string;
   status: SlotStatus;
   customer_id: number | null;
   customer_name: string | null;
@@ -148,16 +194,20 @@ export interface SlotOverview {
 }
 
 export async function getSlotsOverview(db: DB, today: string): Promise<SlotOverview[]> {
-  const slots = await db.all("SELECT * FROM slots ORDER BY slot_id") as {
-    slot_id: number;
-    slot_name: string;
-  }[];
+  const slots = await listSlots(db);
   return Promise.all(slots.map(async (s): Promise<SlotOverview> => {
     const live = await liveTransactionsInSlot(db, s.slot_id, today);
+    const base = {
+      slot_id: s.slot_id,
+      slot_name: s.slot_name,
+      account_id: s.account_id,
+      account_name: s.account_name,
+      slot_no: s.slot_no,
+      label: s.label,
+    };
     if (live.length === 0) {
       return {
-        slot_id: s.slot_id,
-        slot_name: s.slot_name,
+        ...base,
         status: "tersedia",
         customer_id: null,
         customer_name: null,
@@ -178,8 +228,7 @@ export async function getSlotsOverview(db: DB, today: string): Promise<SlotOverv
     const mine = live.filter((t) => t.customer_id === current.customer_id);
     const finalEnd = mine.reduce((m, t) => (t.end_date! > m ? t.end_date! : m), current.end_date!);
     return {
-      slot_id: s.slot_id,
-      slot_name: s.slot_name,
+      ...base,
       status: finalEnd === today ? "akan_berakhir" : "terisi",
       customer_id: current.customer_id,
       customer_name: current.customer_name,
@@ -208,10 +257,10 @@ export async function latestPaidTransaction(db: DB, customerId: number, excludeI
        ORDER BY end_date DESC LIMIT 1`, customerId, excludeId ?? "") as Transaction | undefined;
 }
 
-export async function availableSlotIds(db: DB, today: string): Promise<number[]> {
+export async function availableSlotIds(db: DB, today: string, accountId?: number | null): Promise<number[]> {
   // Slot yang pelanggannya berakhir hari ini sudah boleh dipakai pelanggan baru.
   return (await getSlotsOverview(db, today))
-    .filter((s) => s.status !== "terisi")
+    .filter((s) => s.status !== "terisi" && (!accountId || s.account_id === accountId))
     .map((s) => s.slot_id);
 }
 
@@ -256,6 +305,8 @@ export interface NewTransactionInput {
   purchaseTime: string;
   paid: boolean;
   slotId?: number | null;
+  /** Akun Claude yang diinginkan (opsional; kosong = slot kosong di akun mana saja). */
+  accountId?: number | null;
   notes?: string | null;
   /** Opsional (transaksi lama / import). */
   startDate?: string | null;
@@ -266,6 +317,7 @@ export interface PayInput {
   paidDate: string;
   paidTime: string;
   slotId?: number | null;
+  accountId?: number | null;
   /** Untuk import transaksi lama: pakai tanggal mulai/berakhir persis seperti catatan lama. */
   startDate?: string | null;
   endDate?: string | null;
@@ -318,35 +370,54 @@ async function applyPayment(db: DB, trx: Transaction, pay: PayInput, today: stri
   const end = pay.startDate && pay.endDate ? pay.endDate : computePeriod(start, trx.duration_months, trx.duration_days).end;
   const previousEnd = prev?.end_date ?? null;
 
+  const wantedAccount = pay.accountId || trx.account_id || null;
+  if (wantedAccount && !(await db.get("SELECT 1 FROM accounts WHERE account_id=?", wantedAccount)))
+    throw new BusinessError("Akun tidak ditemukan.");
+  const chosen = pay.slotId ? await slotInfo(db, pay.slotId) : undefined;
+  if (pay.slotId && !chosen) throw new BusinessError("Slot tidak ditemukan.");
+
   let slotId: number | null;
+  let accountId: number | null;
   if (end <= today) {
     // Transaksi lama yang sudah selesai: cukup dicatat, tidak dihitung memakai slot.
-    slotId = pay.slotId && pay.slotId >= 1 && pay.slotId <= TOTAL_SLOTS ? pay.slotId : null;
+    slotId = chosen?.slot_id ?? null;
+    accountId = chosen?.account_id ?? wantedAccount ?? prev?.account_id ?? null;
   } else {
     const free = async (id: number) => !(await slotConflict(db, id, start, end, trx.customer_id));
-    if (pay.slotId) {
-      if (pay.slotId < 1 || pay.slotId > TOTAL_SLOTS) throw new BusinessError("Slot tidak valid.");
-      const c = await slotConflict(db, pay.slotId, start, end, trx.customer_id);
-      if (c) throw new BusinessError(`Slot ${pay.slotId} masih dipakai ${c.customer_name} pada periode tersebut.`);
-      slotId = pay.slotId;
+    if (chosen) {
+      if (!chosen.is_active) throw new BusinessError(`${chosen.label} sudah tidak aktif.`);
+      const c = await slotConflict(db, chosen.slot_id, start, end, trx.customer_id);
+      if (c) throw new BusinessError(`${chosen.label} masih dipakai ${c.customer_name} pada periode tersebut.`);
+      slotId = chosen.slot_id;
     } else {
-      const order = [...(prev?.slot_id && prev.end_date! >= start ? [prev.slot_id] : []), ...(prev?.slot_id ? [prev.slot_id] : []), 1, 2, 3];
+      const slots = await listSlots(db, wantedAccount);
+      const activeIds = new Set(slots.map((x) => x.slot_id));
+      const preferPrev = prev?.slot_id && activeIds.has(prev.slot_id) ? [prev.slot_id] : [];
       let candidate: number | null = null;
-      for (const id of order) if (await free(id)) { candidate = id; break; }
-      if (!candidate) throw new BusinessError("Semua slot (3/3) masih terisi. Transaksi ditolak.");
+      for (const id of [...preferPrev, ...slots.map((x) => x.slot_id)]) if (await free(id)) { candidate = id; break; }
+      if (!candidate) {
+        const accName = wantedAccount ? (await db.get<{ account_name: string }>("SELECT account_name FROM accounts WHERE account_id=?", wantedAccount))?.account_name : null;
+        throw new BusinessError(
+          accName
+            ? `Semua slot ${accName} masih terisi. Pilih akun lain atau tunggu slot kosong.`
+            : `Semua slot (${slots.length}/${slots.length}) masih terisi. Transaksi ditolak.`,
+        );
+      }
       slotId = candidate;
     }
+    accountId = (await slotInfo(db, slotId))!.account_id;
   }
 
   const now = nowJakarta();
   await db.run(
     `UPDATE transactions SET payment_status='lunas', subscription_status=?, paid_at=?, start_date=?, end_date=?,
-       slot_id=?, updated_at=? WHERE transaction_id=?`,
+       slot_id=?, account_id=?, updated_at=? WHERE transaction_id=?`,
     end < today ? "berakhir" : "aktif",
     `${pay.paidDate} ${pay.paidTime}`,
     start,
     end,
     slotId,
+    accountId,
     now,
     trx.transaction_id,
   );
@@ -360,7 +431,7 @@ async function applyPayment(db: DB, trx: Transaction, pay: PayInput, today: stri
   await recalcTypes(db, trx.customer_id);
   await logAudit(
     db, "transaction", trx.transaction_id, "pay",
-    `Pembayaran lunas, ${slotId ? `Slot ${slotId}` : "tanpa slot (transaksi lama)"}, ${start} s/d ${end}`,
+    `Pembayaran lunas, ${slotId ? (await slotInfo(db, slotId))!.label : "tanpa slot (transaksi lama)"}, ${start} s/d ${end}`,
     trx, await getTransaction(db, trx.transaction_id),
   );
 }
@@ -394,8 +465,10 @@ export async function createTransaction(db: DB, input: NewTransactionInput, toda
     const holdsSlot = !!prev && prev.end_date! > today;
     // Transaksi belum lunas dari pelanggan yang tidak sedang menempati slot ditolak bila ketiga slot masih terisi.
     // (Transaksi lunas dicek saat penetapan slot, sehingga transaksi lama yang sudah selesai tetap bisa dicatat.)
-    if (!input.paid && !holdsSlot && (await availableSlotIds(db, today)).length === 0) {
-      throw new BusinessError("Semua slot (3/3) masih terisi. Transaksi baru ditolak.");
+    if (input.accountId && !(await db.get("SELECT 1 FROM accounts WHERE account_id=?", input.accountId)))
+      throw new BusinessError("Akun tidak ditemukan.");
+    if (!input.paid && !holdsSlot && (await availableSlotIds(db, today, input.accountId)).length === 0) {
+      throw new BusinessError("Semua slot masih terisi. Transaksi baru ditolak.");
     }
 
     if (!customerId) {
@@ -410,11 +483,12 @@ export async function createTransaction(db: DB, input: NewTransactionInput, toda
 
     const id = await nextTransactionId(db, input.purchaseDate);
     const now = nowJakarta();
-    await db.run(`INSERT INTO transactions (transaction_id, customer_id, slot_id, package_id, package_name, duration_months, duration_days, price, type,
+    await db.run(`INSERT INTO transactions (transaction_id, customer_id, slot_id, account_id, package_id, package_name, duration_months, duration_days, price, type,
          purchase_date, purchase_time, payment_status, subscription_status, notes, created_at, updated_at)
-       VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, 'belum_lunas', 'menunggu_pembayaran', ?, ?, ?)`, 
+       VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'belum_lunas', 'menunggu_pembayaran', ?, ?, ?)`, 
       id,
       customerId,
+      input.accountId ?? (holdsSlot ? prev!.account_id : null),
       pkg.id,
       pkg.name,
       pkg.duration_months,
@@ -434,6 +508,7 @@ export async function createTransaction(db: DB, input: NewTransactionInput, toda
         paidDate: input.purchaseDate,
         paidTime: input.purchaseTime,
         slotId: input.slotId,
+        accountId: input.accountId,
         startDate: input.startDate,
         endDate: input.endDate,
       }, today);
@@ -525,6 +600,8 @@ export async function editTransaction(db: DB, transactionId: string, input: Edit
 
 export interface CustomerSummary extends Customer {
   slot_id: number | null;
+  slot_label: string | null;
+  account_id: number | null;
   start_date: string | null;
   end_date: string | null;
   status: "aktif" | "berakhir" | "menunggu_pembayaran" | "belum_ada";
@@ -535,6 +612,7 @@ export interface CustomerSummary extends Customer {
 
 export async function listCustomers(db: DB, today: string): Promise<CustomerSummary[]> {
   const customers = await db.all("SELECT * FROM customers ORDER BY customer_name COLLATE NOCASE") as Customer[];
+  const labels = new Map((await listSlotsAll(db)).map((x) => [x.slot_id, x.label]));
   return Promise.all(customers.map(async (c): Promise<CustomerSummary> => {
     const last = await latestPaidTransaction(db, c.customer_id);
     const current = await db.get(`SELECT * FROM transactions WHERE customer_id=? AND payment_status='lunas' AND subscription_status!='dibatalkan'
@@ -546,6 +624,8 @@ export async function listCustomers(db: DB, today: string): Promise<CustomerSumm
     return {
       ...c,
       slot_id: active ? last!.slot_id : null,
+      slot_label: active && last!.slot_id ? labels.get(last!.slot_id) ?? null : null,
+      account_id: last?.account_id ?? null,
       start_date: current?.start_date ?? last?.start_date ?? null,
       end_date: last?.end_date ?? null,
       status: active ? "aktif" : pending ? "menunggu_pembayaran" : last ? "berakhir" : "belum_ada",
@@ -580,6 +660,91 @@ export async function endSubscriptionNow(db: DB, transactionId: string, today: s
     await db.run("UPDATE transactions SET end_date=?, updated_at=? WHERE transaction_id=?", today, nowJakarta(), transactionId);
     await db.run("UPDATE subscription_history SET new_end_date=? WHERE transaction_id=?", today, transactionId);
     await logAudit(db, "transaction", transactionId, "end", `Langganan diakhiri lebih awal (semula s/d ${trx.end_date})`, trx);
+    await syncStatuses(db, today);
+  });
+}
+
+/** Semua slot termasuk yang nonaktif (untuk label riwayat). */
+export async function listSlotsAll(db: DB): Promise<(SlotInfo & { is_active: number })[]> {
+  const rows = await db.all<Omit<SlotInfo, "label"> & { is_active: number }>(
+    `SELECT s.slot_id, s.account_id, COALESCE(a.account_name, '-') account_name, s.slot_no, s.slot_name, s.is_active FROM slots s
+     LEFT JOIN accounts a ON a.account_id = s.account_id ORDER BY s.account_id, s.slot_no`,
+  );
+  return rows.map((r) => ({ ...r, label: `${r.account_name} · ${r.slot_name}` }));
+}
+
+// ---------------------------------------------------------------- kelola akun
+
+function cleanAccount(name: string, capacity: number) {
+  const n = name.trim();
+  if (!n) throw new BusinessError("Nama akun wajib diisi.");
+  if (n.length > 60) throw new BusinessError("Nama akun terlalu panjang.");
+  if (!Number.isInteger(capacity) || capacity < 1 || capacity > 50) throw new BusinessError("Jumlah slot harus 1–50.");
+  return n;
+}
+
+/** Tambah akun Claude baru beserta slotnya (mis. "Akun 5 User", 5 slot). */
+export async function createAccount(db: DB, name: string, capacity: number, notes?: string | null) {
+  return db.tx(async (db) => {
+    const n = cleanAccount(name, capacity);
+    if (await db.get("SELECT 1 FROM accounts WHERE lower(account_name)=lower(?)", n)) throw new BusinessError(`Akun "${n}" sudah ada.`);
+    const r = await db.run("INSERT INTO accounts (account_name, capacity, notes, created_at) VALUES (?, ?, ?, ?)", n, capacity, notes?.trim() || null, nowJakarta());
+    const id = r.lastInsertRowid;
+    for (let i = 1; i <= capacity; i++) await db.run("INSERT INTO slots (account_id, slot_no, slot_name) VALUES (?, ?, ?)", id, i, `Slot ${i}`);
+    await logAudit(db, "account", id, "create", `Akun baru ${n} (${capacity} slot)`);
+    return id;
+  });
+}
+
+/**
+ * Ubah nama / jumlah slot akun. Menambah slot membuat slot baru (atau mengaktifkan lagi slot lama);
+ * mengurangi hanya boleh untuk slot yang sedang kosong dan tidak punya periode terjadwal.
+ */
+export async function updateAccount(db: DB, accountId: number, name: string, capacity: number, today: string, notes?: string | null) {
+  await db.tx(async (db) => {
+    const acc = await db.get<Account>("SELECT * FROM accounts WHERE account_id=?", accountId);
+    if (!acc) throw new BusinessError("Akun tidak ditemukan.");
+    const n = cleanAccount(name, capacity);
+    if (await db.get("SELECT 1 FROM accounts WHERE lower(account_name)=lower(?) AND account_id != ?", n, accountId))
+      throw new BusinessError(`Akun "${n}" sudah ada.`);
+
+    const slots = await db.all<{ slot_id: number; slot_no: number; is_active: number }>(
+      "SELECT slot_id, slot_no, is_active FROM slots WHERE account_id=? ORDER BY slot_no",
+      accountId,
+    );
+    const active = slots.filter((x) => x.is_active);
+    if (capacity > active.length) {
+      let need = capacity - active.length;
+      for (const x of slots.filter((x) => !x.is_active)) {
+        if (!need) break;
+        await db.run("UPDATE slots SET is_active=1 WHERE slot_id=?", x.slot_id);
+        need--;
+      }
+      let no = slots.reduce((m, x) => Math.max(m, x.slot_no), 0);
+      while (need-- > 0) {
+        no++;
+        await db.run("INSERT INTO slots (account_id, slot_no, slot_name) VALUES (?, ?, ?)", accountId, no, `Slot ${no}`);
+      }
+    } else if (capacity < active.length) {
+      // Nonaktifkan slot kosong dengan nomor terbesar lebih dulu.
+      let remove = active.length - capacity;
+      for (const x of [...active].reverse()) {
+        if (!remove) break;
+        const busy = await db.get(
+          `SELECT 1 FROM transactions WHERE slot_id=? AND payment_status='lunas' AND subscription_status!='dibatalkan' AND end_date > ?`,
+          x.slot_id,
+          today,
+        );
+        if (busy) continue;
+        await db.run("UPDATE slots SET is_active=0 WHERE slot_id=?", x.slot_id);
+        remove--;
+      }
+      if (remove > 0)
+        throw new BusinessError(`Tidak bisa mengurangi ${remove} slot lagi karena masih dipakai pelanggan aktif. Akhiri dulu langganannya.`);
+    }
+    await db.run("UPDATE accounts SET account_name=?, capacity=?, notes=? WHERE account_id=?", n, capacity, notes?.trim() || null, accountId);
+    if (n !== acc.account_name) await db.run("UPDATE hpp SET account_name=? WHERE account_id=?", n, accountId);
+    await logAudit(db, "account", accountId, "edit", `Akun ${acc.account_name} → ${n}, ${active.length} → ${capacity} slot`, acc);
     await syncStatuses(db, today);
   });
 }

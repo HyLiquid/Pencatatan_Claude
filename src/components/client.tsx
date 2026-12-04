@@ -188,24 +188,31 @@ export interface CustomerOpt {
   phone_number: string | null;
   status: string;
   slot_id: number | null;
+  slot_label?: string | null;
   end_date: string | null;
 }
+export type SlotOpt = { slot_id: number; label: string; account_id: number; free: boolean };
+export type AccountOpt = { account_id: number; account_name: string; free: number; total: number };
 
 export function TransactionFields({
   packages,
   customers,
-  freeSlots,
+  slots,
+  accounts,
   today,
   now,
   presetCustomerId,
 }: {
   packages: PackageOpt[];
   customers: CustomerOpt[];
-  freeSlots: number[];
+  slots: SlotOpt[];
+  accounts: AccountOpt[];
   today: string;
   now: string;
   presetCustomerId?: number;
 }) {
+  const [accountId, setAccountId] = useState<string>("");
+  const freeSlots = slots.filter((s) => s.free);
   const [mode, setMode] = useState<"new" | "existing">(presetCustomerId || customers.length === 0 ? (presetCustomerId ? "existing" : "new") : "new");
   const [customerId, setCustomerId] = useState<number | "">(presetCustomerId ?? "");
   const [durValue, setDurValue] = useState<string>("1");
@@ -265,7 +272,7 @@ export function TransactionFields({
             {customers.map((c) => (
               <option key={c.customer_id} value={c.customer_id}>
                 {c.customer_name}
-                {c.status === "aktif" ? ` (aktif, Slot ${c.slot_id}, s/d ${c.end_date})` : c.status === "berakhir" ? " (berakhir)" : ""}
+                {c.status === "aktif" ? ` (aktif, ${c.slot_label ?? "slot"}, s/d ${c.end_date})` : c.status === "berakhir" ? " (berakhir)" : ""}
               </option>
             ))}
           </select>
@@ -358,14 +365,34 @@ export function TransactionFields({
           </select>
         </div>
         <div>
-          <label className="label" htmlFor="slot_id">Slot</label>
-          <select id="slot_id" name="slot_id" className="input" disabled={!paid || (holdsSlot && !old)} defaultValue="">
-            <option value="">{holdsSlot && !old ? `Slot ${selected?.slot_id} (tetap)` : "Otomatis"}</option>
-            {(old ? [1, 2, 3] : holdsSlot ? [] : freeSlots).map((s) => (
-              <option key={s} value={s}>
-                Slot {s}
+          <label className="label" htmlFor="account_id">Akun Claude</label>
+          <select
+            id="account_id"
+            name="account_id"
+            className="input"
+            value={accountId}
+            disabled={holdsSlot && !old}
+            onChange={(e) => setAccountId(e.target.value)}
+          >
+            <option value="">{holdsSlot && !old ? "Akun yang sama (perpanjangan)" : "Otomatis (akun mana saja)"}</option>
+            {accounts.map((a) => (
+              <option key={a.account_id} value={a.account_id}>
+                {a.account_name} — kosong {a.free}/{a.total}
               </option>
             ))}
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="slot_id">Slot</label>
+          <select id="slot_id" name="slot_id" className="input" disabled={!paid || (holdsSlot && !old)} defaultValue="" key={accountId + String(old)}>
+            <option value="">{holdsSlot && !old ? `${selected?.slot_label ?? "Slot sama"} (tetap)` : "Otomatis"}</option>
+            {(old ? slots : holdsSlot ? [] : freeSlots)
+              .filter((s) => !accountId || String(s.account_id) === accountId)
+              .map((s) => (
+                <option key={s.slot_id} value={s.slot_id}>
+                  {s.label}
+                </option>
+              ))}
           </select>
         </div>
       </div>
@@ -394,7 +421,7 @@ export function TransactionFields({
           Transaksi belum lunas tidak menempati slot. Masa berlaku dihitung saat pembayaran dikonfirmasi.
         </p>
       )}
-      {paid && !old && !holdsSlot && freeSlots.length === 0 && (
+      {paid && !old && !holdsSlot && freeSlots.filter((s) => !accountId || String(s.account_id) === accountId).length === 0 && (
         <p className="rounded-lg bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-400">
           Semua slot sedang terisi — transaksi pelanggan yang tidak aktif akan ditolak.
         </p>

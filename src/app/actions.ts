@@ -15,6 +15,8 @@ import {
   deleteTransaction,
   editTransaction,
   endSubscriptionNow,
+  createAccount,
+  updateAccount,
   logAudit,
   updateCustomer,
 } from "@/lib/subscription";
@@ -112,6 +114,7 @@ export async function createTransactionAction(_: ActionState, f: FormData): Prom
         purchaseTime: str(f, "purchase_time") || timeJakarta(),
         paid: str(f, "payment_status") === "lunas",
         slotId: int(f, "slot_id"),
+        accountId: int(f, "account_id"),
         notes: str(f, "notes"),
       },
       todayJakarta(),
@@ -197,22 +200,24 @@ export async function saveHppAction(_: ActionState, f: FormData): Promise<Action
   return run(async () => {
     const db = await getDb();
     const id = int(f, "hpp_id");
-    const account = str(f, "account_name");
+    const accountId = int(f, "account_id");
+    const acc = accountId ? await db.get<{ account_name: string }>("SELECT account_name FROM accounts WHERE account_id=?", accountId) : undefined;
+    if (!acc) throw new BusinessError("Pilih akun Claude.");
+    const account = acc.account_name;
     const period = str(f, "period");
-    if (!account) throw new BusinessError("Nama akun wajib diisi.");
     if (!/^\d{4}-\d{2}$/.test(period)) throw new BusinessError("Periode tidak valid.");
     const amount = requireMoney(money(f, "amount"));
     const date = requireDate(str(f, "payment_date"), "Tanggal pembayaran");
     const desc = str(f, "description") || null;
     if (id) {
       const before = await db.get("SELECT * FROM hpp WHERE hpp_id=?", id);
-      await db.run("UPDATE hpp SET account_name=?, period=?, amount=?, payment_date=?, description=? WHERE hpp_id=?", 
-        account, period, amount, date, desc, id,
+      await db.run("UPDATE hpp SET account_id=?, account_name=?, period=?, amount=?, payment_date=?, description=? WHERE hpp_id=?",
+        accountId, account, period, amount, date, desc, id,
       );
       (await logAudit(db, "hpp", id, "edit", `Ubah HPP ${account} ${period}`, before, await db.get("SELECT * FROM hpp WHERE hpp_id=?", id)));
       return "HPP diperbarui.";
     }
-    const r = await db.run("INSERT INTO hpp (account_name, period, amount, payment_date, description) VALUES (?, ?, ?, ?, ?)", account, period, amount, date, desc);
+    const r = await db.run("INSERT INTO hpp (account_id, account_name, period, amount, payment_date, description) VALUES (?, ?, ?, ?, ?, ?)", accountId, account, period, amount, date, desc);
     (await logAudit(db, "hpp", Number(r.lastInsertRowid), "create", `HPP ${account} ${period}`));
     return "HPP dicatat.";
   });
@@ -240,15 +245,16 @@ export async function saveExpenseAction(_: ActionState, f: FormData): Promise<Ac
     const amount = requireMoney(money(f, "amount"));
     const date = requireDate(str(f, "expense_date"));
     const desc = str(f, "description") || null;
+    const accountId = int(f, "account_id"); // kosong = biaya umum
     if (id) {
       const before = await db.get("SELECT * FROM operational_expenses WHERE expense_id=?", id);
-      await db.run("UPDATE operational_expenses SET expense_date=?, category=?, amount=?, description=? WHERE expense_id=?", 
-        date, category, amount, desc, id,
+      await db.run("UPDATE operational_expenses SET expense_date=?, category=?, amount=?, description=?, account_id=? WHERE expense_id=?",
+        date, category, amount, desc, accountId, id,
       );
       (await logAudit(db, "expense", id, "edit", `Ubah biaya ${category}`, before));
       return "Biaya diperbarui.";
     }
-    const r = await db.run("INSERT INTO operational_expenses (expense_date, category, amount, description) VALUES (?, ?, ?, ?)", date, category, amount, desc);
+    const r = await db.run("INSERT INTO operational_expenses (expense_date, category, amount, description, account_id) VALUES (?, ?, ?, ?, ?)", date, category, amount, desc, accountId);
     (await logAudit(db, "expense", Number(r.lastInsertRowid), "create", `Biaya ${category}`));
     return "Biaya operasional dicatat.";
   });
@@ -322,5 +328,23 @@ export async function importAction(_: ActionState, f: FormData): Promise<ActionS
       return `${res.imported} transaksi diimport, ${res.errors.length} gagal — ${detail}${more}`;
     }
     return `${res.imported} transaksi berhasil diimport.`;
+  });
+}
+
+// ------------------------------------------------------------------ Akun Claude
+
+export async function saveAccountAction(_: ActionState, f: FormData): Promise<ActionState> {
+  return run(async () => {
+    const db = await getDb();
+    const id = int(f, "account_id");
+    const name = str(f, "account_name");
+    const capacity = Number(str(f, "capacity"));
+    const notes = str(f, "notes");
+    if (id) {
+      await updateAccount(db, id, name, capacity, todayJakarta(), notes);
+      return `${name} diperbarui (${capacity} slot).`;
+    }
+    await createAccount(db, name, capacity, notes);
+    return `${name} ditambahkan dengan ${capacity} slot.`;
   });
 }

@@ -33,11 +33,12 @@ export default async function ImportPage() {
               <tbody>
                 <tr><td className="font-mono text-xs">nama *</td><td>Nama pelanggan. Nama yang sama dianggap pelanggan yang sama.</td></tr>
                 <tr><td className="font-mono text-xs">no_hp</td><td>Opsional.</td></tr>
+                <tr><td className="font-mono text-xs">akun</td><td>Akun Claude: tulis <code>3</code> / <code>5</code> (jumlah user) atau nama akun, mis. <code>Akun 5 User</code>. Kosong = slot kosong di akun mana saja.</td></tr>
                 <tr><td className="font-mono text-xs">paket *</td><td>Nama paket (lihat bawah) atau durasi, mis. <code>5 hari</code>, <code>2 minggu</code>.</td></tr>
                 <tr><td className="font-mono text-xs">harga *</td><td>Harga yang benar-benar dibayar (setelah diskon), mis. <code>70000</code>.</td></tr>
                 <tr><td className="font-mono text-xs">tanggal_mulai *</td><td><code>2026-11-15</code> atau <code>15/11/2026</code>. Dipakai juga sebagai tanggal bayar.</td></tr>
                 <tr><td className="font-mono text-xs">tanggal_berakhir</td><td>Opsional. Kosong = dihitung otomatis dari paket.</td></tr>
-                <tr><td className="font-mono text-xs">slot</td><td>Opsional 1/2/3. Untuk transaksi yang sudah berakhir boleh dikosongkan.</td></tr>
+                <tr><td className="font-mono text-xs">slot</td><td>Opsional, nomor slot di akun tersebut (mis. 2). Kosong = otomatis.</td></tr>
                 <tr><td className="font-mono text-xs">catatan</td><td>Opsional.</td></tr>
               </tbody>
             </table>
@@ -68,7 +69,7 @@ export default async function ImportPage() {
                 name="csv_text"
                 rows={6}
                 className="input font-mono text-xs"
-                placeholder={"nama,no_hp,paket,harga,tanggal_mulai,tanggal_berakhir,slot,catatan\nAndi,0812...,1 Bulan,200000,01/10/2026,,1,"}
+                placeholder={"nama,no_hp,akun,paket,harga,tanggal_mulai,tanggal_berakhir,slot,catatan\nAndi,0812...,5,1 bulan,200000,22/11/2026,,,"}
               />
             </div>
             <p className="rounded-lg bg-amber-50 dark:bg-amber-500/15 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">

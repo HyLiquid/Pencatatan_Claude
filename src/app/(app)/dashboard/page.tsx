@@ -2,8 +2,8 @@ import Link from "next/link";
 import { getDb } from "@/db";
 import { financeSummary, totalIncomeAllTime } from "@/lib/finance";
 import { resolvePeriod } from "@/lib/period";
-import { listTransactions } from "@/lib/queries";
-import { availableSlotIds, expiringToday, getSlotsOverview, TOTAL_SLOTS } from "@/lib/subscription";
+import { listTransactions, slotOptions } from "@/lib/queries";
+import { expiringToday, getSlotsOverview } from "@/lib/subscription";
 import { formatRupiah, todayJakarta } from "@/lib/time";
 import { ExpiryAlert, PageHeader, StatCard } from "@/components/ui";
 import { SlotCards } from "@/components/slots";
@@ -13,7 +13,12 @@ export default async function DashboardPage() {
   const db = await getDb();
   const today = todayJakarta();
   const slots = (await getSlotsOverview(db, today));
+  const total = slots.length;
   const filled = slots.filter((s) => s.status === "terisi").length;
+  const perAccount = [...new Map(slots.map((s) => [s.account_id, s.account_name])).entries()].map(([id, name]) => {
+    const mine = slots.filter((s) => s.account_id === id);
+    return `${name}: ${mine.filter((s) => s.status === "terisi").length}/${mine.length}`;
+  });
   const endingToday = slots.filter((s) => s.status === "akan_berakhir").length;
   const month = resolvePeriod("bulanan", today);
   const fin = (await financeSummary(db, month.from, month.to));
@@ -35,9 +40,9 @@ export default async function DashboardPage() {
         <ExpiryAlert items={(await expiringToday(db, today))} />
 
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard label="Total Slot" value={TOTAL_SLOTS} hint="Kapasitas tetap" />
-          <StatCard label="Slot Terisi" value={filled} tone={filled === TOTAL_SLOTS ? "warn" : "default"} hint={filled === TOTAL_SLOTS ? "Penuh" : undefined} />
-          <StatCard label="Slot Tersedia" value={TOTAL_SLOTS - filled} tone="good" hint={endingToday ? `${endingToday} di antaranya berakhir hari ini` : undefined} />
+          <StatCard label="Total Slot" value={total} hint={`${perAccount.length} akun Claude`} />
+          <StatCard label="Slot Terisi" value={filled} tone={total > 0 && filled === total ? "warn" : "default"} hint={perAccount.join(" · ")} />
+          <StatCard label="Slot Tersedia" value={total - filled} tone="good" hint={endingToday ? `${endingToday} di antaranya berakhir hari ini` : undefined} />
           <StatCard label="Pelanggan Aktif" value={filled + endingToday} hint={pending.c ? `${pending.c} transaksi menunggu pembayaran` : undefined} />
           <StatCard label="Dana Masuk" value={formatRupiah(fin.income)} hint={`${month.label} · total ${formatRupiah((await totalIncomeAllTime(db)))}`} />
           <StatCard label="Total HPP" value={formatRupiah(fin.hpp)} hint={month.label} />
@@ -63,7 +68,7 @@ export default async function DashboardPage() {
             <h2 className="font-semibold text-foreground">Transaksi Terbaru</h2>
             <Link href="/riwayat" className="text-sm text-brand hover:underline">Lihat semua →</Link>
           </div>
-          <TransactionTable rows={recent} freeSlots={(await availableSlotIds(db, today))} today={today} />
+          <TransactionTable rows={recent} freeSlots={(await slotOptions(db, today)).free} today={today} />
         </section>
       </div>
     </>

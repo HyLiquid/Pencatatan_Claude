@@ -61,10 +61,20 @@ CREATE TABLE IF NOT EXISTS customers (
   notes TEXT,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS accounts (
+  account_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  account_name TEXT NOT NULL UNIQUE,
+  capacity INTEGER NOT NULL CHECK (capacity BETWEEN 1 AND 50),
+  notes TEXT,
+  created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS slots (
-  slot_id INTEGER PRIMARY KEY CHECK (slot_id BETWEEN 1 AND 3),
+  slot_id INTEGER PRIMARY KEY,
+  account_id INTEGER REFERENCES accounts(account_id),
+  slot_no INTEGER NOT NULL DEFAULT 0,
   slot_name TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'tersedia'
+  status TEXT NOT NULL DEFAULT 'tersedia',
+  is_active INTEGER NOT NULL DEFAULT 1
 );
 CREATE TABLE IF NOT EXISTS packages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -78,6 +88,7 @@ CREATE TABLE IF NOT EXISTS transactions (
   transaction_id TEXT PRIMARY KEY,
   customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
   slot_id INTEGER REFERENCES slots(slot_id),
+  account_id INTEGER REFERENCES accounts(account_id),
   package_id INTEGER REFERENCES packages(id),
   package_name TEXT NOT NULL,
   duration_months INTEGER NOT NULL DEFAULT 0,
@@ -100,6 +111,7 @@ CREATE INDEX IF NOT EXISTS idx_trx_customer ON transactions(customer_id);
 CREATE INDEX IF NOT EXISTS idx_trx_slot ON transactions(slot_id, end_date);
 CREATE TABLE IF NOT EXISTS hpp (
   hpp_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  account_id INTEGER REFERENCES accounts(account_id),
   account_name TEXT NOT NULL,
   period TEXT NOT NULL,
   amount INTEGER NOT NULL CHECK (amount >= 0),
@@ -109,6 +121,7 @@ CREATE TABLE IF NOT EXISTS hpp (
 );
 CREATE TABLE IF NOT EXISTS operational_expenses (
   expense_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  account_id INTEGER REFERENCES accounts(account_id),
   expense_date TEXT NOT NULL,
   category TEXT NOT NULL,
   amount INTEGER NOT NULL CHECK (amount >= 0),
@@ -161,13 +174,16 @@ export async function initDb(client: Client, opts: { adminUsername?: string; adm
   await execEach(client, SCHEMA, "buat tabel");
   const db = wrap(client, client);
   const count = async (t: string) => ((await db.get<{ c: number }>(`SELECT COUNT(*) c FROM ${t}`))?.c ?? 0);
-  if ((await count("slots")) === 0) {
-    for (const i of [1, 2, 3]) await db.run("INSERT OR IGNORE INTO slots (slot_id, slot_name, status) VALUES (?, ?, 'tersedia')", i, `Slot ${i}`);
-  }
   try {
     await migrate(client, db);
   } catch (e) {
     throw new Error(`[db] gagal migrasi: ${(e as Error).message}`, { cause: e });
+  }
+  if ((await count("accounts")) === 0 && (await count("slots")) === 0) {
+    // Database baru: satu akun Claude berisi 3 slot (akun lain ditambah di Pengaturan).
+    await db.run("INSERT INTO accounts (account_name, capacity, created_at) VALUES ('Akun 3 User', 3, datetime('now'))");
+    for (const i of [1, 2, 3])
+      await db.run("INSERT INTO slots (account_id, slot_no, slot_name) VALUES (1, ?, ?)", i, `Slot ${i}`);
   }
   if ((await count("packages")) === 0) await seedPackages(db);
   if ((await count("users")) === 0 && opts.adminUsername && opts.adminPassword) {
@@ -228,6 +244,33 @@ async function migrate(client: Client, db: DB) {
   const sqlOf = async (t: string) => (await db.get<{ sql: string }>("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", t))?.sql ?? "";
 
   if (!(await sqlOf("packages")).includes("duration_days")) await rebuildTable(client, db, "packages");
+
+  // --- Multi akun (versi 3 slot tetap -> akun dengan slot masing-masing) ---
+  const colsOf = async (t: string) => (await db.all<{ name: string }>(`PRAGMA table_info(${t})`)).map((c) => c.name);
+  if (!(await colsOf("slots")).includes("account_id")) {
+    await rebuildTable(client, db, "slots");
+    const hasSlots = ((await db.get<{ c: number }>("SELECT COUNT(*) c FROM slots"))?.c ?? 0) > 0;
+    if (hasSlots) {
+      const n = (await db.get<{ c: number }>("SELECT COUNT(*) c FROM slots"))!.c;
+      await db.run("INSERT OR IGNORE INTO accounts (account_name, capacity, created_at) VALUES ('Akun 3 User', ?, datetime('now'))", n);
+      const acc = (await db.get<{ account_id: number }>("SELECT account_id FROM accounts WHERE account_name='Akun 3 User'"))!.account_id;
+      await db.run("UPDATE slots SET account_id=?, slot_no=slot_id WHERE account_id IS NULL", acc);
+    }
+  }
+  for (const t of ["transactions", "hpp", "operational_expenses"]) {
+    if (!(await colsOf(t)).includes("account_id")) await db.run(`ALTER TABLE ${t} ADD COLUMN account_id INTEGER`);
+  }
+  // Isi akun untuk data lama: dari slot-nya; bila hanya ada satu akun, semua data lama milik akun itu.
+  await db.run(`UPDATE transactions SET account_id = (SELECT s.account_id FROM slots s WHERE s.slot_id = transactions.slot_id)
+    WHERE account_id IS NULL AND slot_id IS NOT NULL`);
+  const accs = await db.all<{ account_id: number; account_name: string }>("SELECT account_id, account_name FROM accounts");
+  if (accs.length === 1) {
+    await db.run("UPDATE transactions SET account_id=? WHERE account_id IS NULL", accs[0].account_id);
+    await db.run("UPDATE hpp SET account_id=? WHERE account_id IS NULL", accs[0].account_id);
+  }
+  await db.run(`UPDATE hpp SET account_id = (SELECT a.account_id FROM accounts a WHERE a.account_name = hpp.account_name)
+    WHERE account_id IS NULL`);
+  await db.run("CREATE INDEX IF NOT EXISTS idx_trx_account ON transactions(account_id, paid_at)");
 
   const trxSql = await sqlOf("transactions");
   // Rebuild jika kolom duration_days belum ada, atau referensinya rusak ke "packages_old" (bug migrasi versi sebelumnya).

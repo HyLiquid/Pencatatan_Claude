@@ -6,8 +6,31 @@ import type { SlotOverview } from "@/lib/subscription";
 import { formatTanggal } from "@/lib/time";
 
 export function SlotCards({ slots }: { slots: SlotOverview[] }) {
+  const groups = [...new Map(slots.map((x) => [x.account_id, x.account_name])).entries()];
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="space-y-5">
+      {groups.map(([id, name]) => {
+        const mine = slots.filter((x) => x.account_id === id);
+        const used = mine.filter((x) => x.status === "terisi").length;
+        return (
+          <div key={id}>
+            <p className="mb-2 flex items-center gap-2 text-sm font-medium">
+              {name}
+              <span className="text-xs font-normal text-muted-foreground">
+                terisi {used}/{mine.length}
+              </span>
+            </p>
+            <SlotGrid slots={mine} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function SlotGrid({ slots }: { slots: SlotOverview[] }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {slots.map((s) => {
         const border =
           s.status === "tersedia" ? "border-l-emerald-500" : s.status === "akan_berakhir" ? "border-l-amber-500" : "border-l-sky-500";

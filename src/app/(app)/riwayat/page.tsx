@@ -1,17 +1,19 @@
 import { getDb } from "@/db";
-import { listTransactions, packageNames } from "@/lib/queries";
-import { availableSlotIds } from "@/lib/subscription";
+import { listTransactions, packageNames, slotOptions } from "@/lib/queries";
+import { listAccounts, listSlotsAll } from "@/lib/subscription";
 import { formatRupiah, todayJakarta } from "@/lib/time";
 import { PageHeader } from "@/components/ui";
 import { TransactionTable } from "@/components/transactions";
 
-type SP = { q?: string; from?: string; to?: string; package?: string; status?: string; slot?: string };
+type SP = { q?: string; from?: string; to?: string; package?: string; status?: string; slot?: string; account?: string };
 
 export default async function RiwayatPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const db = await getDb();
   const today = todayJakarta();
   const rows = (await listTransactions(db, sp, today));
+  const accounts = await listAccounts(db);
+  const allSlots = await listSlotsAll(db);
   const qs = new URLSearchParams(Object.entries(sp).filter(([, v]) => v) as [string, string][]).toString();
   const paidTotal = rows.filter((r) => r.payment_status === "lunas" && r.subscription_status !== "dibatalkan").reduce((s, r) => s + r.price, 0);
 
@@ -27,7 +29,7 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
           </>
         }
       />
-      <form className="card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-7">
+      <form className="card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-8">
         <div className="lg:col-span-2">
           <label className="label">Nama / No. transaksi</label>
           <input name="q" defaultValue={sp.q} className="input" placeholder="Cari…" />
@@ -59,13 +61,20 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
           </select>
         </div>
         <div>
+          <label className="label">Akun</label>
+          <select name="account" defaultValue={sp.account ?? ""} className="input">
+            <option value="">Semua akun</option>
+            {accounts.map((a) => <option key={a.account_id} value={a.account_id}>{a.account_name}</option>)}
+          </select>
+        </div>
+        <div>
           <label className="label">Slot</label>
           <select name="slot" defaultValue={sp.slot ?? ""} className="input">
             <option value="">Semua</option>
-            {[1, 2, 3].map((s) => <option key={s} value={s}>Slot {s}</option>)}
+            {allSlots.map((s) => <option key={s.slot_id} value={s.slot_id}>{s.label}{s.is_active ? "" : " (nonaktif)"}</option>)}
           </select>
         </div>
-        <div className="flex gap-2 sm:col-span-2 lg:col-span-7">
+        <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-8">
           <button className="btn-primary">Terapkan filter</button>
           <a href="/riwayat" className="btn-ghost">Reset</a>
           <p className="ml-auto self-center text-sm text-muted-foreground">
@@ -73,7 +82,7 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
           </p>
         </div>
       </form>
-      <TransactionTable rows={rows} freeSlots={(await availableSlotIds(db, today))} today={today} />
+      <TransactionTable rows={rows} freeSlots={(await slotOptions(db, today)).free} today={today} />
     </>
   );
 }

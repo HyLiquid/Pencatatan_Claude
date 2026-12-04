@@ -42,7 +42,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
               <div className="min-w-0">
                 <p className="truncate font-medium">{c.customer_name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {c.slot_id ? `Slot ${c.slot_id} · ` : ""}
+                  {c.slot_label ? `${c.slot_label} · ` : ""}
                   {c.end_date ? `s/d ${formatTanggal(c.end_date)}` : "belum ada periode"} · {c.trx_count} transaksi
                 </p>
               </div>
@@ -73,7 +73,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
                 <tr key={c.customer_id} className={c.ends_today ? "bg-amber-50/60 dark:bg-amber-500/10" : ""}>
                   <td><CustomerLink id={c.customer_id} name={c.customer_name} /></td>
                   <td className="whitespace-nowrap">{c.phone_number || "—"}</td>
-                  <td>{c.slot_id ? `Slot ${c.slot_id}` : "—"}</td>
+                  <td className="whitespace-nowrap">{c.slot_label ?? "—"}</td>
                   <td className="whitespace-nowrap">{c.end_date ? `s/d ${formatTanggal(c.end_date)}` : "—"}</td>
                   <td><SubscriptionBadge status={c.status} endsToday={c.ends_today} /></td>
                   <td className="text-right tabular-nums">{c.trx_count}</td>

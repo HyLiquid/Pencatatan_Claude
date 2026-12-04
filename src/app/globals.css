@@ -104,8 +104,8 @@
 
   /* Table (shadcn) */
   .table { @apply w-full caption-bottom text-sm; }
-  .table th { @apply h-10 whitespace-nowrap border-b px-3 text-left align-middle font-medium text-muted-foreground; }
-  .table td { @apply border-b px-3 py-2.5 align-top; }
+  .table :where(th) { @apply h-10 whitespace-nowrap border-b px-3 text-left align-middle font-medium text-muted-foreground; }
+  .table :where(td) { @apply border-b px-3 py-2.5 align-top; }
   .table tbody tr { @apply transition-colors hover:bg-muted/50; }
   .table tr:last-child td { @apply border-b-0; }
 }

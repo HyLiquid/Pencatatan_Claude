@@ -49,7 +49,7 @@ Mode pengembangan: `npm run dev`. Jika `TURSO_DATABASE_URL` kosong, database dib
 | Dashboard | Slot terisi/tersedia, pelanggan aktif, dana masuk, HPP, biaya, profit/loss bulan berjalan, peringatan masa berlaku hari ini |
 | Transaksi | Input pembelian baru / perpanjangan, tandai lunas, edit, batalkan, hapus (khusus belum lunas) |
 | Pelanggan | Daftar & detail pelanggan, riwayat masa berlaku, log aktivitas, tombol perpanjang |
-| Manajemen Slot | Status 3 slot (Tersedia / Terisi / Akan Berakhir) dan periode terjadwal |
+| Manajemen Slot | Kelola akun Claude (mis. Akun 3 User, Akun 5 User), tambah/kurangi slot per akun, status setiap slot |
 | Riwayat Pembelian | Semua transaksi dengan filter nama, tanggal, paket, status, slot + ekspor CSV/Excel |
 | Keuangan | HPP per akun per bulan, biaya operasional, pemasukan |
 | Laporan | Harian / mingguan / bulanan / tahunan / rentang khusus + ekspor CSV/Excel |
@@ -58,13 +58,14 @@ Mode pengembangan: `npm run dev`. Jika `TURSO_DATABASE_URL` kosong, database dib
 
 ## Aturan bisnis yang diterapkan
 
-- Tepat 3 slot; satu slot hanya untuk satu pelanggan aktif. Transaksi pelanggan yang tidak sedang aktif ditolak jika 3 slot terisi.
+- Beberapa akun Claude, masing-masing dengan jumlah slot sendiri (mis. 3 dan 5); satu slot hanya untuk satu pelanggan aktif. Transaksi ditolak jika semua slot (di akun yang dipilih) masih terisi.
 - Transaksi **belum lunas** tidak menempati slot dan belum punya masa berlaku. Masa berlaku dihitung saat pembayaran dikonfirmasi.
 - Durasi & harga diisi manual per transaksi (angka + hari/minggu/bulan); paket di Pengaturan hanya tombol isi cepat. Masa berlaku berakhir di tanggal yang sama setelah durasi (1 Hari: 29→30 Nov, 1 Bulan: 29 Nov→29 Des). Pada hari berakhir, slot sudah bisa dipakai pelanggan baru; tombol *Akhiri sekarang* mengosongkan slot lebih awal.
 - Transaksi lama: centang *Transaksi lama* di form atau pakai menu Import Data untuk mengisi tanggal mulai/berakhir sesuai catatan sebelumnya.
 - **Perpanjangan** sebelum habis: periode baru disambung mulai tanggal akhir sebelumnya di slot yang sama. Setelah habis: dimulai dari tanggal pembayaran. Setiap perpanjangan adalah transaksi baru + baris `subscription_history`; periode lama tidak diubah.
 - Status aktif/berakhir dihitung dari tanggal hari ini (WIB), jadi dashboard dan notifikasi selalu terkini tanpa cron.
 - Pembatalan menyimpan alasan, transaksi tetap ada di riwayat dan slot dibebaskan. Transaksi lunas tidak bisa dihapus.
+- Laporan & keuangan bisa difilter per akun atau gabungan, dengan rentang tanggal bebas (mis. 22 Nov – 22 Des). Biaya operasional bisa ditandai untuk akun tertentu atau "Umum" (hanya masuk laporan gabungan).
 - Dana masuk = transaksi lunas berdasarkan tanggal bayar. HPP dicatat per akun per bulan (unik), tidak terpengaruh perpanjangan. Profit/Loss = Dana Masuk − HPP − Biaya Operasional.
 - Semua perubahan (buat, bayar, edit, batal, hapus) tercatat di `audit_logs`.
 

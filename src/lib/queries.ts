@@ -1,5 +1,20 @@
 import type { DB } from "@/db";
 import type { TrxRow } from "@/components/transactions";
+import { getSlotsOverview, listAccounts } from "@/lib/subscription";
+
+export type SlotOpt = { slot_id: number; label: string; account_id: number; free: boolean };
+
+/** Pilihan slot (dengan label akun) + daftar akun, untuk form. */
+export async function slotOptions(db: DB, today: string) {
+  const ov = await getSlotsOverview(db, today);
+  const slots: SlotOpt[] = ov.map((s) => ({ slot_id: s.slot_id, label: s.label, account_id: s.account_id, free: s.status !== "terisi" }));
+  const accounts = (await listAccounts(db)).map((a) => ({
+    ...a,
+    free: slots.filter((s) => s.account_id === a.account_id && s.free).length,
+    total: slots.filter((s) => s.account_id === a.account_id).length,
+  }));
+  return { slots, free: slots.filter((s) => s.free), accounts };
+}
 
 export interface TrxFilter {
   q?: string;
@@ -8,6 +23,7 @@ export interface TrxFilter {
   package?: string;
   status?: string; // lunas | belum_lunas | aktif | berakhir | dibatalkan
   slot?: string;
+  account?: string;
   customerId?: number;
   limit?: number;
 }
@@ -30,6 +46,10 @@ export async function listTransactions(db: DB, f: TrxFilter, today: string): Pro
   if (f.package) {
     where.push("t.package_name = ?");
     params.push(f.package);
+  }
+  if (f.account) {
+    where.push("t.account_id = ?");
+    params.push(Number(f.account));
   }
   if (f.slot) {
     where.push("t.slot_id = ?");
@@ -57,7 +77,11 @@ export async function listTransactions(db: DB, f: TrxFilter, today: string): Pro
       where.push("t.subscription_status='dibatalkan'");
       break;
   }
-  const sql = `SELECT t.*, c.customer_name FROM transactions t JOIN customers c ON c.customer_id=t.customer_id
+  const sql = `SELECT t.*, c.customer_name, a.account_name,
+      CASE WHEN s.slot_id IS NULL THEN NULL ELSE COALESCE(a.account_name, '-') || ' · ' || s.slot_name END AS slot_label
+    FROM transactions t JOIN customers c ON c.customer_id=t.customer_id
+    LEFT JOIN slots s ON s.slot_id = t.slot_id
+    LEFT JOIN accounts a ON a.account_id = t.account_id
     ${where.length ? "WHERE " + where.join(" AND ") : ""}
     ORDER BY t.purchase_date DESC, t.purchase_time DESC, t.transaction_id DESC
     ${f.limit ? `LIMIT ${Math.floor(f.limit)}` : ""}`;

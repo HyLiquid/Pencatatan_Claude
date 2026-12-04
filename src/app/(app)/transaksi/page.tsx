@@ -1,7 +1,7 @@
 import { getDb } from "@/db";
 import { createTransactionAction } from "@/app/actions";
-import { activePackages, listTransactions } from "@/lib/queries";
-import { availableSlotIds, listCustomers } from "@/lib/subscription";
+import { activePackages, listTransactions, slotOptions } from "@/lib/queries";
+import { listCustomers } from "@/lib/subscription";
 import { timeJakarta, todayJakarta } from "@/lib/time";
 import { ActionForm, TransactionFields } from "@/components/client";
 import { PageHeader } from "@/components/ui";
@@ -11,7 +11,8 @@ export default async function TransaksiPage({ searchParams }: { searchParams: Pr
   const { tab = "semua" } = await searchParams;
   const db = await getDb();
   const today = todayJakarta();
-  const freeSlots = (await availableSlotIds(db, today));
+  const opts = await slotOptions(db, today);
+  const freeSlots = opts.free;
   const customers = (await listCustomers(db, today));
   const packages = (await activePackages(db));
   const status = tab === "belum_lunas" ? "belum_lunas" : tab === "aktif" ? "aktif" : undefined;
@@ -25,7 +26,8 @@ export default async function TransaksiPage({ searchParams }: { searchParams: Pr
         <section className="card h-fit max-w-3xl p-5">
           <h2 className="mb-1 font-semibold text-foreground">Transaksi baru</h2>
           <p className="mb-4 text-xs text-muted-foreground">
-            Slot tersedia: {freeSlots.length ? freeSlots.map((s) => `Slot ${s}`).join(", ") : "tidak ada (3/3 terisi)"}
+            Slot kosong:{" "}
+            {opts.accounts.map((a) => `${a.account_name} ${a.free}/${a.total}`).join(" · ") || "belum ada akun"}
           </p>
           {packages.length === 0 ? (
             <p className="text-sm text-red-600 dark:text-red-400">Belum ada paket aktif. Tambahkan di menu Pengaturan.</p>
@@ -39,9 +41,11 @@ export default async function TransaksiPage({ searchParams }: { searchParams: Pr
                   phone_number: c.phone_number,
                   status: c.status,
                   slot_id: c.slot_id,
+                  slot_label: c.slot_label,
                   end_date: c.end_date,
                 }))}
-                freeSlots={freeSlots}
+                slots={opts.slots}
+                accounts={opts.accounts}
                 today={today}
                 now={timeJakarta()}
               />
