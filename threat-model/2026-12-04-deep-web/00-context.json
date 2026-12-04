@@ -1,0 +1,926 @@
+{
+ "schema_version": "1.0",
+ "artifact_type": "TM_CONTEXT",
+ "model_id": "claude-sharing-deep-web",
+ "revision": "r00",
+ "parent_revision": null,
+ "status": "partial",
+ "analysis_depth": "deep",
+ "architecture_ids": [
+  "web"
+ ],
+ "selected_methods": [],
+ "processed_inputs": [
+  {
+   "id": "IN-01",
+   "locator": "src/middleware.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-02",
+   "locator": "src/lib/session.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-03",
+   "locator": "src/lib/auth.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-04",
+   "locator": "src/app/actions.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-05",
+   "locator": "src/app/api/backup/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-06",
+   "locator": "src/app/api/health/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-07",
+   "locator": "src/app/api/ping/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-08",
+   "locator": "src/app/api/import-template/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-09",
+   "locator": "src/app/api/export/[type]/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-10",
+   "locator": "src/db/index.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-11",
+   "locator": "src/lib/subscription.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-12",
+   "locator": "src/lib/finance.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-13",
+   "locator": "src/lib/importer.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-14",
+   "locator": "src/lib/queries.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-15",
+   "locator": "src/lib/backup.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-16",
+   "locator": "src/lib/period.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-17",
+   "locator": "src/lib/filter.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-18",
+   "locator": "src/lib/time.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-19",
+   "locator": "src/lib/utils.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-20",
+   "locator": "src/components/idle.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-21",
+   "locator": "src/app/login/page.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-22",
+   "locator": "src/app/layout.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-23",
+   "locator": "src/app/(app)/layout.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-24",
+   "locator": "src/app/page.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-25",
+   "locator": "src/app/manifest.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-26",
+   "locator": "README.md",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-27",
+   "locator": ".env.example",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-28",
+   "locator": ".gitignore",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-29",
+   "locator": "next.config.mjs",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-30",
+   "locator": "package.json",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-31",
+   "locator": "scripts/backup.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-32",
+   "locator": "src/components/client.tsx",
+   "access": "partial",
+   "coverage": "rev 889e343; lines 1-135 of 435 read in stage 00",
+   "reason": "Remaining form-field components not read (context budget)."
+  },
+  {
+   "id": "IN-33",
+   "locator": "src/app/(app)/pelanggan/[id]/page.tsx",
+   "access": "partial",
+   "coverage": "rev 889e343; lines 1-40 of 135 read in stage 00",
+   "reason": "Rendering section not read."
+  },
+  {
+   "id": "IN-34",
+   "locator": "package-lock.json",
+   "access": "partial",
+   "coverage": "rev 889e343; search for the next entry only",
+   "reason": "Rest of lockfile not read."
+  },
+  {
+   "id": "IN-35",
+   "locator": "src/app/(app)/*/page.tsx and src/components/{transactions,slots,ui,nav,report-filter}.tsx (pattern searches)",
+   "access": "partial",
+   "coverage": "rev 889e343; grep for requireUser, searchParams, links, actions, rendered customer fields in stage 00",
+   "reason": "Search hits only; bodies not read in full."
+  },
+  {
+   "id": "IN-36",
+   "locator": "threat-model/2026-12-04-deep-web/SYSTEM_UNDER_REVIEW.md",
+   "access": "read",
+   "coverage": "written and read in full in stage 00 of this run",
+   "reason": null
+  }
+ ],
+ "unprocessed_inputs": [
+  {
+   "id": "UN-01",
+   "locator": "bodies of src/app/(app)/{dashboard,import,keuangan,laporan,pelanggan,pengaturan,riwayat,slot,transaksi}/page.tsx",
+   "access": "skipped",
+   "coverage": "rev 889e343; searched only",
+   "reason": "Context budget; rendering assessed through search and partial reads."
+  },
+  {
+   "id": "UN-02",
+   "locator": "bodies of src/components/{transactions,slots,ui,nav,report-filter}.tsx and src/components/ui/*",
+   "access": "skipped",
+   "coverage": "rev 889e343; searched only",
+   "reason": "Context budget."
+  },
+  {
+   "id": "UN-03",
+   "locator": "tests/*, tailwind.config.ts, postcss.config.mjs, tsconfig.json, vitest.config.ts, public/*",
+   "access": "skipped",
+   "coverage": "rev 889e343; not read",
+   "reason": "Not boundary material or binary icons."
+  },
+  {
+   "id": "UN-04",
+   "locator": "node_modules/, .next/, data/",
+   "access": "skipped",
+   "coverage": "excluded",
+   "reason": "Out of scope per caller (E24)."
+  },
+  {
+   "id": "UN-05",
+   "locator": ".env",
+   "access": "skipped",
+   "coverage": "excluded",
+   "reason": "Caller instruction: never read .env; secret file."
+  },
+  {
+   "id": "UN-06",
+   "locator": "git working-tree status",
+   "access": "unavailable",
+   "coverage": "not_checked",
+   "reason": "Git LFS clean/process filters configured; runbook forbids status/working-tree diff."
+  },
+  {
+   "id": "UN-07",
+   "locator": "prior runs threat-model/2026-12-04-quick-web and -quick-web-2",
+   "access": "skipped",
+   "coverage": "not named as inputs",
+   "reason": "Runbook: prior runs read only when the caller names them; this run collected evidence independently."
+  }
+ ],
+ "attachments": [],
+ "continuation": null,
+ "model": {
+  "scope": {
+   "description": "Deep web security threat model of the single-owner Claude Sharing management dashboard (Next.js App Router on Vercel, Turso/libSQL) at commit 889e343, to find security risks before serious use (E24).",
+   "in_scope": [
+    "src/ with focus on middleware.ts, lib/session.ts, app/actions.ts, app/api/, db/",
+    "Login, session lifecycle and middleware gate",
+    "Server actions and API routes",
+    "CSV/XLSX exports, JSON backup and CSV import",
+    "App-to-database link at design level",
+    "Deployment configuration as described by README and code"
+   ],
+   "out_of_scope": [
+    "node_modules",
+    ".next",
+    "data/",
+    ".env and any secret value",
+    "Vercel and Turso platform internals",
+    "Privacy/regulatory analysis (not requested)",
+    "Business-rule correctness without a security consequence"
+   ],
+   "objectives": [
+    "Identify design-level threats to owner authority, customer data and financial records before serious use",
+    "Propose architectural outcomes and falsifiable verification"
+   ],
+   "assumptions": [
+    "Deployment is public on Vercel as the README describes",
+    "Only the owner account exists in production",
+    "Repository on disk matches commit 889e343 apart from .gitignore"
+   ],
+   "limitations": [
+    "Static source reading only: no build, test, run, deployment inspection or network access.",
+    "Page and component bodies were searched and partially read, not read in full.",
+    "Framework (Next.js 15.5.29) default protections and Vercel/Turso configuration were not inspected.",
+    "No registered method executed; STRIDE-style questions are coverage lenses only. Library registry identities not checked against a supplied registry.",
+    "No secure-coding pack supplied; technology-specific prescriptions unverified.",
+    "No risk rubric supplied; risks stay unrated.",
+    "Working tree not checked because Git LFS filters are configured."
+   ]
+  },
+  "evidence": [
+   {
+    "id": "E1",
+    "locator": "README.md:1-83",
+    "source_kind": "document",
+    "source_revision": null,
+    "date": "2026-12-04",
+    "statement": "Single-owner dashboard on Next.js 15 App Router with Server Actions and libSQL/Turso, deployed on Vercel with env vars AUTH_SECRET, ADMIN_USERNAME, ADMIN_PASSWORD, TURSO_*; Secure cookie in production; idle logout with matching server expiry; JSON backup; all changes in audit_logs. Documented default local credential admin/[REDACTED:default-password].",
+    "status": "claim",
+    "purpose": "description",
+    "access": "read",
+    "limitations": "Documentation claim; deployment not observed.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E2",
+    "locator": "src/lib/session.ts:11-14",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "JWT signing key falls back to a hard-coded string [REDACTED:fallback-signing-secret] when AUTH_SECRET is unset or empty; no production guard.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E3",
+    "locator": "src/lib/session.ts:1-48",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "HS256 JWT (jose) with sub=username, iat, exp = idle window (1..1440 min, default 30); cookie csms_session httpOnly, SameSite=Lax, Secure when NODE_ENV=production unless INSECURE_COOKIE=1, path /, maxAge = idle window.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E4",
+    "locator": "src/middleware.ts:1-26",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Middleware exempts /api/health and /manifest.webmanifest; otherwise requires a valid session (401 JSON for /api/*, redirect to /login otherwise); re-signs the cookie when the token is older than 60 s; matcher excludes _next/static, _next/image, favicon.ico and any path beginning with icon or apple-icon.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E5",
+    "locator": "src/app/api/health/route.ts:1-25",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Unauthenticated GET returns whether TURSO_DATABASE_URL, TURSO_AUTH_TOKEN and AUTH_SECRET are set, the database host, slot/package counts, and on failure the raw error message and cause.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E6",
+    "locator": "src/app/api/backup/route.ts:1-18; src/lib/backup.ts:1-19",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "GET /api/backup writes an audit row then returns a JSON dump of customers, slots, packages, transactions, subscription_history, hpp, operational_expenses and audit_logs (users excluded); no in-handler authentication; no explicit Cache-Control.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E7",
+    "locator": "src/app/api/export/[type]/route.ts:1-139",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "GET export of transaction history or finance report as CSV/XLSX; no in-handler authentication; CSV escaping quotes cells containing quote, comma, newline or semicolon but does not neutralize leading = + - @; no explicit Cache-Control.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E8",
+    "locator": "src/app/actions.ts:1-350",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "All mutating server actions run through run(), which calls requireUser() first; inputs parsed from FormData and validated; unexpected errors return the raw error message to the client; loginAction and logoutAction do not call requireUser.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E9",
+    "locator": "src/app/actions.ts:66-80",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "loginAction looks up the username and runs bcrypt compare only when the user exists, then sets the session cookie; no attempt counting, delay or lockout; logoutAction only deletes the cookie.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E10",
+    "locator": "src/app/actions.ts:82-96",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "changePasswordAction verifies the current password, minimum length 6, updates the hash; no invalidation of other existing session tokens.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E11",
+    "locator": "src/db/index.ts:168-193,312-334",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "First init seeds an admin from ADMIN_USERNAME/ADMIN_PASSWORD, falling back to admin/[REDACTED:default-password] when unset; the fallback applies in every environment, including Vercel.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E12",
+    "locator": "src/db/index.ts:1-334",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "libSQL client wrapper with bound arguments and write transactions; schema has users without roles, customers with name/phone/notes, transactions, hpp, operational_expenses, subscription_history, audit_logs without an actor column; migrations interpolate only fixed table names.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E13",
+    "locator": "src/lib/queries.ts:1-105",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Transaction listing binds every filter value; LIMIT interpolated only from a floored number.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E14",
+    "locator": "src/app/(app)/layout.tsx:1-97",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "App layout calls requireUser() and then runs syncStatuses (database UPDATEs) on every render before showing pages.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E15",
+    "locator": "src/lib/auth.ts:1-10",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "requireUser verifies the JWT and returns the username without a database lookup.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E16",
+    "locator": "package-lock.json:4457-4460",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "next locked at 15.5.29.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "partial",
+    "limitations": "Bounded search of the lockfile only.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E17",
+    "locator": ".gitignore:1-10",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": ".env, data/*.db, data/backups and threat-model/ are git-ignored.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E18",
+    "locator": "src/components/idle.tsx:1-107",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Client idle timer via localStorage calls logoutAction on timeout; 'stay signed in' calls /api/ping to refresh the cookie.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E19",
+    "locator": "src/** (pattern search)",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "No matches for dangerouslySetInnerHTML, innerHTML, <script, eval(, new Function; external URLs only in comments; customer fields rendered as JSX text and in window.confirm strings.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "partial",
+    "limitations": "Search plus partial component reads; not every component body read.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E20",
+    "locator": "src/lib/importer.ts:1-182; src/app/actions.ts:314-332",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "CSV import (upload max 2 MB or pasted text) parsed by a custom parser; per-row validation; customers matched or created by name; error messages echo cell values to the owner.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E21",
+    "locator": ".env.example:1-15",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Env template: placeholder AUTH_SECRET, ADMIN_USERNAME admin, ADMIN_PASSWORD [REDACTED:default-password], empty Turso vars, INSECURE_COOKIE, SESSION_IDLE_MINUTES=30.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E22",
+    "locator": "src/lib/subscription.ts:1-750",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Business logic: create/pay/cancel/delete/edit/end transactions and account changes run in db.tx with bound arguments; logAudit stores entity, action, summary, before/after JSON and timestamp but no acting user.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E23",
+    "locator": "session:caller-request",
+    "source_kind": "caller",
+    "source_revision": null,
+    "date": "2026-12-04",
+    "statement": "Caller requested '/threat-model deep web': deep six-stage path, web architecture, no methods or profiles.",
+    "status": "claim",
+    "purpose": "description",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E24",
+    "locator": "session:caller-scope-statement",
+    "source_kind": "caller",
+    "source_revision": null,
+    "date": "2026-12-04",
+    "statement": "Caller: Next.js App Router on Vercel with Turso, used by one business owner for transactions, Claude account slots and finance; goal: find security risks before serious use; focus src/ (middleware.ts, lib/session.ts, app/actions.ts, app/api/, db/); out of scope node_modules, .next, data/; never read .env or display tokens/secrets.",
+    "status": "claim",
+    "purpose": "description",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E25",
+    "locator": "src/app/(app)/*/page.tsx (search); src/app/(app)/pelanggan/[id]/page.tsx:1-40",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "No (app) page calls requireUser itself; pages rely on the layout check and middleware; the customer page parses Number(id) and binds it.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "partial",
+    "limitations": "Page bodies searched, not read in full.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E26",
+    "locator": "src/components/client.tsx:1-135; src/components/transactions.tsx (search); src/components/slots.tsx (search); src/components/ui.tsx (search)",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "ActionForm renders results and errors as text; customer name, cancel reason and notes are rendered as JSX text or input defaultValue; customer name appears in window.confirm plain-text prompts.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "partial",
+    "limitations": "Component bodies not fully read.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E27",
+    "locator": "src/lib/finance.ts:1-156; src/lib/period.ts:1-45; src/lib/filter.ts:1-7",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Finance SQL interpolates only fixed column names; account filter digits-only; period dates validated; report detail descriptions include customer names.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E28",
+    "locator": "src/lib/time.ts:1-105",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "todayJakarta returns process.env.FAKE_TODAY when set, in any environment; isValidDate enforces YYYY-MM-DD round-trip.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E29",
+    "locator": "src/app/layout.tsx:1-33; src/app/manifest.ts:1-19; next.config.mjs:1-5",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "No third-party scripts, fonts or analytics; system font stack; next.config sets only serverExternalPackages (no custom security headers).",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   }
+  ],
+  "system": {
+   "assets": [],
+   "actors": [],
+   "data": [],
+   "zones": [],
+   "boundaries": [],
+   "flows": [],
+   "entry_points": [],
+   "states": [],
+   "dependencies": []
+  },
+  "methods": [],
+  "threats": [],
+  "controls": [],
+  "requirements": [],
+  "risks": [],
+  "attack_trees": [],
+  "attack_paths": [],
+  "visualizations": [],
+  "coverage": [
+   {
+    "id": "COV-CONFIG",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "run-configuration",
+    "status": "not_applicable",
+    "reason": "Configuration only: MODE deep; REVIEW_SCOPE security; ARCHITECTURE web (caller-named, selector not run); METHODS []; PRIVACY_PROFILES []; no method schedule (stage 01 to 02 runs no fragments); no other-regimes screening."
+   },
+   {
+    "id": "COV-INSPECT",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "inspection-coverage",
+    "status": "partial",
+    "reason": "Stage 00 read 31 files in full (all caller focus files, all lib/, api/, db/) and 5 inputs partially at 889e343; page and component bodies searched only; tests not read; node_modules, .next, data/ and .env excluded; working tree not checked."
+   },
+   {
+    "id": "COV-H-SYSTEM0",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "handoff:system",
+    "status": "not_assessed",
+    "reason": "Stage 00 performs no system reconstruction; stage 01 builds the system model."
+   }
+  ],
+  "conflicts": [],
+  "gaps": [
+   {
+    "id": "G-DEPLOYENV",
+    "kind": "evidence",
+    "description": "Whether production sets AUTH_SECRET and ADMIN_PASSWORD, and whether INSECURE_COOKIE or FAKE_TODAY are set (code fallbacks/overrides apply otherwise).",
+    "needed": "Names-only listing of Vercel production env vars, or an authorized read of /api/health booleans.",
+    "affected_refs": [],
+    "status": "open",
+    "evidence_refs": [
+     "E2",
+     "E11",
+     "E28"
+    ]
+   },
+   {
+    "id": "G-RATELIMIT",
+    "kind": "evidence",
+    "description": "Any platform-level rate limiting or bot protection in front of the login action.",
+    "needed": "Vercel firewall/WAF configuration evidence.",
+    "affected_refs": [],
+    "status": "open",
+    "evidence_refs": [
+     "E9"
+    ]
+   },
+   {
+    "id": "G-FRAMEWORK",
+    "kind": "technology",
+    "description": "Framework-provided protections not inspected: Next.js 15.5.29 server-action Origin/Host check, default Cache-Control on dynamic route handlers, and whether a layout redirect prevents page data from being sent.",
+    "needed": "Framework documentation for the locked version or an authorized observation of headers and cross-origin action rejection.",
+    "affected_refs": [],
+    "status": "open",
+    "evidence_refs": [
+     "E16"
+    ]
+   },
+   {
+    "id": "G-UIREAD",
+    "kind": "coverage",
+    "description": "Page and component bodies searched and partially read only.",
+    "needed": "Full read of src/app/(app)/*/page.tsx and src/components/*.tsx.",
+    "affected_refs": [],
+    "status": "open",
+    "evidence_refs": [
+     "E19",
+     "E25",
+     "E26"
+    ]
+   },
+   {
+    "id": "G-WORKTREE",
+    "kind": "coverage",
+    "description": "Working-tree cleanliness not checked (Git LFS filters).",
+    "needed": "Caller-authorized git status, or confirmation that the tree matches 889e343 apart from .gitignore.",
+    "affected_refs": [],
+    "status": "open",
+    "evidence_refs": [
+     "E17"
+    ]
+   },
+   {
+    "id": "G-PACK",
+    "kind": "technology",
+    "description": "No secure-coding pack for Next.js/Node.js supplied.",
+    "needed": "An exact resolved secure-coding pack with provenance.",
+    "affected_refs": [],
+    "status": "open",
+    "evidence_refs": []
+   },
+   {
+    "id": "G-Q-AUTHORITY",
+    "kind": "evidence",
+    "description": "Web evidence question: what establishes that the owner intended each state-changing request beyond holding the session cookie?",
+    "needed": "Observation of cross-origin request handling for server actions and GET routes.",
+    "affected_refs": [],
+    "status": "open",
+    "evidence_refs": [
+     "E3",
+     "E8"
+    ]
+   },
+   {
+    "id": "G-Q-CACHE",
+    "kind": "evidence",
+    "description": "Web evidence question: which private responses (backup, exports, pages) can be reused by an edge or shared cache, and for whom?",
+    "needed": "Response headers from an authorized request through the production edge.",
+    "affected_refs": [],
+    "status": "open",
+    "evidence_refs": [
+     "E6",
+     "E7"
+    ]
+   },
+   {
+    "id": "G-Q-SIGNOUT",
+    "kind": "evidence",
+    "description": "Web evidence question: what happens to already-issued tokens on signout, password change or idle expiry?",
+    "needed": "Replay observation of a copied token after each transition.",
+    "affected_refs": [],
+    "status": "open",
+    "evidence_refs": [
+     "E9",
+     "E10",
+     "E18"
+    ]
+   }
+  ],
+  "treatments": [],
+  "verification": [],
+  "decisions": [],
+  "changes": [],
+  "identity_map": []
+ }
+}

@@ -1,12 +1,13 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth";
-import { SESSION_COOKIE, sessionCookieOptions, signSession } from "@/lib/session";
+import { SESSION_COOKIE, authSecretProblem, sessionCookieOptions, signSession } from "@/lib/session";
+import { MIN_PASSWORD_LENGTH, checkPassword, clearFailures, isWeakPassword, lockedFor, recordFailure } from "@/lib/login-guard";
 import {
   BusinessError,
   cancelTransaction,
@@ -63,15 +64,40 @@ function requireDate(d: string, label = "Tanggal") {
 
 // ------------------------------------------------------------------ auth
 
+async function clientIp() {
+  const h = await headers();
+  return (h.get("x-forwarded-for")?.split(",")[0] || h.get("x-real-ip") || "unknown").trim().slice(0, 64);
+}
+
 export async function loginAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const username = str(f, "username");
-  const password = String(f.get("password") ?? "");
-  const row = await (await getDb()).get<{ username: string; password_hash: string }>("SELECT * FROM users WHERE username=?", username);
-  if (!row || !bcrypt.compareSync(password, row.password_hash)) {
-    return { ok: false, error: "Username atau password salah." };
+  const username = str(f, "username").slice(0, 100);
+  const password = String(f.get("password") ?? "").slice(0, 200);
+  const secretProblem = authSecretProblem();
+  if (secretProblem) return { ok: false, error: `Login dinonaktifkan: ${secretProblem} Isi di Vercel lalu Redeploy.` };
+  const db = await getDb();
+  if (!(await db.get("SELECT 1 FROM users LIMIT 1")))
+    return { ok: false, error: "Akun pemilik belum dibuat. Isi ADMIN_USERNAME dan ADMIN_PASSWORD di Vercel lalu Redeploy." };
+
+  const ip = await clientIp();
+  const wait = await lockedFor(db, username, ip);
+  if (wait > 0) {
+    return { ok: false, error: `Terlalu banyak percobaan gagal. Coba lagi dalam ${Math.ceil(wait / 60_000)} menit.` };
   }
-  (await cookies()).set(SESSION_COOKIE, await signSession(row.username), sessionCookieOptions());
-  redirect("/dashboard");
+  const user = await checkPassword(db, username, password);
+  if (!user) {
+    await recordFailure(db, username, ip);
+    await logAudit(db, "user", username || "-", "login_failed", `Login gagal dari ${ip}`);
+    const left = await lockedFor(db, username, ip);
+    return {
+      ok: false,
+      error: left > 0 ? `Terlalu banyak percobaan gagal. Login dikunci ${Math.ceil(left / 60_000)} menit.` : "Username atau password salah.",
+    };
+  }
+  await clearFailures(db, username, ip);
+  await logAudit(db, "user", user, "login", `Login dari ${ip}`);
+  (await cookies()).set(SESSION_COOKIE, await signSession(user), sessionCookieOptions());
+  // Password lemah/bawaan (mis. admin123) wajib diganti dulu.
+  redirect(isWeakPassword(password) ? "/pengaturan?wajib_ganti=1" : "/dashboard");
 }
 
 export async function logoutAction(reason?: unknown) {
@@ -87,7 +113,8 @@ export async function changePasswordAction(_: ActionState, f: FormData): Promise
     if (!row || !bcrypt.compareSync(String(f.get("current") ?? ""), row.password_hash))
       throw new BusinessError("Password lama salah.");
     const next = String(f.get("next") ?? "");
-    if (next.length < 6) throw new BusinessError("Password baru minimal 6 karakter.");
+    if (isWeakPassword(next)) throw new BusinessError(`Password baru minimal ${MIN_PASSWORD_LENGTH} karakter dan tidak boleh password umum (mis. admin123).`);
+    if (next === String(f.get("current") ?? "")) throw new BusinessError("Password baru harus berbeda dari password lama.");
     if (next !== String(f.get("confirm") ?? "")) throw new BusinessError("Konfirmasi password tidak sama.");
     await db.run("UPDATE users SET password_hash=? WHERE username=?", bcrypt.hashSync(next, 10), user);
     (await logAudit(db, "user", user, "edit", "Password diganti"));

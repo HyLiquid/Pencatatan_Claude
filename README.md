@@ -40,6 +40,9 @@ Mode pengembangan: `npm run dev`. Jika `TURSO_DATABASE_URL` kosong, database dib
 
 - Tema dan komponen dasar diadaptasi dari [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT): `src/components/ui/*`, token warna di `src/app/globals.css`. Mode gelap mengikuti pengaturan HP/komputer.
 - HP (Android/iOS): navigasi bawah, dialog berupa *bottom sheet*, tabel menjadi kartu, aman untuk notch iPhone. Bisa dipasang ke layar utama (Chrome: *Tambahkan ke layar utama*; Safari: *Bagikan → Tambahkan ke Layar Utama*).
+- Login dikunci 15 menit setelah 5 kali salah password (per username dan per IP); setiap login berhasil/gagal tercatat di log aktivitas.
+- Di produksi tidak ada kunci/password bawaan: `AUTH_SECRET` (min. 32 karakter) dan `ADMIN_PASSWORD` wajib diisi. Password lemah wajib diganti setelah login (min. 8 karakter).
+- `/api/health` tanpa login hanya menjawab `{"ok": true/false}`; detail diagnosis hanya untuk pemilik yang sudah login.
 - Keluar otomatis setelah `SESSION_IDLE_MINUTES` menit (default 30) tanpa aktivitas; peringatan muncul 1 menit sebelumnya. Sesi di server juga kedaluwarsa dengan batas yang sama.
 
 ## Menu

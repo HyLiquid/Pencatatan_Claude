@@ -137,6 +137,12 @@ CREATE TABLE IF NOT EXISTS subscription_history (
   new_end_date TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS login_attempts (
+  attempt_key TEXT PRIMARY KEY,
+  failures INTEGER NOT NULL DEFAULT 0,
+  first_failure_at INTEGER NOT NULL,
+  locked_until INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS audit_logs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   entity TEXT NOT NULL,
@@ -324,7 +330,8 @@ export function getDb(): Promise<DB> {
   if (!g.__db) {
     g.__db = openDb(defaultUrl(), process.env.TURSO_AUTH_TOKEN?.trim(), {
       adminUsername: process.env.ADMIN_USERNAME || "admin",
-      adminPassword: process.env.ADMIN_PASSWORD || "admin123",
+      // Di produksi tidak ada password bawaan: akun pemilik hanya dibuat bila ADMIN_PASSWORD diisi.
+      adminPassword: process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === "production" || process.env.VERCEL ? undefined : "admin123"),
     }).catch((e) => {
       g.__db = undefined;
       throw e;

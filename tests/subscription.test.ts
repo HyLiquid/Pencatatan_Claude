@@ -352,3 +352,58 @@ describe("multi akun (3 user & 5 user)", () => {
     expect(soni).toEqual({ account_id: 1, slot_id: null });
   });
 });
+
+describe("keamanan login", () => {
+  it("kunci setelah 5 kali gagal, per username dan per IP; waktu cek sama", async () => {
+    const g = await import("@/lib/login-guard");
+    expect(await g.checkPassword(db, "admin", "x")).toBe("admin");
+    expect(await g.checkPassword(db, "admin", "salah")).toBeNull();
+    expect(await g.checkPassword(db, "tidakada", "x")).toBeNull();
+    const t0 = 1_000_000;
+    for (let i = 0; i < 4; i++) await g.recordFailure(db, "admin", "1.1.1.1", t0 + i);
+    expect(await g.lockedFor(db, "admin", "1.1.1.1", t0 + 10)).toBe(0);
+    await g.recordFailure(db, "admin", "1.1.1.1", t0 + 20);
+    expect(await g.lockedFor(db, "admin", "9.9.9.9", t0 + 30)).toBeGreaterThan(0); // username terkunci dari IP mana pun
+    expect(await g.lockedFor(db, "lain", "1.1.1.1", t0 + 30)).toBeGreaterThan(0); // IP terkunci untuk username lain
+    expect(await g.lockedFor(db, "admin", "9.9.9.9", t0 + 20 + g.LOCK_MS + 1)).toBe(0); // terbuka lagi setelah 15 menit
+    await g.clearFailures(db, "admin", "1.1.1.1");
+    expect(await g.lockedFor(db, "admin", "1.1.1.1", t0 + 40)).toBe(0);
+    // kegagalan lama di luar jendela 15 menit tidak dihitung
+    await g.recordFailure(db, "x", "2.2.2.2", t0);
+    for (let i = 0; i < 4; i++) await g.recordFailure(db, "x", "2.2.2.2", t0 + g.WINDOW_MS + 1 + i);
+    expect(await g.lockedFor(db, "x", "2.2.2.2", t0 + g.WINDOW_MS + 10)).toBe(0);
+  });
+
+  it("password lemah terdeteksi", async () => {
+    const { isWeakPassword } = await import("@/lib/login-guard");
+    expect(isWeakPassword("admin123")).toBe(true);
+    expect(isWeakPassword("pendek")).toBe(true);
+    expect(isWeakPassword("Kuat-Sekali-2026")).toBe(false);
+  });
+
+  it("produksi tanpa AUTH_SECRET kuat menolak membuat sesi; tidak ada password bawaan", async () => {
+    const s = await import("@/lib/session");
+    const old = { ...process.env };
+    try {
+      process.env.VERCEL = "1";
+      delete process.env.AUTH_SECRET;
+      expect(s.authSecretProblem()).toMatch(/belum diisi/);
+      await expect(s.signSession("admin")).rejects.toThrow(/AUTH_SECRET/);
+      expect(await s.readSession("apa.saja.token")).toBeNull();
+      process.env.AUTH_SECRET = "pendek";
+      expect(s.authSecretProblem()).toMatch(/terlalu pendek/);
+      process.env.AUTH_SECRET = "x".repeat(40);
+      expect(s.authSecretProblem()).toBeNull();
+      const tok = await s.signSession("admin");
+      expect(await s.verifySession(tok)).toBe("admin");
+      process.env.AUTH_SECRET = "y".repeat(40);
+      expect(await s.verifySession(tok)).toBeNull(); // token lama tidak berlaku dengan kunci lain
+      // tanpa ADMIN_PASSWORD di produksi: tidak ada akun dengan password bawaan
+      const { openDb } = await import("@/db");
+      const fresh = await openDb(":memory:", undefined, { adminUsername: "admin", adminPassword: undefined });
+      expect(await fresh.get("SELECT 1 FROM users")).toBeUndefined();
+    } finally {
+      process.env = old;
+    }
+  });
+});

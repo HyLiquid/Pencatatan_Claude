@@ -48,7 +48,8 @@ function PackageFields({ p }: { p?: Pkg }) {
   );
 }
 
-export default async function PengaturanPage() {
+export default async function PengaturanPage({ searchParams }: { searchParams: Promise<{ wajib_ganti?: string }> }) {
+  const { wajib_ganti } = await searchParams;
   const db = await getDb();
   const packages = await db.all("SELECT * FROM packages ORDER BY duration_months * 31 + duration_days") as Pkg[];
   const slots = await listSlots(db);
@@ -104,11 +105,17 @@ export default async function PengaturanPage() {
           ))}
         </section>
 
-        <section className="card p-5">
+        <section id="password" className={`card p-5 ${wajib_ganti ? "order-first border-red-500 ring-2 ring-red-500/30 lg:col-span-2" : ""}`}>
           <h2 className="mb-3 font-semibold text-foreground">Ganti password</h2>
+          {wajib_ganti && (
+            <p role="alert" className="mb-3 rounded-md border border-red-600/30 bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/15 dark:text-red-400">
+              <b>Segera ganti password.</b> Password yang Anda pakai terlalu lemah atau masih password bawaan (mis. admin123),
+              sehingga mudah ditebak orang lain.
+            </p>
+          )}
           <ActionForm action={changePasswordAction} inline resetOnSuccess>
             <input name="current" type="password" className="input" placeholder="Password lama" autoComplete="current-password" required />
-            <input name="next" type="password" className="input" placeholder="Password baru (min. 6 karakter)" autoComplete="new-password" required />
+            <input name="next" type="password" className="input" placeholder="Password baru (min. 8 karakter, bukan admin123)" autoComplete="new-password" required />
             <input name="confirm" type="password" className="input" placeholder="Ulangi password baru" autoComplete="new-password" required />
           </ActionForm>
         </section>

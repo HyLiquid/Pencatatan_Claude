@@ -1,0 +1,4092 @@
+{
+ "schema_version": "1.0",
+ "artifact_type": "TM_REVIEWED_MODEL",
+ "model_id": "claude-sharing-deep-web",
+ "revision": "r03",
+ "parent_revision": "r02",
+ "status": "partial",
+ "analysis_depth": "deep",
+ "architecture_ids": [
+  "web"
+ ],
+ "selected_methods": [],
+ "processed_inputs": [
+  {
+   "id": "IN-01",
+   "locator": "src/middleware.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-02",
+   "locator": "src/lib/session.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-03",
+   "locator": "src/lib/auth.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-04",
+   "locator": "src/app/actions.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-05",
+   "locator": "src/app/api/backup/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-06",
+   "locator": "src/app/api/health/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-07",
+   "locator": "src/app/api/ping/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-08",
+   "locator": "src/app/api/import-template/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-09",
+   "locator": "src/app/api/export/[type]/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-10",
+   "locator": "src/db/index.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-11",
+   "locator": "src/lib/subscription.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-12",
+   "locator": "src/lib/finance.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-13",
+   "locator": "src/lib/importer.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-14",
+   "locator": "src/lib/queries.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-15",
+   "locator": "src/lib/backup.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-16",
+   "locator": "src/lib/period.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-17",
+   "locator": "src/lib/filter.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-18",
+   "locator": "src/lib/time.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-19",
+   "locator": "src/lib/utils.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-20",
+   "locator": "src/components/idle.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-21",
+   "locator": "src/app/login/page.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-22",
+   "locator": "src/app/layout.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-23",
+   "locator": "src/app/(app)/layout.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-24",
+   "locator": "src/app/page.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-25",
+   "locator": "src/app/manifest.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-26",
+   "locator": "README.md",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-27",
+   "locator": ".env.example",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-28",
+   "locator": ".gitignore",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-29",
+   "locator": "next.config.mjs",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-30",
+   "locator": "package.json",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-31",
+   "locator": "scripts/backup.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on disk); full read in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-32",
+   "locator": "src/components/client.tsx",
+   "access": "partial",
+   "coverage": "rev 889e343; lines 1-135 of 435 read in stage 00",
+   "reason": "Remaining form-field components not read (context budget)."
+  },
+  {
+   "id": "IN-33",
+   "locator": "src/app/(app)/pelanggan/[id]/page.tsx",
+   "access": "partial",
+   "coverage": "rev 889e343; lines 1-40 of 135 read in stage 00",
+   "reason": "Rendering section not read."
+  },
+  {
+   "id": "IN-34",
+   "locator": "package-lock.json",
+   "access": "partial",
+   "coverage": "rev 889e343; search for the next entry only",
+   "reason": "Rest of lockfile not read."
+  },
+  {
+   "id": "IN-35",
+   "locator": "src/app/(app)/*/page.tsx and src/components/{transactions,slots,ui,nav,report-filter}.tsx (pattern searches)",
+   "access": "partial",
+   "coverage": "rev 889e343; grep for requireUser, searchParams, links, actions, rendered customer fields in stage 00",
+   "reason": "Search hits only; bodies not read in full."
+  },
+  {
+   "id": "IN-36",
+   "locator": "threat-model/2026-12-04-deep-web/SYSTEM_UNDER_REVIEW.md",
+   "access": "read",
+   "coverage": "written and read in full in stage 00 of this run",
+   "reason": null
+  },
+  {
+   "id": "IN-S00",
+   "locator": "threat-model/2026-12-04-deep-web/00-context.json",
+   "access": "read",
+   "coverage": "Predecessor envelope r00 read in full by stage 01; source-file inventory above carried from stage 00",
+   "reason": null
+  },
+  {
+   "id": "IN-S01",
+   "locator": "threat-model/2026-12-04-deep-web/01-system-model.json",
+   "access": "read",
+   "coverage": "Predecessor envelope r01 read in full by stage 02; source-file inventory above carried from stage 00",
+   "reason": null
+  },
+  {
+   "id": "IN-S02",
+   "locator": "threat-model/2026-12-04-deep-web/02-analysis.json",
+   "access": "read",
+   "coverage": "Predecessor envelope r02 read in full by stage 03; source-file inventory above carried from stage 00",
+   "reason": null
+  }
+ ],
+ "unprocessed_inputs": [
+  {
+   "id": "UN-01",
+   "locator": "bodies of src/app/(app)/{dashboard,import,keuangan,laporan,pelanggan,pengaturan,riwayat,slot,transaksi}/page.tsx",
+   "access": "skipped",
+   "coverage": "rev 889e343; searched only",
+   "reason": "Context budget; rendering assessed through search and partial reads."
+  },
+  {
+   "id": "UN-02",
+   "locator": "bodies of src/components/{transactions,slots,ui,nav,report-filter}.tsx and src/components/ui/*",
+   "access": "skipped",
+   "coverage": "rev 889e343; searched only",
+   "reason": "Context budget."
+  },
+  {
+   "id": "UN-03",
+   "locator": "tests/*, tailwind.config.ts, postcss.config.mjs, tsconfig.json, vitest.config.ts, public/*",
+   "access": "skipped",
+   "coverage": "rev 889e343; not read",
+   "reason": "Not boundary material or binary icons."
+  },
+  {
+   "id": "UN-04",
+   "locator": "node_modules/, .next/, data/",
+   "access": "skipped",
+   "coverage": "excluded",
+   "reason": "Out of scope per caller (E24)."
+  },
+  {
+   "id": "UN-05",
+   "locator": ".env",
+   "access": "skipped",
+   "coverage": "excluded",
+   "reason": "Caller instruction: never read .env; secret file."
+  },
+  {
+   "id": "UN-06",
+   "locator": "git working-tree status",
+   "access": "unavailable",
+   "coverage": "not_checked",
+   "reason": "Git LFS clean/process filters configured; runbook forbids status/working-tree diff."
+  },
+  {
+   "id": "UN-07",
+   "locator": "prior runs threat-model/2026-12-04-quick-web and -quick-web-2",
+   "access": "skipped",
+   "coverage": "not named as inputs",
+   "reason": "Runbook: prior runs read only when the caller names them; this run collected evidence independently."
+  }
+ ],
+ "attachments": [
+  {
+   "id": "ATT-prior-changes-claude-sharing-deep-web-r01",
+   "kind": "other",
+   "origin": "claude-sharing-deep-web revision r01",
+   "access": "available",
+   "namespace": "prior-changes",
+   "content": {
+    "model_id": "claude-sharing-deep-web",
+    "revision": "r01",
+    "changes": [
+     {
+      "id": "CH-01-001",
+      "kind": "added",
+      "current_refs": [
+       "A-APP"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-002",
+      "kind": "added",
+      "current_refs": [
+       "A-DB"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-003",
+      "kind": "added",
+      "current_refs": [
+       "A-BROWSER"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-004",
+      "kind": "added",
+      "current_refs": [
+       "AC-OWNER"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-005",
+      "kind": "added",
+      "current_refs": [
+       "AC-ANON"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-006",
+      "kind": "added",
+      "current_refs": [
+       "AC-XSITE"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-007",
+      "kind": "added",
+      "current_refs": [
+       "AC-TOKEN"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-008",
+      "kind": "added",
+      "current_refs": [
+       "AC-OPERATOR"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-009",
+      "kind": "added",
+      "current_refs": [
+       "D-CUST"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-010",
+      "kind": "added",
+      "current_refs": [
+       "D-FIN"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-011",
+      "kind": "added",
+      "current_refs": [
+       "D-CRED"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-012",
+      "kind": "added",
+      "current_refs": [
+       "D-SECRET"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-013",
+      "kind": "added",
+      "current_refs": [
+       "D-BACKUP"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-014",
+      "kind": "added",
+      "current_refs": [
+       "D-AUDIT"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-015",
+      "kind": "added",
+      "current_refs": [
+       "D-HEALTH"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-016",
+      "kind": "added",
+      "current_refs": [
+       "D-IMPORT"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-017",
+      "kind": "added",
+      "current_refs": [
+       "Z-NET"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-018",
+      "kind": "added",
+      "current_refs": [
+       "Z-ORIGIN"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-019",
+      "kind": "added",
+      "current_refs": [
+       "Z-EDGE"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-020",
+      "kind": "added",
+      "current_refs": [
+       "Z-APP"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-021",
+      "kind": "added",
+      "current_refs": [
+       "Z-DB"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-022",
+      "kind": "added",
+      "current_refs": [
+       "Z-SHEET"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-023",
+      "kind": "added",
+      "current_refs": [
+       "B-NET-EDGE"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-024",
+      "kind": "added",
+      "current_refs": [
+       "B-EDGE-APP"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-025",
+      "kind": "added",
+      "current_refs": [
+       "B-XSITE"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-026",
+      "kind": "added",
+      "current_refs": [
+       "B-APP-DB"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-027",
+      "kind": "added",
+      "current_refs": [
+       "B-EXPORT"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-028",
+      "kind": "added",
+      "current_refs": [
+       "F-LOGIN"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-029",
+      "kind": "added",
+      "current_refs": [
+       "F-ACTION"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-030",
+      "kind": "added",
+      "current_refs": [
+       "F-IMPORT"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-031",
+      "kind": "added",
+      "current_refs": [
+       "F-HEALTH"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-032",
+      "kind": "added",
+      "current_refs": [
+       "F-BACKUP"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-033",
+      "kind": "added",
+      "current_refs": [
+       "F-EXPORT"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-034",
+      "kind": "added",
+      "current_refs": [
+       "F-PAGES"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-035",
+      "kind": "added",
+      "current_refs": [
+       "F-PING"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-036",
+      "kind": "added",
+      "current_refs": [
+       "F-SHEET"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-037",
+      "kind": "added",
+      "current_refs": [
+       "F-DB"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-038",
+      "kind": "added",
+      "current_refs": [
+       "EP-LOGIN"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-039",
+      "kind": "added",
+      "current_refs": [
+       "EP-ACTIONS"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-040",
+      "kind": "added",
+      "current_refs": [
+       "EP-IMPORT"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-041",
+      "kind": "added",
+      "current_refs": [
+       "EP-HEALTH"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-042",
+      "kind": "added",
+      "current_refs": [
+       "EP-BACKUP"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-043",
+      "kind": "added",
+      "current_refs": [
+       "EP-EXPORT"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-044",
+      "kind": "added",
+      "current_refs": [
+       "EP-PING"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-045",
+      "kind": "added",
+      "current_refs": [
+       "EP-PAGES"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-046",
+      "kind": "added",
+      "current_refs": [
+       "ST-SESSION"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-047",
+      "kind": "added",
+      "current_refs": [
+       "ST-SIGNEDOUT"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-048",
+      "kind": "added",
+      "current_refs": [
+       "ST-PWCHANGED"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-049",
+      "kind": "added",
+      "current_refs": [
+       "DEP-NEXT"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-050",
+      "kind": "added",
+      "current_refs": [
+       "DEP-JOSE"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-051",
+      "kind": "added",
+      "current_refs": [
+       "DEP-BCRYPT"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-052",
+      "kind": "added",
+      "current_refs": [
+       "DEP-EXCELJS"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-053",
+      "kind": "added",
+      "current_refs": [
+       "DEP-TURSO"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-054",
+      "kind": "added",
+      "current_refs": [
+       "DEP-VERCEL"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-055",
+      "kind": "added",
+      "current_refs": [
+       "C-JWT"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-056",
+      "kind": "added",
+      "current_refs": [
+       "C-COOKIE"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-057",
+      "kind": "added",
+      "current_refs": [
+       "C-MIDDLEWARE"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-058",
+      "kind": "added",
+      "current_refs": [
+       "C-REQUIREUSER"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-059",
+      "kind": "added",
+      "current_refs": [
+       "C-BCRYPT"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-060",
+      "kind": "added",
+      "current_refs": [
+       "C-PARAMSQL"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-061",
+      "kind": "added",
+      "current_refs": [
+       "C-INERT-HTML"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-062",
+      "kind": "added",
+      "current_refs": [
+       "C-BACKUPSCOPE"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-063",
+      "kind": "added",
+      "current_refs": [
+       "C-IDLE"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-064",
+      "kind": "added",
+      "current_refs": [
+       "C-IMPORTLIMIT"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-065",
+      "kind": "added",
+      "current_refs": [
+       "C-NOTHIRDPARTY"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-066",
+      "kind": "modified",
+      "current_refs": [
+       "COV-H-SYSTEM0"
+      ],
+      "previous_ids": [
+       "COV-H-SYSTEM0"
+      ],
+      "rationale": "Modified in stage 01 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-067",
+      "kind": "added",
+      "current_refs": [
+       "COV-H-REQ"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-068",
+      "kind": "modified",
+      "current_refs": [
+       "G-DEPLOYENV"
+      ],
+      "previous_ids": [
+       "G-DEPLOYENV"
+      ],
+      "rationale": "Modified in stage 01 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-069",
+      "kind": "modified",
+      "current_refs": [
+       "G-RATELIMIT"
+      ],
+      "previous_ids": [
+       "G-RATELIMIT"
+      ],
+      "rationale": "Modified in stage 01 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-070",
+      "kind": "modified",
+      "current_refs": [
+       "G-FRAMEWORK"
+      ],
+      "previous_ids": [
+       "G-FRAMEWORK"
+      ],
+      "rationale": "Modified in stage 01 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-071",
+      "kind": "modified",
+      "current_refs": [
+       "G-UIREAD"
+      ],
+      "previous_ids": [
+       "G-UIREAD"
+      ],
+      "rationale": "Modified in stage 01 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-072",
+      "kind": "modified",
+      "current_refs": [
+       "G-WORKTREE"
+      ],
+      "previous_ids": [
+       "G-WORKTREE"
+      ],
+      "rationale": "Modified in stage 01 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-073",
+      "kind": "modified",
+      "current_refs": [
+       "G-PACK"
+      ],
+      "previous_ids": [
+       "G-PACK"
+      ],
+      "rationale": "Modified in stage 01 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-074",
+      "kind": "modified",
+      "current_refs": [
+       "G-Q-AUTHORITY"
+      ],
+      "previous_ids": [
+       "G-Q-AUTHORITY"
+      ],
+      "rationale": "Modified in stage 01 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-075",
+      "kind": "modified",
+      "current_refs": [
+       "G-Q-CACHE"
+      ],
+      "previous_ids": [
+       "G-Q-CACHE"
+      ],
+      "rationale": "Modified in stage 01 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-076",
+      "kind": "modified",
+      "current_refs": [
+       "G-Q-SIGNOUT"
+      ],
+      "previous_ids": [
+       "G-Q-SIGNOUT"
+      ],
+      "rationale": "Modified in stage 01 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-077",
+      "kind": "added",
+      "current_refs": [
+       "G-EDGE"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-078",
+      "kind": "added",
+      "current_refs": [
+       "G-DBLINK"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-079",
+      "kind": "added",
+      "current_refs": [
+       "G-SHEETEP"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-01-080",
+      "kind": "added",
+      "current_refs": [
+       "G-LIBTARGET"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 01.",
+      "evidence_refs": []
+     }
+    ]
+   },
+   "locator": null,
+   "limitations": "Change declarations of an earlier stage; historical, not current deltas.",
+   "redaction": {
+    "status": "none_found",
+    "notes": []
+   }
+  },
+  {
+   "id": "ATT-prior-changes-claude-sharing-deep-web-r02",
+   "kind": "other",
+   "origin": "claude-sharing-deep-web revision r02",
+   "access": "available",
+   "namespace": "prior-changes",
+   "content": {
+    "model_id": "claude-sharing-deep-web",
+    "revision": "r02",
+    "changes": [
+     {
+      "id": "CH-02-001",
+      "kind": "added",
+      "current_refs": [
+       "T-001"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-002",
+      "kind": "added",
+      "current_refs": [
+       "T-002"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-003",
+      "kind": "added",
+      "current_refs": [
+       "T-003"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-004",
+      "kind": "added",
+      "current_refs": [
+       "T-004"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-005",
+      "kind": "added",
+      "current_refs": [
+       "T-005"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-006",
+      "kind": "added",
+      "current_refs": [
+       "T-006"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-007",
+      "kind": "added",
+      "current_refs": [
+       "T-007"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-008",
+      "kind": "added",
+      "current_refs": [
+       "T-008"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-009",
+      "kind": "added",
+      "current_refs": [
+       "T-009"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-010",
+      "kind": "modified",
+      "current_refs": [
+       "C-JWT"
+      ],
+      "previous_ids": [
+       "C-JWT"
+      ],
+      "rationale": "Modified in stage 02 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-011",
+      "kind": "modified",
+      "current_refs": [
+       "C-COOKIE"
+      ],
+      "previous_ids": [
+       "C-COOKIE"
+      ],
+      "rationale": "Modified in stage 02 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-012",
+      "kind": "modified",
+      "current_refs": [
+       "C-MIDDLEWARE"
+      ],
+      "previous_ids": [
+       "C-MIDDLEWARE"
+      ],
+      "rationale": "Modified in stage 02 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-013",
+      "kind": "modified",
+      "current_refs": [
+       "C-REQUIREUSER"
+      ],
+      "previous_ids": [
+       "C-REQUIREUSER"
+      ],
+      "rationale": "Modified in stage 02 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-014",
+      "kind": "modified",
+      "current_refs": [
+       "C-BCRYPT"
+      ],
+      "previous_ids": [
+       "C-BCRYPT"
+      ],
+      "rationale": "Modified in stage 02 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-015",
+      "kind": "modified",
+      "current_refs": [
+       "C-PARAMSQL"
+      ],
+      "previous_ids": [
+       "C-PARAMSQL"
+      ],
+      "rationale": "Modified in stage 02 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-016",
+      "kind": "modified",
+      "current_refs": [
+       "C-INERT-HTML"
+      ],
+      "previous_ids": [
+       "C-INERT-HTML"
+      ],
+      "rationale": "Modified in stage 02 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-017",
+      "kind": "modified",
+      "current_refs": [
+       "C-BACKUPSCOPE"
+      ],
+      "previous_ids": [
+       "C-BACKUPSCOPE"
+      ],
+      "rationale": "Modified in stage 02 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-018",
+      "kind": "modified",
+      "current_refs": [
+       "C-IDLE"
+      ],
+      "previous_ids": [
+       "C-IDLE"
+      ],
+      "rationale": "Modified in stage 02 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-019",
+      "kind": "modified",
+      "current_refs": [
+       "C-IMPORTLIMIT"
+      ],
+      "previous_ids": [
+       "C-IMPORTLIMIT"
+      ],
+      "rationale": "Modified in stage 02 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-020",
+      "kind": "modified",
+      "current_refs": [
+       "C-NOTHIRDPARTY"
+      ],
+      "previous_ids": [
+       "C-NOTHIRDPARTY"
+      ],
+      "rationale": "Modified in stage 02 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-021",
+      "kind": "added",
+      "current_refs": [
+       "COV-S"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-022",
+      "kind": "added",
+      "current_refs": [
+       "COV-T"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-023",
+      "kind": "added",
+      "current_refs": [
+       "COV-R"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-024",
+      "kind": "added",
+      "current_refs": [
+       "COV-I"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-025",
+      "kind": "added",
+      "current_refs": [
+       "COV-D"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-026",
+      "kind": "added",
+      "current_refs": [
+       "COV-E"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-027",
+      "kind": "added",
+      "current_refs": [
+       "COV-W1"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-028",
+      "kind": "added",
+      "current_refs": [
+       "COV-W2"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-029",
+      "kind": "added",
+      "current_refs": [
+       "COV-W3"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-030",
+      "kind": "added",
+      "current_refs": [
+       "COV-W4"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-031",
+      "kind": "added",
+      "current_refs": [
+       "COV-W5"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-032",
+      "kind": "added",
+      "current_refs": [
+       "COV-W6"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-033",
+      "kind": "added",
+      "current_refs": [
+       "COV-W7"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-034",
+      "kind": "added",
+      "current_refs": [
+       "COV-W8"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-035",
+      "kind": "added",
+      "current_refs": [
+       "COV-H-METHODS"
+      ],
+      "previous_ids": [],
+      "rationale": "Added in stage 02.",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-036",
+      "kind": "modified",
+      "current_refs": [
+       "G-DEPLOYENV"
+      ],
+      "previous_ids": [
+       "G-DEPLOYENV"
+      ],
+      "rationale": "Modified in stage 02 (links or challenge revision).",
+      "evidence_refs": []
+     },
+     {
+      "id": "CH-02-037",
+      "kind": "modified",
+      "current_refs": [
+       "G-FRAMEWORK"
+      ],
+      "previous_ids": [
+       "G-FRAMEWORK"
+      ],
+      "rationale": "Modified in stage 02 (links or challenge revision).",
+      "evidence_refs": []
+     }
+    ]
+   },
+   "locator": null,
+   "limitations": "Change declarations of an earlier stage; historical, not current deltas.",
+   "redaction": {
+    "status": "none_found",
+    "notes": []
+   }
+  }
+ ],
+ "continuation": null,
+ "model": {
+  "scope": {
+   "description": "Deep web security threat model of the single-owner Claude Sharing management dashboard (Next.js App Router on Vercel, Turso/libSQL) at commit 889e343, to find security risks before serious use (E24).",
+   "in_scope": [
+    "src/ with focus on middleware.ts, lib/session.ts, app/actions.ts, app/api/, db/",
+    "Login, session lifecycle and middleware gate",
+    "Server actions and API routes",
+    "CSV/XLSX exports, JSON backup and CSV import",
+    "App-to-database link at design level",
+    "Deployment configuration as described by README and code"
+   ],
+   "out_of_scope": [
+    "node_modules",
+    ".next",
+    "data/",
+    ".env and any secret value",
+    "Vercel and Turso platform internals",
+    "Privacy/regulatory analysis (not requested)",
+    "Business-rule correctness without a security consequence"
+   ],
+   "objectives": [
+    "Identify design-level threats to owner authority, customer data and financial records before serious use",
+    "Propose architectural outcomes and falsifiable verification"
+   ],
+   "assumptions": [
+    "Deployment is public on Vercel as the README describes",
+    "Only the owner account exists in production",
+    "Repository on disk matches commit 889e343 apart from .gitignore"
+   ],
+   "limitations": [
+    "Static source reading only: no build, test, run, deployment inspection or network access.",
+    "Page and component bodies were searched and partially read, not read in full.",
+    "Framework (Next.js 15.5.29) default protections and Vercel/Turso configuration were not inspected.",
+    "No registered method executed; STRIDE-style questions are coverage lenses only. Library registry identities not checked against a supplied registry.",
+    "No secure-coding pack supplied; technology-specific prescriptions unverified.",
+    "No risk rubric supplied; risks stay unrated.",
+    "Working tree not checked because Git LFS filters are configured."
+   ]
+  },
+  "evidence": [
+   {
+    "id": "E1",
+    "locator": "README.md:1-83",
+    "source_kind": "document",
+    "source_revision": null,
+    "date": "2026-12-04",
+    "statement": "Single-owner dashboard on Next.js 15 App Router with Server Actions and libSQL/Turso, deployed on Vercel with env vars AUTH_SECRET, ADMIN_USERNAME, ADMIN_PASSWORD, TURSO_*; Secure cookie in production; idle logout with matching server expiry; JSON backup; all changes in audit_logs. Documented default local credential admin/[REDACTED:default-password].",
+    "status": "claim",
+    "purpose": "description",
+    "access": "read",
+    "limitations": "Documentation claim; deployment not observed.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E2",
+    "locator": "src/lib/session.ts:11-14",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "JWT signing key falls back to a hard-coded string [REDACTED:fallback-signing-secret] when AUTH_SECRET is unset or empty; no production guard.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E3",
+    "locator": "src/lib/session.ts:1-48",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "HS256 JWT (jose) with sub=username, iat, exp = idle window (1..1440 min, default 30); cookie csms_session httpOnly, SameSite=Lax, Secure when NODE_ENV=production unless INSECURE_COOKIE=1, path /, maxAge = idle window.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E4",
+    "locator": "src/middleware.ts:1-26",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Middleware exempts /api/health and /manifest.webmanifest; otherwise requires a valid session (401 JSON for /api/*, redirect to /login otherwise); re-signs the cookie when the token is older than 60 s; matcher excludes _next/static, _next/image, favicon.ico and any path beginning with icon or apple-icon.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E5",
+    "locator": "src/app/api/health/route.ts:1-25",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Unauthenticated GET returns whether TURSO_DATABASE_URL, TURSO_AUTH_TOKEN and AUTH_SECRET are set, the database host, slot/package counts, and on failure the raw error message and cause.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E6",
+    "locator": "src/app/api/backup/route.ts:1-18; src/lib/backup.ts:1-19",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "GET /api/backup writes an audit row then returns a JSON dump of customers, slots, packages, transactions, subscription_history, hpp, operational_expenses and audit_logs (users excluded); no in-handler authentication; no explicit Cache-Control.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E7",
+    "locator": "src/app/api/export/[type]/route.ts:1-139",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "GET export of transaction history or finance report as CSV/XLSX; no in-handler authentication; CSV escaping quotes cells containing quote, comma, newline or semicolon but does not neutralize leading = + - @; no explicit Cache-Control.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E8",
+    "locator": "src/app/actions.ts:1-350",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "All mutating server actions run through run(), which calls requireUser() first; inputs parsed from FormData and validated; unexpected errors return the raw error message to the client; loginAction and logoutAction do not call requireUser.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E9",
+    "locator": "src/app/actions.ts:66-80",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "loginAction looks up the username and runs bcrypt compare only when the user exists, then sets the session cookie; no attempt counting, delay or lockout; logoutAction only deletes the cookie.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E10",
+    "locator": "src/app/actions.ts:82-96",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "changePasswordAction verifies the current password, minimum length 6, updates the hash; no invalidation of other existing session tokens.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E11",
+    "locator": "src/db/index.ts:168-193,312-334",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "First init seeds an admin from ADMIN_USERNAME/ADMIN_PASSWORD, falling back to admin/[REDACTED:default-password] when unset; the fallback applies in every environment, including Vercel.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E12",
+    "locator": "src/db/index.ts:1-334",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "libSQL client wrapper with bound arguments and write transactions; schema has users without roles, customers with name/phone/notes, transactions, hpp, operational_expenses, subscription_history, audit_logs without an actor column; migrations interpolate only fixed table names.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E13",
+    "locator": "src/lib/queries.ts:1-105",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Transaction listing binds every filter value; LIMIT interpolated only from a floored number.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E14",
+    "locator": "src/app/(app)/layout.tsx:1-97",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "App layout calls requireUser() and then runs syncStatuses (database UPDATEs) on every render before showing pages.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E15",
+    "locator": "src/lib/auth.ts:1-10",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "requireUser verifies the JWT and returns the username without a database lookup.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E16",
+    "locator": "package-lock.json:4457-4460",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "next locked at 15.5.29.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "partial",
+    "limitations": "Bounded search of the lockfile only.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E17",
+    "locator": ".gitignore:1-10",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": ".env, data/*.db, data/backups and threat-model/ are git-ignored.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E18",
+    "locator": "src/components/idle.tsx:1-107",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Client idle timer via localStorage calls logoutAction on timeout; 'stay signed in' calls /api/ping to refresh the cookie.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E19",
+    "locator": "src/** (pattern search)",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "No matches for dangerouslySetInnerHTML, innerHTML, <script, eval(, new Function; external URLs only in comments; customer fields rendered as JSX text and in window.confirm strings.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "partial",
+    "limitations": "Search plus partial component reads; not every component body read.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E20",
+    "locator": "src/lib/importer.ts:1-182; src/app/actions.ts:314-332",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "CSV import (upload max 2 MB or pasted text) parsed by a custom parser; per-row validation; customers matched or created by name; error messages echo cell values to the owner.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E21",
+    "locator": ".env.example:1-15",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Env template: placeholder AUTH_SECRET, ADMIN_USERNAME admin, ADMIN_PASSWORD [REDACTED:default-password], empty Turso vars, INSECURE_COOKIE, SESSION_IDLE_MINUTES=30.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E22",
+    "locator": "src/lib/subscription.ts:1-750",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Business logic: create/pay/cancel/delete/edit/end transactions and account changes run in db.tx with bound arguments; logAudit stores entity, action, summary, before/after JSON and timestamp but no acting user.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E23",
+    "locator": "session:caller-request",
+    "source_kind": "caller",
+    "source_revision": null,
+    "date": "2026-12-04",
+    "statement": "Caller requested '/threat-model deep web': deep six-stage path, web architecture, no methods or profiles.",
+    "status": "claim",
+    "purpose": "description",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E24",
+    "locator": "session:caller-scope-statement",
+    "source_kind": "caller",
+    "source_revision": null,
+    "date": "2026-12-04",
+    "statement": "Caller: Next.js App Router on Vercel with Turso, used by one business owner for transactions, Claude account slots and finance; goal: find security risks before serious use; focus src/ (middleware.ts, lib/session.ts, app/actions.ts, app/api/, db/); out of scope node_modules, .next, data/; never read .env or display tokens/secrets.",
+    "status": "claim",
+    "purpose": "description",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E25",
+    "locator": "src/app/(app)/*/page.tsx (search); src/app/(app)/pelanggan/[id]/page.tsx:1-40",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "No (app) page calls requireUser itself; pages rely on the layout check and middleware; the customer page parses Number(id) and binds it.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "partial",
+    "limitations": "Page bodies searched, not read in full.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E26",
+    "locator": "src/components/client.tsx:1-135; src/components/transactions.tsx (search); src/components/slots.tsx (search); src/components/ui.tsx (search)",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "ActionForm renders results and errors as text; customer name, cancel reason and notes are rendered as JSX text or input defaultValue; customer name appears in window.confirm plain-text prompts.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "partial",
+    "limitations": "Component bodies not fully read.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E27",
+    "locator": "src/lib/finance.ts:1-156; src/lib/period.ts:1-45; src/lib/filter.ts:1-7",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Finance SQL interpolates only fixed column names; account filter digits-only; period dates validated; report detail descriptions include customer names.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E28",
+    "locator": "src/lib/time.ts:1-105",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "todayJakarta returns process.env.FAKE_TODAY when set, in any environment; isValidDate enforces YYYY-MM-DD round-trip.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E29",
+    "locator": "src/app/layout.tsx:1-33; src/app/manifest.ts:1-19; next.config.mjs:1-5",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "No third-party scripts, fonts or analytics; system font stack; next.config sets only serverExternalPackages (no custom security headers).",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   }
+  ],
+  "system": {
+   "assets": [
+    {
+     "id": "A-APP",
+     "kind": "application",
+     "description": "Next.js App Router application (pages, server actions, API routes) running as Vercel functions plus edge middleware",
+     "basis": "observed",
+     "evidence_refs": [
+      "E1",
+      "E4",
+      "E8"
+     ],
+     "rationale": "Code and README.",
+     "related_refs": []
+    },
+    {
+     "id": "A-DB",
+     "kind": "datastore",
+     "description": "Turso/libSQL database: customers, transactions, finance, users (password hash), audit logs",
+     "basis": "observed",
+     "evidence_refs": [
+      "E12"
+     ],
+     "rationale": "Schema.",
+     "related_refs": []
+    },
+    {
+     "id": "A-BROWSER",
+     "kind": "client",
+     "description": "Owner's browser or installed PWA holding the session cookie and idle timestamp in localStorage",
+     "basis": "observed",
+     "evidence_refs": [
+      "E3",
+      "E18"
+     ],
+     "rationale": "Cookie and idle code.",
+     "related_refs": []
+    }
+   ],
+   "actors": [
+    {
+     "id": "AC-OWNER",
+     "kind": "human",
+     "description": "Authenticated owner; the only role, with full authority over every record",
+     "basis": "observed",
+     "evidence_refs": [
+      "E12",
+      "E15"
+     ],
+     "rationale": "No role model.",
+     "related_refs": []
+    },
+    {
+     "id": "AC-ANON",
+     "kind": "external",
+     "description": "Unauthenticated internet client reaching the public deployment",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1"
+     ],
+     "rationale": "Public Vercel deployment per README.",
+     "related_refs": []
+    },
+    {
+     "id": "AC-XSITE",
+     "kind": "external",
+     "description": "Attacker-controlled site visited by the signed-in owner",
+     "basis": "proposed_design",
+     "evidence_refs": [
+      "E3"
+     ],
+     "rationale": "Standard web adversary; cookie SameSite=Lax is the governing premise.",
+     "related_refs": []
+    },
+    {
+     "id": "AC-TOKEN",
+     "kind": "external",
+     "description": "Party holding a copied valid session token (shared device, malware, leaked cookie)",
+     "basis": "proposed_design",
+     "evidence_refs": [
+      "E3"
+     ],
+     "rationale": "Capability assumed for session-lifecycle analysis.",
+     "related_refs": []
+    },
+    {
+     "id": "AC-OPERATOR",
+     "kind": "human",
+     "description": "Person configuring Vercel environment variables (likely the owner)",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1"
+     ],
+     "rationale": "README deploy steps.",
+     "related_refs": []
+    }
+   ],
+   "data": [
+    {
+     "id": "D-CUST",
+     "kind": "personal-data",
+     "description": "Customer names, phone numbers and notes",
+     "basis": "observed",
+     "evidence_refs": [
+      "E12"
+     ],
+     "rationale": "customers table.",
+     "related_refs": []
+    },
+    {
+     "id": "D-FIN",
+     "kind": "business-data",
+     "description": "Transactions, prices, HPP, operational expenses, reports",
+     "basis": "observed",
+     "evidence_refs": [
+      "E12",
+      "E27"
+     ],
+     "rationale": "Tables and finance queries.",
+     "related_refs": []
+    },
+    {
+     "id": "D-CRED",
+     "kind": "credential",
+     "description": "Owner password hash and session JWT",
+     "basis": "observed",
+     "evidence_refs": [
+      "E3",
+      "E9",
+      "E12"
+     ],
+     "rationale": "users table and cookie.",
+     "related_refs": []
+    },
+    {
+     "id": "D-SECRET",
+     "kind": "secret",
+     "description": "AUTH_SECRET signing key and Turso auth token (referenced by name only)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E2",
+      "E5"
+     ],
+     "rationale": "Env var names.",
+     "related_refs": []
+    },
+    {
+     "id": "D-BACKUP",
+     "kind": "export",
+     "description": "Full JSON backup and CSV/XLSX exports",
+     "basis": "observed",
+     "evidence_refs": [
+      "E6",
+      "E7"
+     ],
+     "rationale": "Backup and export routes.",
+     "related_refs": []
+    },
+    {
+     "id": "D-AUDIT",
+     "kind": "log",
+     "description": "Audit entries with before/after snapshots (includes customer data)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E22"
+     ],
+     "rationale": "logAudit.",
+     "related_refs": []
+    },
+    {
+     "id": "D-HEALTH",
+     "kind": "config-metadata",
+     "description": "Health output: configuration-presence booleans, DB host, error text",
+     "basis": "observed",
+     "evidence_refs": [
+      "E5"
+     ],
+     "rationale": "Health route.",
+     "related_refs": []
+    },
+    {
+     "id": "D-IMPORT",
+     "kind": "upload",
+     "description": "CSV import content (uploaded file or pasted text)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E20"
+     ],
+     "rationale": "Import action.",
+     "related_refs": []
+    }
+   ],
+   "zones": [
+    {
+     "id": "Z-NET",
+     "kind": "zone",
+     "description": "Public internet and other websites",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1"
+     ],
+     "rationale": "Public deployment.",
+     "related_refs": []
+    },
+    {
+     "id": "Z-ORIGIN",
+     "kind": "zone",
+     "description": "Application origin inside the owner's browser",
+     "basis": "observed",
+     "evidence_refs": [
+      "E3"
+     ],
+     "rationale": "Cookie scoped to app origin.",
+     "related_refs": []
+    },
+    {
+     "id": "Z-EDGE",
+     "kind": "zone",
+     "description": "Vercel edge (middleware runtime, possible CDN cache)",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1",
+      "E4"
+     ],
+     "rationale": "Middleware runs at the edge on Vercel; caching behavior not observed.",
+     "related_refs": []
+    },
+    {
+     "id": "Z-APP",
+     "kind": "zone",
+     "description": "Server-side function runtime",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1"
+     ],
+     "rationale": "README deploy target.",
+     "related_refs": []
+    },
+    {
+     "id": "Z-DB",
+     "kind": "zone",
+     "description": "Turso database service",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1"
+     ],
+     "rationale": "README deploy target.",
+     "related_refs": []
+    },
+    {
+     "id": "Z-SHEET",
+     "kind": "zone",
+     "description": "Owner's local spreadsheet software opening exports",
+     "basis": "proposed_design",
+     "evidence_refs": [
+      "E7"
+     ],
+     "rationale": "Exports are CSV/XLSX for spreadsheets.",
+     "related_refs": []
+    }
+   ],
+   "boundaries": [
+    {
+     "id": "B-NET-EDGE",
+     "kind": "trust-boundary",
+     "description": "Internet to edge middleware: session gate for all non-static paths except health/manifest",
+     "basis": "observed",
+     "evidence_refs": [
+      "E4"
+     ],
+     "rationale": "Every request crosses here.",
+     "related_refs": [],
+     "side_refs": [
+      "Z-NET",
+      "Z-EDGE"
+     ],
+     "owner_architecture": "web",
+     "gap_refs": [
+      "G-EDGE"
+     ]
+    },
+    {
+     "id": "B-EDGE-APP",
+     "kind": "trust-boundary",
+     "description": "Edge to function runtime: handlers and actions with or without their own session check",
+     "basis": "observed",
+     "evidence_refs": [
+      "E8",
+      "E14",
+      "E6",
+      "E7"
+     ],
+     "rationale": "Second check present for actions/layout only.",
+     "related_refs": [],
+     "side_refs": [
+      "Z-EDGE",
+      "Z-APP"
+     ],
+     "owner_architecture": "web",
+     "gap_refs": []
+    },
+    {
+     "id": "B-XSITE",
+     "kind": "trust-boundary",
+     "description": "Cross-site browser context to application origin (cookie-bearing requests)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E3"
+     ],
+     "rationale": "SameSite=Lax governs cookie attachment.",
+     "related_refs": [],
+     "side_refs": [
+      "Z-NET",
+      "Z-ORIGIN"
+     ],
+     "owner_architecture": "web",
+     "gap_refs": []
+    },
+    {
+     "id": "B-APP-DB",
+     "kind": "trust-boundary",
+     "description": "Function runtime to Turso (auth token)",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1",
+      "E5"
+     ],
+     "rationale": "Network link to the DB service.",
+     "related_refs": [],
+     "side_refs": [
+      "Z-APP",
+      "Z-DB"
+     ],
+     "owner_architecture": "web",
+     "gap_refs": [
+      "G-DBLINK"
+     ]
+    },
+    {
+     "id": "B-EXPORT",
+     "kind": "trust-boundary",
+     "description": "Exported file into spreadsheet interpreter",
+     "basis": "proposed_design",
+     "evidence_refs": [
+      "E7"
+     ],
+     "rationale": "Spreadsheets may evaluate cells as formulas.",
+     "related_refs": [],
+     "side_refs": [
+      "Z-APP",
+      "Z-SHEET"
+     ],
+     "owner_architecture": "web",
+     "gap_refs": []
+    }
+   ],
+   "flows": [
+    {
+     "id": "F-LOGIN",
+     "description": "Browser submits credentials; app sets session cookie",
+     "basis": "observed",
+     "evidence_refs": [
+      "E9",
+      "E3"
+     ],
+     "rationale": "Login.",
+     "source_ref": "AC-ANON",
+     "target_ref": "EP-LOGIN",
+     "data_refs": [
+      "D-CRED"
+     ],
+     "boundary_refs": [
+      "B-NET-EDGE",
+      "B-EDGE-APP"
+     ],
+     "gap_refs": []
+    },
+    {
+     "id": "F-ACTION",
+     "description": "Signed-in browser invokes mutating server actions",
+     "basis": "observed",
+     "evidence_refs": [
+      "E8"
+     ],
+     "rationale": "State change.",
+     "source_ref": "AC-OWNER",
+     "target_ref": "EP-ACTIONS",
+     "data_refs": [
+      "D-CUST",
+      "D-FIN",
+      "D-CRED"
+     ],
+     "boundary_refs": [
+      "B-NET-EDGE",
+      "B-EDGE-APP",
+      "B-XSITE"
+     ],
+     "gap_refs": []
+    },
+    {
+     "id": "F-IMPORT",
+     "description": "Owner uploads or pastes CSV that becomes customers and transactions",
+     "basis": "observed",
+     "evidence_refs": [
+      "E20"
+     ],
+     "rationale": "Import.",
+     "source_ref": "AC-OWNER",
+     "target_ref": "EP-IMPORT",
+     "data_refs": [
+      "D-IMPORT",
+      "D-CUST",
+      "D-FIN"
+     ],
+     "boundary_refs": [
+      "B-NET-EDGE",
+      "B-EDGE-APP"
+     ],
+     "gap_refs": []
+    },
+    {
+     "id": "F-HEALTH",
+     "description": "Anonymous client reads health metadata",
+     "basis": "observed",
+     "evidence_refs": [
+      "E5"
+     ],
+     "rationale": "No session needed.",
+     "source_ref": "AC-ANON",
+     "target_ref": "EP-HEALTH",
+     "data_refs": [
+      "D-HEALTH"
+     ],
+     "boundary_refs": [
+      "B-NET-EDGE",
+      "B-EDGE-APP"
+     ],
+     "gap_refs": []
+    },
+    {
+     "id": "F-BACKUP",
+     "description": "Signed-in browser downloads full JSON backup",
+     "basis": "observed",
+     "evidence_refs": [
+      "E6"
+     ],
+     "rationale": "Private response.",
+     "source_ref": "AC-OWNER",
+     "target_ref": "EP-BACKUP",
+     "data_refs": [
+      "D-BACKUP",
+      "D-CUST",
+      "D-FIN",
+      "D-AUDIT"
+     ],
+     "boundary_refs": [
+      "B-NET-EDGE",
+      "B-EDGE-APP"
+     ],
+     "gap_refs": [
+      "G-EDGE"
+     ]
+    },
+    {
+     "id": "F-EXPORT",
+     "description": "Signed-in browser downloads CSV/XLSX export",
+     "basis": "observed",
+     "evidence_refs": [
+      "E7"
+     ],
+     "rationale": "Private response.",
+     "source_ref": "AC-OWNER",
+     "target_ref": "EP-EXPORT",
+     "data_refs": [
+      "D-BACKUP",
+      "D-CUST",
+      "D-FIN"
+     ],
+     "boundary_refs": [
+      "B-NET-EDGE",
+      "B-EDGE-APP"
+     ],
+     "gap_refs": [
+      "G-EDGE"
+     ]
+    },
+    {
+     "id": "F-PAGES",
+     "description": "Signed-in browser renders pages with customer and finance data",
+     "basis": "observed",
+     "evidence_refs": [
+      "E14",
+      "E25"
+     ],
+     "rationale": "Rendered private data.",
+     "source_ref": "AC-OWNER",
+     "target_ref": "EP-PAGES",
+     "data_refs": [
+      "D-CUST",
+      "D-FIN"
+     ],
+     "boundary_refs": [
+      "B-NET-EDGE",
+      "B-EDGE-APP"
+     ],
+     "gap_refs": [
+      "G-EDGE"
+     ]
+    },
+    {
+     "id": "F-PING",
+     "description": "Idle component refreshes the session cookie",
+     "basis": "observed",
+     "evidence_refs": [
+      "E18"
+     ],
+     "rationale": "Sliding renewal.",
+     "source_ref": "AC-OWNER",
+     "target_ref": "EP-PING",
+     "data_refs": [
+      "D-CRED"
+     ],
+     "boundary_refs": [
+      "B-NET-EDGE"
+     ],
+     "gap_refs": []
+    },
+    {
+     "id": "F-SHEET",
+     "description": "Owner opens an export in spreadsheet software",
+     "basis": "proposed_design",
+     "evidence_refs": [
+      "E7"
+     ],
+     "rationale": "Exports exist to be opened.",
+     "source_ref": "AC-OWNER",
+     "target_ref": null,
+     "data_refs": [
+      "D-BACKUP"
+     ],
+     "boundary_refs": [
+      "B-EXPORT"
+     ],
+     "gap_refs": [
+      "G-SHEETEP"
+     ]
+    },
+    {
+     "id": "F-DB",
+     "description": "App reads and writes the database with the Turso token",
+     "basis": "observed",
+     "evidence_refs": [
+      "E12",
+      "E5"
+     ],
+     "rationale": "Persistence.",
+     "source_ref": "A-APP",
+     "target_ref": "A-DB",
+     "data_refs": [
+      "D-CUST",
+      "D-FIN",
+      "D-CRED",
+      "D-AUDIT"
+     ],
+     "boundary_refs": [
+      "B-APP-DB"
+     ],
+     "gap_refs": [
+      "G-DBLINK"
+     ]
+    }
+   ],
+   "entry_points": [
+    {
+     "id": "EP-LOGIN",
+     "kind": "server-action",
+     "description": "loginAction (unauthenticated)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E9"
+     ],
+     "rationale": "Login form.",
+     "related_refs": []
+    },
+    {
+     "id": "EP-ACTIONS",
+     "kind": "server-action",
+     "description": "Authenticated mutating server actions (transactions, customers, finance, packages, slots, accounts, password)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E8",
+      "E10"
+     ],
+     "rationale": "actions.ts.",
+     "related_refs": []
+    },
+    {
+     "id": "EP-IMPORT",
+     "kind": "server-action",
+     "description": "importAction (CSV upload or pasted text)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E20"
+     ],
+     "rationale": "Import.",
+     "related_refs": []
+    },
+    {
+     "id": "EP-HEALTH",
+     "kind": "http-get",
+     "description": "GET /api/health (exempt from middleware)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E5",
+      "E4"
+     ],
+     "rationale": "Health.",
+     "related_refs": []
+    },
+    {
+     "id": "EP-BACKUP",
+     "kind": "http-get",
+     "description": "GET /api/backup",
+     "basis": "observed",
+     "evidence_refs": [
+      "E6"
+     ],
+     "rationale": "Backup.",
+     "related_refs": []
+    },
+    {
+     "id": "EP-EXPORT",
+     "kind": "http-get",
+     "description": "GET /api/export/[type]",
+     "basis": "observed",
+     "evidence_refs": [
+      "E7"
+     ],
+     "rationale": "Exports.",
+     "related_refs": []
+    },
+    {
+     "id": "EP-PING",
+     "kind": "http-get",
+     "description": "GET /api/ping (session refresh)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E18",
+      "E4"
+     ],
+     "rationale": "Keep-alive.",
+     "related_refs": []
+    },
+    {
+     "id": "EP-PAGES",
+     "kind": "http-get",
+     "description": "App pages under the (app) layout",
+     "basis": "observed",
+     "evidence_refs": [
+      "E14",
+      "E25"
+     ],
+     "rationale": "Pages.",
+     "related_refs": []
+    }
+   ],
+   "states": [
+    {
+     "id": "ST-SESSION",
+     "kind": "session-state",
+     "description": "Signed in: stateless HS256 JWT cookie with sliding renewal; expiry = idle window",
+     "basis": "observed",
+     "evidence_refs": [
+      "E3",
+      "E4"
+     ],
+     "rationale": "Session code.",
+     "related_refs": []
+    },
+    {
+     "id": "ST-SIGNEDOUT",
+     "kind": "session-state",
+     "description": "Signed out: cookie deleted in this browser only; issued tokens remain valid until expiry",
+     "basis": "observed",
+     "evidence_refs": [
+      "E9",
+      "E3"
+     ],
+     "rationale": "Logout code.",
+     "related_refs": []
+    },
+    {
+     "id": "ST-PWCHANGED",
+     "kind": "session-state",
+     "description": "Password changed: hash updated; existing tokens unaffected",
+     "basis": "observed",
+     "evidence_refs": [
+      "E10"
+     ],
+     "rationale": "Change-password code.",
+     "related_refs": []
+    }
+   ],
+   "dependencies": [
+    {
+     "id": "DEP-NEXT",
+     "description": "Next.js 15.5.29 (middleware, server actions, routing)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E16"
+     ],
+     "rationale": "Locked framework.",
+     "source_ref": "A-APP",
+     "target_ref": null,
+     "gap_refs": [
+      "G-LIBTARGET"
+     ]
+    },
+    {
+     "id": "DEP-JOSE",
+     "description": "jose JWT library (HS256 sign/verify)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E3"
+     ],
+     "rationale": "Session signing.",
+     "source_ref": "A-APP",
+     "target_ref": null,
+     "gap_refs": [
+      "G-LIBTARGET"
+     ]
+    },
+    {
+     "id": "DEP-BCRYPT",
+     "description": "bcryptjs password hashing",
+     "basis": "observed",
+     "evidence_refs": [
+      "E9"
+     ],
+     "rationale": "Password verification.",
+     "source_ref": "A-APP",
+     "target_ref": null,
+     "gap_refs": [
+      "G-LIBTARGET"
+     ]
+    },
+    {
+     "id": "DEP-EXCELJS",
+     "description": "exceljs XLSX writer",
+     "basis": "observed",
+     "evidence_refs": [
+      "E7"
+     ],
+     "rationale": "XLSX export.",
+     "source_ref": "A-APP",
+     "target_ref": null,
+     "gap_refs": [
+      "G-LIBTARGET"
+     ]
+    },
+    {
+     "id": "DEP-TURSO",
+     "description": "Turso/libSQL hosted database",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1"
+     ],
+     "rationale": "Data store.",
+     "source_ref": "A-APP",
+     "target_ref": "A-DB",
+     "gap_refs": []
+    },
+    {
+     "id": "DEP-VERCEL",
+     "description": "Vercel hosting, edge middleware and environment variables",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1"
+     ],
+     "rationale": "Platform; configuration not observed.",
+     "source_ref": "A-APP",
+     "target_ref": null,
+     "gap_refs": [
+      "G-EDGE"
+     ]
+    }
+   ]
+  },
+  "methods": [],
+  "threats": [
+   {
+    "id": "T-001",
+    "scenario": "If AUTH_SECRET is unset in the deployment, sessions are signed with a hard-coded fallback string present in source. An anonymous client confirms this through GET /api/health (auth_secret_terisi=false), mints an HS256 JWT with any sub, and passes both middleware and requireUser, obtaining full owner authority including /api/backup.",
+    "objective": "Owner authority over all customer and financial data",
+    "affected_refs": [
+     "A-APP",
+     "EP-HEALTH",
+     "ST-SESSION",
+     "D-SECRET",
+     "B-NET-EDGE"
+    ],
+    "prerequisites": [
+     "AUTH_SECRET unset or empty in the running environment",
+     "Attacker knows the fallback string"
+    ],
+    "actor_assumptions": [
+     "Unauthenticated network access",
+     "Can craft a JWT offline"
+    ],
+    "evidence_refs": [
+     "E2",
+     "E3",
+     "E5",
+     "E15"
+    ],
+    "method_refs": [],
+    "confidence": "medium",
+    "confidence_rationale": "Challenged: alternative explanation is that AUTH_SECRET is set (README step 3), which defeats the scenario; nothing in evidence shows it is set, and the health endpoint makes the precondition cheaply checkable. Bypass of C-JWT is exactly the unset-key case. Stays open at medium; decided by G-DEPLOYENV.",
+    "finding_type": "evidenced_weakness",
+    "status": "open",
+    "gap_refs": [
+     "G-CHAL-RUNTIME",
+     "G-DEPLOYENV"
+    ],
+    "related_threat_refs": [
+     "T-004"
+    ],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-002",
+    "scenario": "An anonymous client guesses the owner password through loginAction, which has no attempt counting, delay or lockout; minimum length is 6. Because bcrypt runs only for existing usernames, response timing may reveal a valid username.",
+    "objective": "Owner account takeover",
+    "affected_refs": [
+     "EP-LOGIN",
+     "D-CRED"
+    ],
+    "prerequisites": [
+     "Owner password guessable",
+     "No platform throttling"
+    ],
+    "actor_assumptions": [
+     "Can send many login requests"
+    ],
+    "evidence_refs": [
+     "E9",
+     "E10"
+    ],
+    "method_refs": [],
+    "confidence": "medium",
+    "confidence_rationale": "Challenged: bcrypt (cost 10) bounds the attempt rate per request but not in aggregate; platform throttling would defeat it but is unobserved (G-RATELIMIT). Timing difference for unknown usernames slightly strengthens reachability. Stays medium.",
+    "finding_type": "design_hypothesis",
+    "status": "open",
+    "gap_refs": [
+     "G-CHAL-RUNTIME",
+     "G-RATELIMIT"
+    ],
+    "related_threat_refs": [
+     "T-003"
+    ],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-003",
+    "scenario": "If ADMIN_PASSWORD is unset when the database is first initialized, the owner account receives the publicly documented default password, in any environment including Vercel.",
+    "objective": "Owner account takeover",
+    "affected_refs": [
+     "EP-LOGIN",
+     "D-CRED",
+     "A-DB"
+    ],
+    "prerequisites": [
+     "ADMIN_PASSWORD unset at first init",
+     "Password never changed"
+    ],
+    "actor_assumptions": [
+     "Knows the documented default"
+    ],
+    "evidence_refs": [
+     "E11",
+     "E1",
+     "E21"
+    ],
+    "method_refs": [],
+    "confidence": "low",
+    "confidence_rationale": "Supports: fallback observed. Against: README tells deployers to set ADMIN_PASSWORD and change it. Decided by G-DEPLOYENV.",
+    "finding_type": "evidenced_weakness",
+    "status": "open",
+    "gap_refs": [
+     "G-CHAL-RUNTIME",
+     "G-DEPLOYENV"
+    ],
+    "related_threat_refs": [
+     "T-002"
+    ],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-004",
+    "scenario": "GET /api/health is exempt from authentication and returns configuration-presence booleans, the database host and raw database error text, giving anonymous reconnaissance that confirms T-001 preconditions.",
+    "objective": "Confidentiality of deployment configuration metadata",
+    "affected_refs": [
+     "EP-HEALTH",
+     "D-HEALTH",
+     "B-NET-EDGE"
+    ],
+    "prerequisites": [
+     "Deployment publicly reachable"
+    ],
+    "actor_assumptions": [
+     "Unauthenticated HTTP access"
+    ],
+    "evidence_refs": [
+     "E5",
+     "E4"
+    ],
+    "method_refs": [],
+    "confidence": "high",
+    "confidence_rationale": "Supports: route and exemption observed. Against: secret values not returned; impact is mainly as an enabler.",
+    "finding_type": "evidenced_weakness",
+    "status": "open",
+    "gap_refs": [
+     "G-CHAL-RUNTIME"
+    ],
+    "related_threat_refs": [
+     "T-001"
+    ],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-005",
+    "scenario": "Sessions are stateless and cannot be revoked: logout deletes only the local cookie and a password change leaves other tokens valid. With sliding renewal, a copied token used once per idle window remains valid indefinitely.",
+    "objective": "Persistence of unauthorized owner access after logout or password change",
+    "affected_refs": [
+     "ST-SESSION",
+     "ST-SIGNEDOUT",
+     "ST-PWCHANGED",
+     "D-CRED",
+     "EP-PING"
+    ],
+    "prerequisites": [
+     "Attacker holds a valid token"
+    ],
+    "actor_assumptions": [
+     "Holds a copied cookie value",
+     "Makes a request within each idle window"
+    ],
+    "evidence_refs": [
+     "E3",
+     "E4",
+     "E9",
+     "E10",
+     "E15"
+    ],
+    "method_refs": [],
+    "confidence": "low",
+    "confidence_rationale": "Challenged: token theft requires device or network access; httpOnly (C-COOKIE) and absence of raw-HTML sinks (C-INERT-HTML) remove the common script-theft path, and Secure blocks network capture unless T-009 applies. Weakened to low; the revocation gap itself is confirmed by code.",
+    "finding_type": "design_hypothesis",
+    "status": "open",
+    "gap_refs": [
+     "G-CHAL-RUNTIME",
+     "G-Q-SIGNOUT"
+    ],
+    "related_threat_refs": [],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-006",
+    "scenario": "Private data routes rely on one gate: /api/backup and /api/export have no in-handler session check, and pages rely on the layout plus middleware. A matcher change, a new route under an excluded 'icon' prefix, or a middleware-bypass defect exposes the full customer and finance dump to anonymous clients.",
+    "objective": "Confidentiality of all business and customer data",
+    "affected_refs": [
+     "EP-BACKUP",
+     "EP-EXPORT",
+     "EP-PAGES",
+     "D-BACKUP",
+     "D-CUST",
+     "B-EDGE-APP"
+    ],
+    "prerequisites": [
+     "Middleware not executed for the request"
+    ],
+    "actor_assumptions": [
+     "Unauthenticated HTTP access"
+    ],
+    "evidence_refs": [
+     "E4",
+     "E6",
+     "E7",
+     "E16",
+     "E25"
+    ],
+    "method_refs": [],
+    "confidence": "low",
+    "confidence_rationale": "Challenged: current matcher regex covers /api/backup and /api/export; the 'icon' exclusion only affects paths beginning with icon, none of which are data routes today. A second check exists for actions and layout but not for API handlers. Remains a defense-in-depth hypothesis at low.",
+    "finding_type": "design_hypothesis",
+    "status": "open",
+    "gap_refs": [
+     "G-CHAL-RUNTIME",
+     "G-FRAMEWORK"
+    ],
+    "related_threat_refs": [],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-007",
+    "scenario": "A cross-site page attempts unintended state change while the owner is signed in. GET /api/backup has a side effect (audit row) and Lax cookies accompany top-level cross-site navigation; POST server actions depend on SameSite=Lax and the framework's Origin check, which was not inspected.",
+    "objective": "Integrity of business records and audit log",
+    "affected_refs": [
+     "EP-ACTIONS",
+     "EP-BACKUP",
+     "B-XSITE",
+     "D-AUDIT"
+    ],
+    "prerequisites": [
+     "Owner signed in",
+     "Owner visits attacker page",
+     "Framework Origin check absent or bypassable"
+    ],
+    "actor_assumptions": [
+     "Controls a web page",
+     "Cannot read cross-origin responses"
+    ],
+    "evidence_refs": [
+     "E3",
+     "E6",
+     "E8"
+    ],
+    "method_refs": [],
+    "confidence": "low",
+    "confidence_rationale": "Challenged: cross-site POST subrequests do not carry a Lax cookie and cross-site iframes do not either, so clickjacking and form-post CSRF lack the session; remaining paths are top-level GET (backup audit side effect, download only) and any framework Origin-check gap. Stays low.",
+    "finding_type": "design_hypothesis",
+    "status": "open",
+    "gap_refs": [
+     "G-CHAL-RUNTIME",
+     "G-FRAMEWORK",
+     "G-Q-AUTHORITY"
+    ],
+    "related_threat_refs": [],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-008",
+    "scenario": "Customer-controlled text (names, notes, cancel reasons, CSV-imported values) is written into CSV exports and report descriptions without neutralizing leading = + - @; opened in a spreadsheet, a crafted value is interpreted as a formula.",
+    "objective": "Integrity and confidentiality on the owner's device when handling exports",
+    "affected_refs": [
+     "EP-EXPORT",
+     "B-EXPORT",
+     "D-CUST",
+     "D-IMPORT",
+     "F-SHEET"
+    ],
+    "prerequisites": [
+     "Attacker-influenced text reaches a customer field",
+     "Spreadsheet evaluates formulas"
+    ],
+    "actor_assumptions": [
+     "Can influence customer-supplied text (e.g. name given to the owner, third-party CSV)"
+    ],
+    "evidence_refs": [
+     "E7",
+     "E20",
+     "E27"
+    ],
+    "method_refs": [],
+    "confidence": "low",
+    "confidence_rationale": "Supports: escaping lacks formula neutralization. Against: the owner enters data; spreadsheets warn on external links; XLSX cell typing via exceljs not inspected.",
+    "finding_type": "design_hypothesis",
+    "status": "open",
+    "gap_refs": [
+     "G-CHAL-RUNTIME"
+    ],
+    "related_threat_refs": [],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-009",
+    "scenario": "Debug and test switches are honored in any environment: INSECURE_COOKIE=1 drops the Secure flag and FAKE_TODAY freezes the business date. If either is set in production, the session cookie can travel over plain HTTP and subscription expiry/slot release is wrong.",
+    "objective": "Session confidentiality and integrity of subscription state",
+    "affected_refs": [
+     "ST-SESSION",
+     "A-APP",
+     "D-FIN"
+    ],
+    "prerequisites": [
+     "INSECURE_COOKIE or FAKE_TODAY set in production",
+     "For cookie exposure: an HTTP request path reaches the app"
+    ],
+    "actor_assumptions": [
+     "Network observer on the owner's path (cookie case)"
+    ],
+    "evidence_refs": [
+     "E3",
+     "E28"
+    ],
+    "method_refs": [],
+    "confidence": "low",
+    "confidence_rationale": "Supports: both overrides observed without environment guard. Against: README scopes INSECURE_COOKIE to local use; Vercel serves HTTPS (claim, not observed).",
+    "finding_type": "evidenced_weakness",
+    "status": "open",
+    "gap_refs": [
+     "G-CHAL-RUNTIME",
+     "G-DEPLOYENV"
+    ],
+    "related_threat_refs": [],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   }
+  ],
+  "controls": [
+   {
+    "id": "C-JWT",
+    "description": "HS256-signed session JWT with expiry equal to the idle window",
+    "affected_refs": [
+     "ST-SESSION"
+    ],
+    "threat_refs": [
+     "T-001",
+     "T-005"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E3"
+    ],
+    "limitations": "Stateless; no revocation; key falls back to a constant when AUTH_SECRET is unset.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-COOKIE",
+    "description": "Session cookie httpOnly, SameSite=Lax, Secure in production",
+    "affected_refs": [
+     "A-BROWSER",
+     "B-XSITE"
+    ],
+    "threat_refs": [
+     "T-005",
+     "T-007",
+     "T-009"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E3"
+    ],
+    "limitations": "Secure disabled by INSECURE_COOKIE=1; Lax still sends the cookie on top-level GET navigation.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-MIDDLEWARE",
+    "description": "Edge middleware session gate on all non-static paths except /api/health and manifest",
+    "affected_refs": [
+     "B-NET-EDGE"
+    ],
+    "threat_refs": [
+     "T-004",
+     "T-006"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E4"
+    ],
+    "limitations": "Sole check for API routes; health exempt; 'icon' prefix excluded.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-REQUIREUSER",
+    "description": "requireUser() in the (app) layout and in run() for every mutating server action",
+    "affected_refs": [
+     "EP-ACTIONS",
+     "EP-PAGES",
+     "B-EDGE-APP"
+    ],
+    "threat_refs": [
+     "T-006",
+     "T-007"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E8",
+     "E14",
+     "E15"
+    ],
+    "limitations": "Signature check only; not used in API route handlers or individual pages.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-BCRYPT",
+    "description": "Passwords stored as bcrypt hashes (cost 10)",
+    "affected_refs": [
+     "D-CRED"
+    ],
+    "threat_refs": [
+     "T-002",
+     "T-003"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E9",
+     "E10",
+     "E11"
+    ],
+    "limitations": "Does not limit attempts; compare skipped for unknown usernames.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-PARAMSQL",
+    "description": "Bound SQL arguments for all user-supplied values; only fixed identifiers interpolated",
+    "affected_refs": [
+     "A-DB"
+    ],
+    "threat_refs": [
+     "T-006"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E12",
+     "E13",
+     "E22",
+     "E27"
+    ],
+    "limitations": "Verified by reading lib/, db/ and actions; pages searched only.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-INERT-HTML",
+    "description": "No raw-HTML sinks; customer text rendered as React text nodes",
+    "affected_refs": [
+     "EP-PAGES"
+    ],
+    "threat_refs": [
+     "T-008",
+     "T-005"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E19",
+     "E26"
+    ],
+    "limitations": "Search plus partial reads; does not cover spreadsheet exports.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-BACKUPSCOPE",
+    "description": "Backup excludes the users table",
+    "affected_refs": [
+     "D-BACKUP"
+    ],
+    "threat_refs": [
+     "T-006"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E6"
+    ],
+    "limitations": "Still includes all customer data and audit snapshots.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-IDLE",
+    "description": "Client idle logout with matching server-side token expiry",
+    "affected_refs": [
+     "ST-SESSION",
+     "A-BROWSER"
+    ],
+    "threat_refs": [
+     "T-005"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E18",
+     "E3"
+    ],
+    "limitations": "Does not revoke copies of the token held elsewhere.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-IMPORTLIMIT",
+    "description": "Import size cap (2 MB) and per-row validation",
+    "affected_refs": [
+     "EP-IMPORT"
+    ],
+    "threat_refs": [
+     "T-008"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E20"
+    ],
+    "limitations": "Validates format, not content safety for exports.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-NOTHIRDPARTY",
+    "description": "No third-party scripts or external resources in the root layout",
+    "affected_refs": [
+     "A-BROWSER"
+    ],
+    "threat_refs": [
+     "T-005"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E29"
+    ],
+    "limitations": "Root layout and config read; page bodies searched only.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   }
+  ],
+  "requirements": [],
+  "risks": [],
+  "attack_trees": [],
+  "attack_paths": [],
+  "visualizations": [],
+  "coverage": [
+   {
+    "id": "COV-CONFIG",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "run-configuration",
+    "status": "not_applicable",
+    "reason": "Configuration only: MODE deep; REVIEW_SCOPE security; ARCHITECTURE web (caller-named, selector not run); METHODS []; PRIVACY_PROFILES []; no method schedule (stage 01 to 02 runs no fragments); no other-regimes screening."
+   },
+   {
+    "id": "COV-INSPECT",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "inspection-coverage",
+    "status": "partial",
+    "reason": "Stage 00 read 31 files in full (all caller focus files, all lib/, api/, db/) and 5 inputs partially at 889e343; page and component bodies searched only; tests not read; node_modules, .next, data/ and .env excluded; working tree not checked."
+   },
+   {
+    "id": "COV-H-SYSTEM0",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "handoff:system",
+    "status": "assessed",
+    "reason": "Superseded: stage 01 populated the system collections; retained for history."
+   },
+   {
+    "id": "COV-H-REQ",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "handoff:requirements",
+    "status": "not_assessed",
+    "reason": "No requirements supplied by the caller; none proposed (outcomes are expressed as treatments in stage 04)."
+   },
+   {
+    "id": "COV-S",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "stride:spoofing",
+    "status": "assessed",
+    "reason": "T-001, T-002, T-003, T-005, T-009."
+   },
+   {
+    "id": "COV-T",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "stride:tampering",
+    "status": "partial",
+    "reason": "T-007, T-008, T-009; business-rule misuse by the trusted owner not analyzed."
+   },
+   {
+    "id": "COV-R",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "stride:repudiation",
+    "status": "partial",
+    "reason": "Audit log has no actor field (E22) and login/logout are not audited; with one owner account no threat raised."
+   },
+   {
+    "id": "COV-I",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "stride:information-disclosure",
+    "status": "assessed",
+    "reason": "T-004, T-006, T-008; raw error text from run() reaches only the authenticated owner."
+   },
+   {
+    "id": "COV-D",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "stride:denial-of-service",
+    "status": "partial",
+    "reason": "Not analyzed in depth: each page render runs syncStatuses writes (E14) and per-customer query loops; platform quotas unknown."
+   },
+   {
+    "id": "COV-E",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "stride:elevation-of-privilege",
+    "status": "assessed",
+    "reason": "Single role; T-001 and T-003 are the anonymous-to-owner paths."
+   },
+   {
+    "id": "COV-W1",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:state-change-authority",
+    "status": "partial",
+    "reason": "T-007; framework Origin check unverified (G-FRAMEWORK)."
+   },
+   {
+    "id": "COV-W2",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:object-binding",
+    "status": "not_applicable",
+    "reason": "Single owner, no tenants or per-object ownership (E12, E15)."
+   },
+   {
+    "id": "COV-W3",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:user-content-rendering",
+    "status": "partial",
+    "reason": "React text rendering (E19, E26); one viewer only (owner); spreadsheet interpreter path raised as T-008; component bodies not fully read."
+   },
+   {
+    "id": "COV-W4",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:private-response-caching",
+    "status": "partial",
+    "reason": "No explicit Cache-Control on backup/export; edge behavior unmapped (G-EDGE); no leakage threat asserted."
+   },
+   {
+    "id": "COV-W5",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:upload-preview-download",
+    "status": "assessed",
+    "reason": "CSV import parsed and validated, not stored or previewed as a file (E20); downloads covered by T-006/T-008."
+   },
+   {
+    "id": "COV-W6",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:third-party-code",
+    "status": "assessed",
+    "reason": "No third-party scripts or resources observed (E29)."
+   },
+   {
+    "id": "COV-W7",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:session-transitions",
+    "status": "assessed",
+    "reason": "T-005, T-009."
+   },
+   {
+    "id": "COV-W8",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:async-delegated-authority",
+    "status": "not_applicable",
+    "reason": "No background jobs; statuses computed during requests (E14)."
+   },
+   {
+    "id": "COV-H-METHODS",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "handoff:methods",
+    "status": "not_applicable",
+    "reason": "No methods selected or supplied; baseline lenses only."
+   },
+   {
+    "id": "COV-CE-SESSION",
+    "target_ref": "ST-SESSION",
+    "method_ref": null,
+    "lens": "counterevidence",
+    "status": "assessed",
+    "reason": "Examined T-001, T-005, T-009 against C-JWT, C-COOKIE, C-IDLE: bypass cases are unset key, copied token, and debug override; none ruled out by evidence."
+   },
+   {
+    "id": "COV-CE-LOGIN",
+    "target_ref": "EP-LOGIN",
+    "method_ref": null,
+    "lens": "counterevidence",
+    "status": "assessed",
+    "reason": "Examined T-002, T-003 against C-BCRYPT: bcrypt does not limit attempts; default seeding not ruled out."
+   },
+   {
+    "id": "COV-CE-GATE",
+    "target_ref": "B-EDGE-APP",
+    "method_ref": null,
+    "lens": "counterevidence",
+    "status": "assessed",
+    "reason": "Examined T-004, T-006 against C-MIDDLEWARE and C-REQUIREUSER: health exemption confirmed; API handlers lack a second check."
+   },
+   {
+    "id": "COV-CE-XSITE",
+    "target_ref": "B-XSITE",
+    "method_ref": null,
+    "lens": "counterevidence",
+    "status": "partial",
+    "reason": "Examined T-007 against C-COOKIE: Lax and iframe behavior weaken the scenario; framework Origin check unverified."
+   },
+   {
+    "id": "COV-CE-EXPORT",
+    "target_ref": "B-EXPORT",
+    "method_ref": null,
+    "lens": "counterevidence",
+    "status": "partial",
+    "reason": "Examined T-008 against C-INERT-HTML and C-IMPORTLIMIT: neither neutralizes spreadsheet formulas; XLSX path not inspected."
+   },
+   {
+    "id": "COV-CE-OMITTED",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "counterevidence",
+    "status": "partial",
+    "reason": "Searched for omitted paths: login/logout not audited, Turso token scope unknown (G-DBLINK), edge cache unknown (G-EDGE), supply chain not challenged (G-CHAL-SUPPLY)."
+   },
+   {
+    "id": "COV-METHODCOV",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "method-coverage",
+    "status": "not_applicable",
+    "reason": "selected_methods is empty and no method executions exist; nothing to compare."
+   },
+   {
+    "id": "COV-H-CONFLICTS",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "handoff:conflicts",
+    "status": "assessed",
+    "reason": "Sources reviewed (README, code comments, code) contain no competing descriptions of the same fact; README instructions and code fallbacks are complementary, not contradictory."
+   },
+   {
+    "id": "COV-H-IDMAP",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "handoff:identity_map",
+    "status": "assessed",
+    "reason": "All records are local to this model; no fragments or aliases imported."
+   }
+  ],
+  "conflicts": [],
+  "gaps": [
+   {
+    "id": "G-DEPLOYENV",
+    "kind": "evidence",
+    "description": "Whether production sets AUTH_SECRET and ADMIN_PASSWORD, and whether INSECURE_COOKIE or FAKE_TODAY are set (code fallbacks/overrides apply otherwise).",
+    "needed": "Names-only listing of Vercel production env vars, or an authorized read of /api/health booleans.",
+    "affected_refs": [
+     "D-SECRET",
+     "D-CRED",
+     "A-APP",
+     "T-001",
+     "T-003",
+     "T-009"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E2",
+     "E11",
+     "E28"
+    ]
+   },
+   {
+    "id": "G-RATELIMIT",
+    "kind": "evidence",
+    "description": "Any platform-level rate limiting or bot protection in front of the login action.",
+    "needed": "Vercel firewall/WAF configuration evidence.",
+    "affected_refs": [
+     "EP-LOGIN"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E9"
+    ]
+   },
+   {
+    "id": "G-FRAMEWORK",
+    "kind": "technology",
+    "description": "Framework-provided protections not inspected: Next.js 15.5.29 server-action Origin/Host check, default Cache-Control on dynamic route handlers, and whether a layout redirect prevents page data from being sent.",
+    "needed": "Framework documentation for the locked version or an authorized observation of headers and cross-origin action rejection.",
+    "affected_refs": [
+     "EP-ACTIONS",
+     "EP-PAGES",
+     "DEP-NEXT",
+     "T-006",
+     "T-007"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E16"
+    ]
+   },
+   {
+    "id": "G-UIREAD",
+    "kind": "coverage",
+    "description": "Page and component bodies searched and partially read only.",
+    "needed": "Full read of src/app/(app)/*/page.tsx and src/components/*.tsx.",
+    "affected_refs": [
+     "EP-PAGES"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E19",
+     "E25",
+     "E26"
+    ]
+   },
+   {
+    "id": "G-WORKTREE",
+    "kind": "coverage",
+    "description": "Working-tree cleanliness not checked (Git LFS filters).",
+    "needed": "Caller-authorized git status, or confirmation that the tree matches 889e343 apart from .gitignore.",
+    "affected_refs": [
+     "A-APP"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E17"
+    ]
+   },
+   {
+    "id": "G-PACK",
+    "kind": "technology",
+    "description": "No secure-coding pack for Next.js/Node.js supplied.",
+    "needed": "An exact resolved secure-coding pack with provenance.",
+    "affected_refs": [
+     "A-APP"
+    ],
+    "status": "open",
+    "evidence_refs": []
+   },
+   {
+    "id": "G-Q-AUTHORITY",
+    "kind": "evidence",
+    "description": "Web evidence question: what establishes that the owner intended each state-changing request beyond holding the session cookie?",
+    "needed": "Observation of cross-origin request handling for server actions and GET routes.",
+    "affected_refs": [
+     "EP-ACTIONS",
+     "B-XSITE"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E3",
+     "E8"
+    ]
+   },
+   {
+    "id": "G-Q-CACHE",
+    "kind": "evidence",
+    "description": "Web evidence question: which private responses (backup, exports, pages) can be reused by an edge or shared cache, and for whom?",
+    "needed": "Response headers from an authorized request through the production edge.",
+    "affected_refs": [
+     "F-BACKUP",
+     "F-EXPORT",
+     "F-PAGES"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E6",
+     "E7"
+    ]
+   },
+   {
+    "id": "G-Q-SIGNOUT",
+    "kind": "evidence",
+    "description": "Web evidence question: what happens to already-issued tokens on signout, password change or idle expiry?",
+    "needed": "Replay observation of a copied token after each transition.",
+    "affected_refs": [
+     "ST-SIGNEDOUT",
+     "ST-PWCHANGED"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E9",
+     "E10",
+     "E18"
+    ]
+   },
+   {
+    "id": "G-EDGE",
+    "kind": "topology",
+    "description": "Vercel edge/CDN behavior for private responses (pages, backup, exports) is unmapped.",
+    "needed": "Response headers (Cache-Control, Vary, cache-hit) from an authorized request through production, or Vercel configuration.",
+    "affected_refs": [
+     "B-NET-EDGE",
+     "F-BACKUP",
+     "F-EXPORT",
+     "F-PAGES",
+     "DEP-VERCEL"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E6",
+     "E7"
+    ]
+   },
+   {
+    "id": "G-DBLINK",
+    "kind": "topology",
+    "description": "Transport security and permission scope of the app-to-Turso token not observed.",
+    "needed": "URL scheme and token scope metadata (no value).",
+    "affected_refs": [
+     "B-APP-DB",
+     "F-DB"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E5"
+    ]
+   },
+   {
+    "id": "G-SHEETEP",
+    "kind": "topology",
+    "description": "Spreadsheet application is outside the modeled system; flow target left null.",
+    "needed": "Owner's export handling practice.",
+    "affected_refs": [
+     "F-SHEET"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E7"
+    ]
+   },
+   {
+    "id": "G-LIBTARGET",
+    "kind": "topology",
+    "description": "In-process libraries have no network endpoint; targets null.",
+    "needed": "None beyond dependency provenance review.",
+    "affected_refs": [
+     "DEP-NEXT",
+     "DEP-JOSE",
+     "DEP-BCRYPT",
+     "DEP-EXCELJS"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E16"
+    ]
+   },
+   {
+    "id": "G-CHAL-RUNTIME",
+    "kind": "coverage",
+    "description": "Challenge was performed against source only; no runtime observation could confirm or refute any premise.",
+    "needed": "Caller-authorized staging tests as planned in stage 04.",
+    "affected_refs": [
+     "A-APP"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E8"
+    ]
+   },
+   {
+    "id": "G-CHAL-SUPPLY",
+    "kind": "coverage",
+    "description": "Dependency and build supply chain (package versions, Vercel build, GitHub push-to-deploy) were not challenged.",
+    "needed": "Dependency audit and repository/deploy access review.",
+    "affected_refs": [
+     "DEP-NEXT",
+     "DEP-VERCEL"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E1",
+     "E16"
+    ]
+   }
+  ],
+  "treatments": [],
+  "verification": [],
+  "decisions": [],
+  "changes": [
+   {
+    "id": "CH-03-001",
+    "kind": "modified",
+    "current_refs": [
+     "T-001"
+    ],
+    "previous_ids": [
+     "T-001"
+    ],
+    "rationale": "Modified in stage 03 (links or challenge revision).",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-002",
+    "kind": "modified",
+    "current_refs": [
+     "T-002"
+    ],
+    "previous_ids": [
+     "T-002"
+    ],
+    "rationale": "Modified in stage 03 (links or challenge revision).",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-003",
+    "kind": "modified",
+    "current_refs": [
+     "T-003"
+    ],
+    "previous_ids": [
+     "T-003"
+    ],
+    "rationale": "Modified in stage 03 (links or challenge revision).",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-004",
+    "kind": "modified",
+    "current_refs": [
+     "T-004"
+    ],
+    "previous_ids": [
+     "T-004"
+    ],
+    "rationale": "Modified in stage 03 (links or challenge revision).",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-005",
+    "kind": "modified",
+    "current_refs": [
+     "T-005"
+    ],
+    "previous_ids": [
+     "T-005"
+    ],
+    "rationale": "Modified in stage 03 (links or challenge revision).",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-006",
+    "kind": "modified",
+    "current_refs": [
+     "T-006"
+    ],
+    "previous_ids": [
+     "T-006"
+    ],
+    "rationale": "Modified in stage 03 (links or challenge revision).",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-007",
+    "kind": "modified",
+    "current_refs": [
+     "T-007"
+    ],
+    "previous_ids": [
+     "T-007"
+    ],
+    "rationale": "Modified in stage 03 (links or challenge revision).",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-008",
+    "kind": "modified",
+    "current_refs": [
+     "T-008"
+    ],
+    "previous_ids": [
+     "T-008"
+    ],
+    "rationale": "Modified in stage 03 (links or challenge revision).",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-009",
+    "kind": "modified",
+    "current_refs": [
+     "T-009"
+    ],
+    "previous_ids": [
+     "T-009"
+    ],
+    "rationale": "Modified in stage 03 (links or challenge revision).",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-010",
+    "kind": "added",
+    "current_refs": [
+     "COV-CE-SESSION"
+    ],
+    "previous_ids": [],
+    "rationale": "Added in stage 03.",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-011",
+    "kind": "added",
+    "current_refs": [
+     "COV-CE-LOGIN"
+    ],
+    "previous_ids": [],
+    "rationale": "Added in stage 03.",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-012",
+    "kind": "added",
+    "current_refs": [
+     "COV-CE-GATE"
+    ],
+    "previous_ids": [],
+    "rationale": "Added in stage 03.",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-013",
+    "kind": "added",
+    "current_refs": [
+     "COV-CE-XSITE"
+    ],
+    "previous_ids": [],
+    "rationale": "Added in stage 03.",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-014",
+    "kind": "added",
+    "current_refs": [
+     "COV-CE-EXPORT"
+    ],
+    "previous_ids": [],
+    "rationale": "Added in stage 03.",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-015",
+    "kind": "added",
+    "current_refs": [
+     "COV-CE-OMITTED"
+    ],
+    "previous_ids": [],
+    "rationale": "Added in stage 03.",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-016",
+    "kind": "added",
+    "current_refs": [
+     "COV-METHODCOV"
+    ],
+    "previous_ids": [],
+    "rationale": "Added in stage 03.",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-017",
+    "kind": "added",
+    "current_refs": [
+     "COV-H-CONFLICTS"
+    ],
+    "previous_ids": [],
+    "rationale": "Added in stage 03.",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-018",
+    "kind": "added",
+    "current_refs": [
+     "COV-H-IDMAP"
+    ],
+    "previous_ids": [],
+    "rationale": "Added in stage 03.",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-019",
+    "kind": "added",
+    "current_refs": [
+     "G-CHAL-RUNTIME"
+    ],
+    "previous_ids": [],
+    "rationale": "Added in stage 03.",
+    "evidence_refs": []
+   },
+   {
+    "id": "CH-03-020",
+    "kind": "added",
+    "current_refs": [
+     "G-CHAL-SUPPLY"
+    ],
+    "previous_ids": [],
+    "rationale": "Added in stage 03.",
+    "evidence_refs": []
+   }
+  ],
+  "identity_map": []
+ }
+}

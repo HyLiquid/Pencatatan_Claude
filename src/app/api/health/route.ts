@@ -1,25 +1,47 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { getDb } from "@/db";
+import { SESSION_COOKIE, authSecretProblem, verifySession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-/** Cek koneksi database (tanpa login). Tidak menampilkan token/rahasia. */
+const noStore = { "Cache-Control": "no-store" };
+
+/**
+ * Cek kesehatan.
+ * - Tanpa login: hanya { ok: true/false } — tidak membocorkan konfigurasi, host database, atau pesan error.
+ * - Sudah login: tambahan diagnosis (tanpa nilai rahasia) untuk membantu mencari masalah.
+ */
 export async function GET() {
-  const url = process.env.TURSO_DATABASE_URL?.trim() ?? "";
-  const info = {
-    database_url_terisi: !!url,
-    database_host: url ? url.replace(/^\w+:\/\//, "").split("/")[0] : null,
-    auth_token_terisi: !!process.env.TURSO_AUTH_TOKEN?.trim(),
-    auth_secret_terisi: !!process.env.AUTH_SECRET,
-  };
+  const user = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
+  let ok = true;
+  let error: string | null = null;
+  let counts: { slot?: number; akun?: number } = {};
+  const secretProblem = authSecretProblem();
+  if (secretProblem) {
+    ok = false;
+    error = secretProblem;
+  }
   try {
     const db = await getDb();
-    const slots = await db.get<{ c: number }>("SELECT COUNT(*) c FROM slots");
-    const pkgs = await db.get<{ c: number }>("SELECT COUNT(*) c FROM packages");
-    return NextResponse.json({ ok: true, ...info, slot: slots?.c, paket: pkgs?.c });
+    const slot = (await db.get<{ c: number }>("SELECT COUNT(*) c FROM slots WHERE is_active=1"))?.c;
+    const akun = (await db.get<{ c: number }>("SELECT COUNT(*) c FROM accounts"))?.c;
+    counts = { slot, akun };
   } catch (e) {
-    const err = e as Error & { cause?: unknown };
-    const cause = err.cause instanceof Error ? `${err.cause.name}: ${err.cause.message}` : err.cause ? String(err.cause) : null;
-    return NextResponse.json({ ok: false, ...info, error: err.message, cause }, { status: 500 });
+    ok = false;
+    error = error ?? (e as Error).message;
+    console.error("[health]", e);
   }
+  if (!user) return NextResponse.json({ ok }, { status: ok ? 200 : 503, headers: noStore });
+  return NextResponse.json(
+    {
+      ok,
+      database_url_terisi: !!process.env.TURSO_DATABASE_URL?.trim(),
+      auth_token_terisi: !!process.env.TURSO_AUTH_TOKEN?.trim(),
+      auth_secret_ok: !secretProblem,
+      ...counts,
+      error,
+    },
+    { status: ok ? 200 : 503, headers: noStore },
+  );
 }

@@ -8,8 +8,29 @@ export function idleMinutes() {
   return Number.isFinite(n) && n >= 1 ? Math.min(n, 24 * 60) : 30;
 }
 
+export const MIN_SECRET_LENGTH = 32;
+
+export class AuthConfigError extends Error {}
+
+/** True bila berjalan sebagai produksi (Vercel atau `next start`). */
+export function isProduction() {
+  return process.env.NODE_ENV === "production" || !!process.env.VERCEL;
+}
+
+/** Cek AUTH_SECRET: di produksi wajib ada dan minimal 32 karakter (tidak ada kunci cadangan). */
+export function authSecretProblem(): string | null {
+  const secret = process.env.AUTH_SECRET?.trim() ?? "";
+  if (!isProduction()) return null;
+  if (!secret) return "AUTH_SECRET belum diisi di Environment Variables.";
+  if (secret.length < MIN_SECRET_LENGTH) return `AUTH_SECRET terlalu pendek (minimal ${MIN_SECRET_LENGTH} karakter).`;
+  return null;
+}
+
 function key() {
-  const secret = process.env.AUTH_SECRET || "dev-secret-ganti-di-produksi-minimal-32-karakter";
+  const problem = authSecretProblem();
+  if (problem) throw new AuthConfigError(problem);
+  // Kunci khusus pengembangan lokal (NODE_ENV=development); tidak pernah dipakai di produksi.
+  const secret = process.env.AUTH_SECRET?.trim() || "dev-only-secret-tidak-dipakai-di-produksi";
   return new TextEncoder().encode(secret);
 }
 
@@ -40,7 +61,8 @@ export function sessionCookieOptions() {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production" && process.env.INSECURE_COOKIE !== "1",
+    // INSECURE_COOKIE hanya untuk uji lokal; diabaikan di Vercel.
+    secure: isProduction() && !(process.env.INSECURE_COOKIE === "1" && !process.env.VERCEL),
     path: "/",
     // cookie ikut kedaluwarsa bersama token; diperpanjang setiap ada aktivitas
     maxAge: idleMinutes() * 60,

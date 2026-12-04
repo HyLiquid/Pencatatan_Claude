@@ -1,0 +1,2600 @@
+{
+ "schema_version": "1.0",
+ "artifact_type": "TM_REPORT",
+ "model_id": "claude-sharing-quick-web",
+ "revision": "r1",
+ "parent_revision": null,
+ "status": "partial",
+ "analysis_depth": "quick",
+ "architecture_ids": [
+  "web"
+ ],
+ "selected_methods": [],
+ "processed_inputs": [
+  {
+   "id": "IN-01",
+   "locator": "README.md",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-02",
+   "locator": ".env.example",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-03",
+   "locator": ".gitignore",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-04",
+   "locator": "next.config.mjs",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-05",
+   "locator": "package.json",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-06",
+   "locator": "src/middleware.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-07",
+   "locator": "src/lib/auth.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-08",
+   "locator": "src/lib/session.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-09",
+   "locator": "src/lib/backup.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-10",
+   "locator": "src/app/actions.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-11",
+   "locator": "src/app/api/backup/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-12",
+   "locator": "src/app/api/health/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-13",
+   "locator": "src/app/api/ping/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-14",
+   "locator": "src/app/api/import-template/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-15",
+   "locator": "src/app/api/export/[type]/route.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-16",
+   "locator": "src/app/login/page.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-17",
+   "locator": "src/app/layout.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-18",
+   "locator": "src/app/(app)/layout.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-19",
+   "locator": "src/app/page.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-20",
+   "locator": "src/app/manifest.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-21",
+   "locator": "src/db/index.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-22",
+   "locator": "src/lib/queries.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-23",
+   "locator": "src/components/idle.tsx",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-24",
+   "locator": "scripts/backup.ts",
+   "access": "read",
+   "coverage": "rev 889e343 (on-disk); full read in this quick run",
+   "reason": null
+  },
+  {
+   "id": "IN-25",
+   "locator": "src/lib/importer.ts",
+   "access": "partial",
+   "coverage": "rev 889e343; lines 1-60 of 182 read in this run",
+   "reason": "Remaining lines not read (context budget)."
+  },
+  {
+   "id": "IN-26",
+   "locator": "src/lib/subscription.ts",
+   "access": "partial",
+   "coverage": "rev 889e343; lines 80-101 plus grep of signatures/template strings; 750 lines",
+   "reason": "Business logic not read in full (context budget)."
+  },
+  {
+   "id": "IN-27",
+   "locator": "src/lib/finance.ts",
+   "access": "partial",
+   "coverage": "rev 889e343; grep of template-string lines only",
+   "reason": "Not read in full."
+  },
+  {
+   "id": "IN-28",
+   "locator": "package-lock.json",
+   "access": "partial",
+   "coverage": "rev 889e343; grep for node_modules/next entry (lines 4457-4460)",
+   "reason": "Lockfile not read beyond framework version."
+  },
+  {
+   "id": "IN-29",
+   "locator": "src/** (pattern search)",
+   "access": "partial",
+   "coverage": "rev 889e343; Grep for HTML sinks, URLs, storage, requireUser",
+   "reason": "Search hits only; files not read."
+  },
+  {
+   "id": "IN-30",
+   "locator": "threat-model/2026-12-04-quick-web/SYSTEM_UNDER_REVIEW.md",
+   "access": "read",
+   "coverage": "written in this run; full read as bundle",
+   "reason": null
+  }
+ ],
+ "unprocessed_inputs": [
+  {
+   "id": "UN-01",
+   "locator": "src/app/(app)/*/page.tsx and src/app/(app)/pelanggan/[id]/page.tsx",
+   "access": "skipped",
+   "coverage": "rev 889e343; not read",
+   "reason": "Context budget; rendering covered by search only."
+  },
+  {
+   "id": "UN-02",
+   "locator": "src/components/{client,nav,report-filter,slots,transactions,ui}.tsx, src/components/ui/*",
+   "access": "skipped",
+   "coverage": "rev 889e343; not read",
+   "reason": "Context budget."
+  },
+  {
+   "id": "UN-03",
+   "locator": "src/lib/{period,time,filter,utils}.ts",
+   "access": "skipped",
+   "coverage": "rev 889e343; not read",
+   "reason": "Low boundary relevance."
+  },
+  {
+   "id": "UN-04",
+   "locator": "tests/*, tailwind.config.ts, postcss.config.mjs, tsconfig.json, vitest.config.ts, public/*",
+   "access": "skipped",
+   "coverage": "rev 889e343; not read",
+   "reason": "Not security-boundary material / binary icons."
+  },
+  {
+   "id": "UN-05",
+   "locator": "node_modules/",
+   "access": "skipped",
+   "coverage": "excluded",
+   "reason": "Out of scope: dependency/vendor tree."
+  },
+  {
+   "id": "UN-06",
+   "locator": ".env",
+   "access": "skipped",
+   "coverage": "excluded",
+   "reason": "Out of scope: secret file never opened."
+  },
+  {
+   "id": "UN-07",
+   "locator": "git working-tree status",
+   "access": "unavailable",
+   "coverage": "not_checked",
+   "reason": "Git LFS clean/process filters configured; runbook forbids status/working-tree diff."
+  }
+ ],
+ "attachments": [],
+ "continuation": null,
+ "model": {
+  "scope": {
+   "description": "Quick web security threat model of the Claude Sharing management dashboard (Next.js 15 on Vercel with Turso) at commit 889e343.",
+   "in_scope": [
+    "Login and session lifecycle",
+    "Middleware gate",
+    "Server actions",
+    "API routes /api/health, /api/ping, /api/backup, /api/export, /api/import-template",
+    "CSV/XLSX export and JSON backup",
+    "CSV import",
+    "App-to-database link (design level)"
+   ],
+   "out_of_scope": [
+    "Vercel and Turso platform internals",
+    "node_modules / dependency source",
+    ".env and secret values",
+    "Live deployment configuration",
+    "Privacy/regulatory analysis (not requested)",
+    "Business-rule correctness"
+   ],
+   "objectives": [
+    "Identify design-level threats to owner authority, customer data and financial records",
+    "Propose architectural outcomes and falsifiable verification"
+   ],
+   "assumptions": [
+    "Deployment is public on Vercel as the README describes",
+    "Only the owner account exists in production",
+    "Repository on disk matches commit 889e343 except .gitignore"
+   ],
+   "limitations": [
+    "Quick analysis only; not the six-stage deep process and no deep challenge pass.",
+    "No registered method executed; STRIDE-style questions used as coverage lenses only.",
+    "UI pages and components, remaining lib helpers and tests not read.",
+    "No runtime verification, build, test or network access performed; all verification is not_run.",
+    "Framework (Next.js) default protections and deployment env configuration not observed.",
+    "No secure-coding pack; technology-specific prescriptions unverified.",
+    "Library registry identities not checked against a supplied registry.",
+    "No risk rubric supplied; all risks unrated."
+   ]
+  },
+  "evidence": [
+   {
+    "id": "E1",
+    "locator": "README.md:1-83",
+    "source_kind": "document",
+    "source_revision": null,
+    "date": "2026-12-04",
+    "statement": "Single-owner dashboard on Next.js 15 + libSQL/Turso, deployed on Vercel with env vars AUTH_SECRET, ADMIN_USERNAME, ADMIN_PASSWORD, TURSO_*; Secure cookie in production; idle logout; JSON backup; audit_logs for all changes. Documented default local credential admin/[REDACTED:default-password].",
+    "status": "claim",
+    "purpose": "description",
+    "access": "read",
+    "limitations": "Documentation claim; not verified against deployment.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E2",
+    "locator": "src/lib/session.ts:11-14",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "JWT signing key falls back to a hard-coded string [REDACTED:fallback-signing-secret] when AUTH_SECRET is unset; no production guard.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E3",
+    "locator": "src/lib/session.ts:16-48",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "HS256 JWT with sub=username and exp = idle window (1..1440 min, default 30); cookie httpOnly, SameSite=Lax, Secure in production unless INSECURE_COOKIE=1, maxAge = idle window.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E4",
+    "locator": "src/middleware.ts:4-26",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Middleware exempts /api/health and /manifest.webmanifest, otherwise requires a valid session (401 for /api/*, redirect otherwise); sliding renewal re-signs cookie after 60 s; matcher excludes static assets and paths starting with icon/apple-icon.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E5",
+    "locator": "src/app/api/health/route.ts:7-24",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Unauthenticated health endpoint returns booleans for whether TURSO_DATABASE_URL, TURSO_AUTH_TOKEN and AUTH_SECRET are set, the database host, counts, and raw DB error message/cause on failure.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E6",
+    "locator": "src/app/api/backup/route.ts:8-17; src/lib/backup.ts:3-10",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "GET /api/backup logs an audit row and returns a JSON dump of all business tables (users excluded); no in-handler authentication; no explicit Cache-Control.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E7",
+    "locator": "src/app/api/export/[type]/route.ts:14-20,39-139",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "GET export of transaction history / finance report as CSV or XLSX; no in-handler authentication; CSV escaping quotes cells but does not neutralize leading = + - @; no explicit Cache-Control.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E8",
+    "locator": "src/app/actions.ts:38-53",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Mutating server actions run through run(), which calls requireUser() first; unexpected errors return the raw error message to the client.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E9",
+    "locator": "src/app/actions.ts:66-80",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "loginAction does username lookup and bcrypt compare then sets the session cookie; no attempt counting, delay or lockout in application code; logoutAction only deletes the cookie.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E10",
+    "locator": "src/app/actions.ts:82-96",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "changePasswordAction verifies current password, min length 6, updates hash; no invalidation of other existing session tokens.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E11",
+    "locator": "src/db/index.ts:168-193,321-334",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "First init seeds an admin user from ADMIN_USERNAME/ADMIN_PASSWORD, falling back to admin/[REDACTED:default-password] when unset.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E12",
+    "locator": "src/db/index.ts:51-150",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Schema: users without roles; customers with name/phone/notes; transactions, hpp, operational_expenses, subscription_history; audit_logs without an actor column.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E13",
+    "locator": "src/lib/queries.ts:31-88",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Transaction listing uses bound parameters for all filter values; LIMIT interpolated only from a floored number.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E14",
+    "locator": "src/app/(app)/layout.tsx:27-32",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "App layout calls requireUser() before rendering (app) pages.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E15",
+    "locator": "src/lib/auth.ts:6-10",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "requireUser verifies the JWT and returns the username without a database lookup.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E16",
+    "locator": "package-lock.json:4457-4460",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "next is locked at 15.5.29.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "partial",
+    "limitations": "Bounded grep of lockfile; rest of lockfile not read.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E17",
+    "locator": ".gitignore:1-10",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": ".env, local DB files, data/backups and threat-model/ are git-ignored.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E18",
+    "locator": "src/components/idle.tsx:14-107",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Client idle timer via localStorage triggers logoutAction on timeout; 'stay signed in' calls /api/ping to refresh the cookie.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E19",
+    "locator": "src/** (search)",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "No matches for dangerouslySetInnerHTML, innerHTML, <script, eval(, new Function in src; external URLs only in comments.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "partial",
+    "limitations": "Search-only; JSX components not fully read.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E20",
+    "locator": "src/app/actions.ts:314-332; src/lib/importer.ts:1-60",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "CSV import from upload (max 2 MB) or pasted text, parsed by a custom parser and passed to createTransaction.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "partial",
+    "limitations": "importer.ts lines 61-182 not read.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E21",
+    "locator": ".env.example:1-15",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "Env template with placeholder AUTH_SECRET, ADMIN_USERNAME admin, ADMIN_PASSWORD [REDACTED:default-password], empty Turso vars, INSECURE_COOKIE, SESSION_IDLE_MINUTES.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E22",
+    "locator": "src/lib/subscription.ts:83-101",
+    "source_kind": "repository",
+    "source_revision": "889e343",
+    "date": "2026-12-04",
+    "statement": "logAudit records entity, action, summary, before/after JSON and timestamp; no acting user.",
+    "status": "observation",
+    "purpose": "implementation",
+    "access": "partial",
+    "limitations": "Only this range of subscription.ts read.",
+    "excerpt": null,
+    "derived_from": []
+   },
+   {
+    "id": "E23",
+    "locator": "session:caller-request",
+    "source_kind": "caller",
+    "source_revision": null,
+    "date": "2026-12-04",
+    "statement": "Caller requested '/threat-model quick web': quick depth, web architecture.",
+    "status": "claim",
+    "purpose": "description",
+    "access": "read",
+    "limitations": "",
+    "excerpt": null,
+    "derived_from": []
+   }
+  ],
+  "system": {
+   "assets": [
+    {
+     "id": "A-APP",
+     "kind": "application",
+     "description": "Next.js App Router application (pages, server actions, API routes) running as Vercel functions",
+     "basis": "observed",
+     "evidence_refs": [
+      "E1",
+      "E4",
+      "E8"
+     ],
+     "rationale": "Code and README describe the app and its deploy target.",
+     "related_refs": []
+    },
+    {
+     "id": "A-DB",
+     "kind": "datastore",
+     "description": "libSQL/Turso database holding customers, transactions, finance records, user password hashes and audit logs",
+     "basis": "observed",
+     "evidence_refs": [
+      "E12",
+      "E11"
+     ],
+     "rationale": "Schema in src/db/index.ts.",
+     "related_refs": []
+    },
+    {
+     "id": "A-BROWSER",
+     "kind": "client",
+     "description": "Owner's browser / installed PWA holding the session cookie",
+     "basis": "observed",
+     "evidence_refs": [
+      "E3",
+      "E18"
+     ],
+     "rationale": "Cookie and client idle code.",
+     "related_refs": []
+    }
+   ],
+   "actors": [
+    {
+     "id": "AC-OWNER",
+     "kind": "human",
+     "description": "Authenticated business owner (only role; every user has full authority)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E12",
+      "E15"
+     ],
+     "rationale": "No role model in schema or requireUser.",
+     "related_refs": []
+    },
+    {
+     "id": "AC-ANON",
+     "kind": "external",
+     "description": "Unauthenticated internet client able to reach the public deployment",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1"
+     ],
+     "rationale": "README describes a public Vercel deployment.",
+     "related_refs": []
+    },
+    {
+     "id": "AC-XSITE",
+     "kind": "external",
+     "description": "Attacker-controlled cross-site page visited by the owner while signed in",
+     "basis": "proposed_design",
+     "evidence_refs": [
+      "E3"
+     ],
+     "rationale": "Standard web adversary; SameSite=Lax cookie is the relevant premise.",
+     "related_refs": []
+    },
+    {
+     "id": "AC-TOKEN",
+     "kind": "external",
+     "description": "Party who obtained a valid session token (shared device, malware, leaked cookie)",
+     "basis": "proposed_design",
+     "evidence_refs": [
+      "E3"
+     ],
+     "rationale": "Assumed capability for session-lifecycle analysis.",
+     "related_refs": []
+    }
+   ],
+   "data": [
+    {
+     "id": "D-CUST",
+     "kind": "personal-data",
+     "description": "Customer names, phone numbers and notes",
+     "basis": "observed",
+     "evidence_refs": [
+      "E12"
+     ],
+     "rationale": "customers table.",
+     "related_refs": []
+    },
+    {
+     "id": "D-FIN",
+     "kind": "business-data",
+     "description": "Transactions, prices, HPP, operational expenses, reports",
+     "basis": "observed",
+     "evidence_refs": [
+      "E12",
+      "E7"
+     ],
+     "rationale": "Tables and exports.",
+     "related_refs": []
+    },
+    {
+     "id": "D-CRED",
+     "kind": "credential",
+     "description": "Owner password hash and session JWT",
+     "basis": "observed",
+     "evidence_refs": [
+      "E3",
+      "E9",
+      "E12"
+     ],
+     "rationale": "users table and session cookie.",
+     "related_refs": []
+    },
+    {
+     "id": "D-SECRET",
+     "kind": "secret",
+     "description": "AUTH_SECRET signing key and Turso auth token (env vars; values never read)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E2",
+      "E5"
+     ],
+     "rationale": "Referenced by name only.",
+     "related_refs": []
+    },
+    {
+     "id": "D-BACKUP",
+     "kind": "export",
+     "description": "Full JSON backup and CSV/XLSX exports",
+     "basis": "observed",
+     "evidence_refs": [
+      "E6",
+      "E7"
+     ],
+     "rationale": "Backup and export routes.",
+     "related_refs": []
+    },
+    {
+     "id": "D-AUDIT",
+     "kind": "log",
+     "description": "audit_logs entries with before/after snapshots",
+     "basis": "observed",
+     "evidence_refs": [
+      "E12",
+      "E22"
+     ],
+     "rationale": "Audit table and logger.",
+     "related_refs": []
+    },
+    {
+     "id": "D-HEALTH",
+     "kind": "config-metadata",
+     "description": "Health output: config-presence booleans, DB host, error text",
+     "basis": "observed",
+     "evidence_refs": [
+      "E5"
+     ],
+     "rationale": "Health route.",
+     "related_refs": []
+    }
+   ],
+   "zones": [
+    {
+     "id": "Z-NET",
+     "kind": "zone",
+     "description": "Public internet / other websites",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1"
+     ],
+     "rationale": "Public deployment.",
+     "related_refs": []
+    },
+    {
+     "id": "Z-ORIGIN",
+     "kind": "zone",
+     "description": "Application origin in the owner's browser",
+     "basis": "observed",
+     "evidence_refs": [
+      "E3"
+     ],
+     "rationale": "Cookie scoped to app origin.",
+     "related_refs": []
+    },
+    {
+     "id": "Z-APP",
+     "kind": "zone",
+     "description": "Server-side app runtime (Vercel functions)",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1"
+     ],
+     "rationale": "README deploy target.",
+     "related_refs": []
+    },
+    {
+     "id": "Z-DB",
+     "kind": "zone",
+     "description": "Turso database service",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1"
+     ],
+     "rationale": "README deploy target.",
+     "related_refs": []
+    },
+    {
+     "id": "Z-SHEET",
+     "kind": "zone",
+     "description": "Owner's local spreadsheet application opening exports",
+     "basis": "proposed_design",
+     "evidence_refs": [
+      "E7"
+     ],
+     "rationale": "Exports are CSV/XLSX intended for spreadsheet use.",
+     "related_refs": []
+    }
+   ],
+   "boundaries": [
+    {
+     "id": "B-NET-APP",
+     "kind": "trust-boundary",
+     "description": "Internet to app server: middleware session gate and per-handler checks",
+     "basis": "observed",
+     "evidence_refs": [
+      "E4",
+      "E8",
+      "E14"
+     ],
+     "rationale": "All requests cross here.",
+     "related_refs": [],
+     "side_refs": [
+      "Z-NET",
+      "Z-APP"
+     ],
+     "owner_architecture": "web",
+     "gap_refs": [
+      "G-EDGE"
+     ]
+    },
+    {
+     "id": "B-XSITE",
+     "kind": "trust-boundary",
+     "description": "Cross-site browser context to application origin (cookie-bearing requests)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E3"
+     ],
+     "rationale": "SameSite=Lax governs cross-site cookie attachment.",
+     "related_refs": [],
+     "side_refs": [
+      "Z-NET",
+      "Z-ORIGIN"
+     ],
+     "owner_architecture": "web",
+     "gap_refs": []
+    },
+    {
+     "id": "B-APP-DB",
+     "kind": "trust-boundary",
+     "description": "App runtime to Turso database (auth token)",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1",
+      "E5"
+     ],
+     "rationale": "Network link to DB service.",
+     "related_refs": [],
+     "side_refs": [
+      "Z-APP",
+      "Z-DB"
+     ],
+     "owner_architecture": "web",
+     "gap_refs": [
+      "G-DBLINK"
+     ]
+    },
+    {
+     "id": "B-EXPORT",
+     "kind": "trust-boundary",
+     "description": "Exported file into spreadsheet interpreter",
+     "basis": "proposed_design",
+     "evidence_refs": [
+      "E7"
+     ],
+     "rationale": "Spreadsheet evaluates cell content as formulas.",
+     "related_refs": [],
+     "side_refs": [
+      "Z-APP",
+      "Z-SHEET"
+     ],
+     "owner_architecture": "web",
+     "gap_refs": []
+    }
+   ],
+   "flows": [
+    {
+     "id": "F-LOGIN",
+     "description": "Browser submits credentials to loginAction; app sets session cookie",
+     "basis": "observed",
+     "evidence_refs": [
+      "E9",
+      "E3"
+     ],
+     "rationale": "Login path.",
+     "source_ref": "AC-ANON",
+     "target_ref": "EP-LOGIN",
+     "data_refs": [
+      "D-CRED"
+     ],
+     "boundary_refs": [
+      "B-NET-APP"
+     ],
+     "gap_refs": []
+    },
+    {
+     "id": "F-ACTION",
+     "description": "Signed-in browser invokes mutating server actions",
+     "basis": "observed",
+     "evidence_refs": [
+      "E8"
+     ],
+     "rationale": "State-changing requests.",
+     "source_ref": "AC-OWNER",
+     "target_ref": "EP-ACTIONS",
+     "data_refs": [
+      "D-CUST",
+      "D-FIN",
+      "D-CRED"
+     ],
+     "boundary_refs": [
+      "B-NET-APP",
+      "B-XSITE"
+     ],
+     "gap_refs": []
+    },
+    {
+     "id": "F-HEALTH",
+     "description": "Anonymous client reads health metadata",
+     "basis": "observed",
+     "evidence_refs": [
+      "E5"
+     ],
+     "rationale": "Unauthenticated path.",
+     "source_ref": "AC-ANON",
+     "target_ref": "EP-HEALTH",
+     "data_refs": [
+      "D-HEALTH"
+     ],
+     "boundary_refs": [
+      "B-NET-APP"
+     ],
+     "gap_refs": []
+    },
+    {
+     "id": "F-BACKUP",
+     "description": "Signed-in browser downloads full JSON backup",
+     "basis": "observed",
+     "evidence_refs": [
+      "E6"
+     ],
+     "rationale": "Private response.",
+     "source_ref": "AC-OWNER",
+     "target_ref": "EP-BACKUP",
+     "data_refs": [
+      "D-BACKUP",
+      "D-CUST",
+      "D-FIN",
+      "D-AUDIT"
+     ],
+     "boundary_refs": [
+      "B-NET-APP"
+     ],
+     "gap_refs": [
+      "G-EDGE"
+     ]
+    },
+    {
+     "id": "F-EXPORT",
+     "description": "Signed-in browser downloads CSV/XLSX export",
+     "basis": "observed",
+     "evidence_refs": [
+      "E7"
+     ],
+     "rationale": "Private response.",
+     "source_ref": "AC-OWNER",
+     "target_ref": "EP-EXPORT",
+     "data_refs": [
+      "D-BACKUP",
+      "D-CUST",
+      "D-FIN"
+     ],
+     "boundary_refs": [
+      "B-NET-APP"
+     ],
+     "gap_refs": [
+      "G-EDGE"
+     ]
+    },
+    {
+     "id": "F-SHEET",
+     "description": "Owner opens exported CSV/XLSX in spreadsheet software",
+     "basis": "proposed_design",
+     "evidence_refs": [
+      "E7"
+     ],
+     "rationale": "Exports exist to be opened in spreadsheets.",
+     "source_ref": "A-APP",
+     "target_ref": "A-BROWSER",
+     "data_refs": [
+      "D-BACKUP"
+     ],
+     "boundary_refs": [
+      "B-EXPORT"
+     ],
+     "gap_refs": []
+    },
+    {
+     "id": "F-DB",
+     "description": "App reads/writes database using Turso token",
+     "basis": "observed",
+     "evidence_refs": [
+      "E12",
+      "E5"
+     ],
+     "rationale": "All persistence.",
+     "source_ref": "A-APP",
+     "target_ref": "A-DB",
+     "data_refs": [
+      "D-CUST",
+      "D-FIN",
+      "D-CRED",
+      "D-AUDIT"
+     ],
+     "boundary_refs": [
+      "B-APP-DB"
+     ],
+     "gap_refs": [
+      "G-DBLINK"
+     ]
+    }
+   ],
+   "entry_points": [
+    {
+     "id": "EP-LOGIN",
+     "kind": "server-action",
+     "description": "loginAction (username/password form)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E9"
+     ],
+     "rationale": "Unauthenticated action.",
+     "related_refs": []
+    },
+    {
+     "id": "EP-ACTIONS",
+     "kind": "server-action",
+     "description": "Authenticated mutating server actions (transactions, customers, finance, settings, password, import)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E8",
+      "E10",
+      "E20"
+     ],
+     "rationale": "actions.ts.",
+     "related_refs": []
+    },
+    {
+     "id": "EP-HEALTH",
+     "kind": "http-get",
+     "description": "GET /api/health (no auth)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E5",
+      "E4"
+     ],
+     "rationale": "Exempt in middleware.",
+     "related_refs": []
+    },
+    {
+     "id": "EP-BACKUP",
+     "kind": "http-get",
+     "description": "GET /api/backup",
+     "basis": "observed",
+     "evidence_refs": [
+      "E6"
+     ],
+     "rationale": "Full data dump.",
+     "related_refs": []
+    },
+    {
+     "id": "EP-EXPORT",
+     "kind": "http-get",
+     "description": "GET /api/export/[type]",
+     "basis": "observed",
+     "evidence_refs": [
+      "E7"
+     ],
+     "rationale": "CSV/XLSX exports.",
+     "related_refs": []
+    },
+    {
+     "id": "EP-PING",
+     "kind": "http-get",
+     "description": "GET /api/ping (session refresh)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E18",
+      "E4"
+     ],
+     "rationale": "Session keep-alive.",
+     "related_refs": []
+    },
+    {
+     "id": "EP-PAGES",
+     "kind": "http-get",
+     "description": "App pages under (app) layout",
+     "basis": "observed",
+     "evidence_refs": [
+      "E14"
+     ],
+     "rationale": "Rendered after requireUser.",
+     "related_refs": []
+    }
+   ],
+   "states": [
+    {
+     "id": "ST-SESSION",
+     "kind": "session-state",
+     "description": "Signed-in: stateless HS256 JWT cookie, sliding renewal, exp = idle window",
+     "basis": "observed",
+     "evidence_refs": [
+      "E3",
+      "E4"
+     ],
+     "rationale": "Session code.",
+     "related_refs": []
+    },
+    {
+     "id": "ST-SIGNEDOUT",
+     "kind": "session-state",
+     "description": "Signed-out: cookie deleted client-side; previously issued tokens remain cryptographically valid until exp",
+     "basis": "observed",
+     "evidence_refs": [
+      "E9",
+      "E3"
+     ],
+     "rationale": "Logout only deletes cookie.",
+     "related_refs": []
+    }
+   ],
+   "dependencies": [
+    {
+     "id": "DEP-NEXT",
+     "description": "Next.js 15.5.29 (middleware, server actions, routing)",
+     "basis": "observed",
+     "evidence_refs": [
+      "E16"
+     ],
+     "rationale": "Locked framework version.",
+     "source_ref": "A-APP",
+     "target_ref": null,
+     "gap_refs": [
+      "G-DEPTARGET"
+     ]
+    },
+    {
+     "id": "DEP-JOSE",
+     "description": "jose JWT library",
+     "basis": "observed",
+     "evidence_refs": [
+      "E3"
+     ],
+     "rationale": "Session signing.",
+     "source_ref": "A-APP",
+     "target_ref": null,
+     "gap_refs": [
+      "G-DEPTARGET"
+     ]
+    },
+    {
+     "id": "DEP-BCRYPT",
+     "description": "bcryptjs password hashing",
+     "basis": "observed",
+     "evidence_refs": [
+      "E9"
+     ],
+     "rationale": "Password verification.",
+     "source_ref": "A-APP",
+     "target_ref": null,
+     "gap_refs": [
+      "G-DEPTARGET"
+     ]
+    },
+    {
+     "id": "DEP-TURSO",
+     "description": "Turso/libSQL hosted database",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1"
+     ],
+     "rationale": "Data store.",
+     "source_ref": "A-APP",
+     "target_ref": "A-DB",
+     "gap_refs": []
+    },
+    {
+     "id": "DEP-VERCEL",
+     "description": "Vercel hosting/edge",
+     "basis": "claimed",
+     "evidence_refs": [
+      "E1"
+     ],
+     "rationale": "Deployment platform; configuration not observed.",
+     "source_ref": "A-APP",
+     "target_ref": null,
+     "gap_refs": [
+      "G-EDGE"
+     ]
+    }
+   ]
+  },
+  "methods": [],
+  "threats": [
+   {
+    "id": "T-001",
+    "scenario": "If AUTH_SECRET is unset in a deployment, the app signs sessions with a hard-coded fallback string visible in source; an anonymous client can first confirm this via GET /api/health (auth_secret_terisi=false) and then mint an HS256 JWT with any sub, gaining full owner authority over every page, action, backup and export.",
+    "objective": "Owner authority over all customer and finance data",
+    "affected_refs": [
+     "A-APP",
+     "EP-HEALTH",
+     "ST-SESSION",
+     "D-SECRET",
+     "B-NET-APP"
+    ],
+    "prerequisites": [
+     "AUTH_SECRET unset or empty in the running environment",
+     "Attacker knows the fallback string (source available to anyone with repo access)"
+    ],
+    "actor_assumptions": [
+     "Unauthenticated network access to the deployment",
+     "Can craft a JWT offline"
+    ],
+    "evidence_refs": [
+     "E2",
+     "E3",
+     "E5",
+     "E15"
+    ],
+    "method_refs": [],
+    "confidence": "medium",
+    "confidence_rationale": "Supports: fallback key and unauthenticated config disclosure both observed in code; requireUser trusts any validly signed sub without DB lookup. Against: README instructs setting AUTH_SECRET; production value unknown. Decided by G-DEPLOYENV.",
+    "finding_type": "evidenced_weakness",
+    "status": "open",
+    "gap_refs": [
+     "G-DEPLOYENV"
+    ],
+    "related_threat_refs": [
+     "T-004"
+    ],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-002",
+    "scenario": "An anonymous client performs online password guessing against loginAction; no attempt counting, delay or lockout exists in application code and the password policy minimum is 6 characters, so a weak owner password can be found and yields full authority.",
+    "objective": "Owner account takeover",
+    "affected_refs": [
+     "EP-LOGIN",
+     "D-CRED",
+     "AC-ANON"
+    ],
+    "prerequisites": [
+     "Owner password is guessable",
+     "No platform-level throttling in front of the action"
+    ],
+    "actor_assumptions": [
+     "Can send many login requests"
+    ],
+    "evidence_refs": [
+     "E9",
+     "E10"
+    ],
+    "method_refs": [],
+    "confidence": "medium",
+    "confidence_rationale": "Supports: no throttling in code; 6-char minimum. Against: bcrypt cost slows each attempt somewhat; platform protection may exist (G-RATELIMIT).",
+    "finding_type": "design_hypothesis",
+    "status": "open",
+    "gap_refs": [
+     "G-RATELIMIT"
+    ],
+    "related_threat_refs": [
+     "T-003"
+    ],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-003",
+    "scenario": "If ADMIN_PASSWORD (and ADMIN_USERNAME) are unset when the database is first initialised, the owner account is seeded with the publicly documented default credential; until changed in Settings, anyone can sign in.",
+    "objective": "Owner account takeover",
+    "affected_refs": [
+     "EP-LOGIN",
+     "D-CRED",
+     "A-DB"
+    ],
+    "prerequisites": [
+     "ADMIN_PASSWORD unset at first DB init",
+     "Owner has not changed the password"
+    ],
+    "actor_assumptions": [
+     "Knows the documented default"
+    ],
+    "evidence_refs": [
+     "E11",
+     "E1",
+     "E21"
+    ],
+    "method_refs": [],
+    "confidence": "low",
+    "confidence_rationale": "Supports: fallback observed in code. Against: README tells deployers to set ADMIN_PASSWORD and to change the default. Decided by G-DEPLOYENV and whether the stored hash still matches the default.",
+    "finding_type": "evidenced_weakness",
+    "status": "open",
+    "gap_refs": [
+     "G-DEPLOYENV"
+    ],
+    "related_threat_refs": [
+     "T-002"
+    ],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-004",
+    "scenario": "GET /api/health is exempt from authentication and returns configuration-presence booleans, the database host and raw database error messages/causes, giving an anonymous client reconnaissance (e.g. confirming T-001 preconditions, DB host targeting).",
+    "objective": "Confidentiality of deployment configuration metadata",
+    "affected_refs": [
+     "EP-HEALTH",
+     "D-HEALTH",
+     "B-NET-APP"
+    ],
+    "prerequisites": [
+     "Deployment publicly reachable"
+    ],
+    "actor_assumptions": [
+     "Unauthenticated HTTP access"
+    ],
+    "evidence_refs": [
+     "E5",
+     "E4"
+    ],
+    "method_refs": [],
+    "confidence": "high",
+    "confidence_rationale": "Supports: route and middleware exemption observed. Against: secret values themselves are not returned. Impact is an enabler rather than direct compromise.",
+    "finding_type": "evidenced_weakness",
+    "status": "open",
+    "gap_refs": [],
+    "related_threat_refs": [
+     "T-001"
+    ],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-005",
+    "scenario": "Session tokens are stateless and cannot be revoked: logout only deletes the cookie and a password change does not invalidate other tokens; with sliding renewal, a stolen token used at least once per idle window stays valid indefinitely.",
+    "objective": "Persistence of unauthorized owner access after logout or password change",
+    "affected_refs": [
+     "ST-SESSION",
+     "ST-SIGNEDOUT",
+     "D-CRED",
+     "EP-PING"
+    ],
+    "prerequisites": [
+     "Attacker obtained a valid session token"
+    ],
+    "actor_assumptions": [
+     "Holds a copied cookie value",
+     "Can make a request within each idle window"
+    ],
+    "evidence_refs": [
+     "E3",
+     "E4",
+     "E9",
+     "E10",
+     "E15"
+    ],
+    "method_refs": [],
+    "confidence": "medium",
+    "confidence_rationale": "Supports: no server-side session store, revocation list or token version observed. Against: token theft is a prerequisite; httpOnly reduces script theft.",
+    "finding_type": "design_hypothesis",
+    "status": "open",
+    "gap_refs": [],
+    "related_threat_refs": [],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-006",
+    "scenario": "API routes /api/backup and /api/export have no in-handler authentication and rely solely on middleware; a future matcher change, an excluded-prefix route (paths starting with 'icon'), or a framework middleware-bypass defect would expose the full customer and finance dump to anonymous clients.",
+    "objective": "Confidentiality of all business and customer data",
+    "affected_refs": [
+     "EP-BACKUP",
+     "EP-EXPORT",
+     "D-BACKUP",
+     "D-CUST",
+     "B-NET-APP"
+    ],
+    "prerequisites": [
+     "Middleware not executed or matcher not covering the route"
+    ],
+    "actor_assumptions": [
+     "Unauthenticated HTTP access"
+    ],
+    "evidence_refs": [
+     "E4",
+     "E6",
+     "E7",
+     "E16"
+    ],
+    "method_refs": [],
+    "confidence": "low",
+    "confidence_rationale": "Supports: single-layer protection observed. Against: current matcher covers /api/*; locked Next.js 15.5.29 is later than the known 2025 middleware-bypass fix (version comparison only, not verified). Pages and actions have a second check (E8, E14) that API routes lack.",
+    "finding_type": "design_hypothesis",
+    "status": "open",
+    "gap_refs": [
+     "G-FRAMEWORK"
+    ],
+    "related_threat_refs": [],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-007",
+    "scenario": "A cross-site page the owner visits attempts unintended state change: server-action POSTs carry the SameSite=Lax cookie only if same-site, but GET /api/backup performs a state change (audit write) and top-level cross-site navigation to it carries the cookie; protection of POST actions depends on the framework's Origin check, which was not inspected.",
+    "objective": "Integrity of business records and audit log",
+    "affected_refs": [
+     "EP-ACTIONS",
+     "EP-BACKUP",
+     "B-XSITE",
+     "D-AUDIT"
+    ],
+    "prerequisites": [
+     "Owner signed in",
+     "Owner visits attacker page",
+     "Framework Origin check absent or bypassable for the action path"
+    ],
+    "actor_assumptions": [
+     "Controls a web page",
+     "Cannot read cross-origin responses"
+    ],
+    "evidence_refs": [
+     "E3",
+     "E6",
+     "E8"
+    ],
+    "method_refs": [],
+    "confidence": "low",
+    "confidence_rationale": "Supports: Lax cookie and GET side effect observed. Against: Lax blocks cookies on cross-site POST subrequests; Next.js server actions are documented to compare Origin with Host (not verified here, G-FRAMEWORK); GET side effect is only an audit row and a download to the victim.",
+    "finding_type": "design_hypothesis",
+    "status": "open",
+    "gap_refs": [
+     "G-FRAMEWORK"
+    ],
+    "related_threat_refs": [],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "T-008",
+    "scenario": "Customer-controlled text (name, notes, cancel reason, CSV-imported values) is written to CSV exports without neutralizing leading = + - @; when the owner opens the export in a spreadsheet, a crafted value is interpreted as a formula (data exfiltration via external links or misleading values).",
+    "objective": "Integrity/confidentiality on the owner's device when handling exports",
+    "affected_refs": [
+     "EP-EXPORT",
+     "B-EXPORT",
+     "D-CUST",
+     "F-SHEET"
+    ],
+    "prerequisites": [
+     "Attacker-influenced text reaches a customer field (e.g. name supplied by customer, imported CSV)",
+     "Owner opens the CSV in spreadsheet software that evaluates formulas"
+    ],
+    "actor_assumptions": [
+     "Can influence customer-supplied text"
+    ],
+    "evidence_refs": [
+     "E7",
+     "E20"
+    ],
+    "method_refs": [],
+    "confidence": "low",
+    "confidence_rationale": "Supports: escaping code observed lacks formula neutralization. Against: data is entered by the owner, so attacker influence is indirect; modern spreadsheets warn on external links; XLSX path writes values via exceljs (not inspected for formula typing).",
+    "finding_type": "design_hypothesis",
+    "status": "open",
+    "gap_refs": [],
+    "related_threat_refs": [],
+    "resolution_evidence_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   }
+  ],
+  "controls": [
+   {
+    "id": "C-JWT",
+    "description": "HS256-signed session JWT with expiry equal to idle window",
+    "affected_refs": [
+     "ST-SESSION"
+    ],
+    "threat_refs": [
+     "T-001",
+     "T-005"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E3"
+    ],
+    "limitations": "Stateless; no revocation; key falls back to constant when AUTH_SECRET unset.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-COOKIE",
+    "description": "Session cookie httpOnly, SameSite=Lax, Secure in production",
+    "affected_refs": [
+     "A-BROWSER",
+     "B-XSITE"
+    ],
+    "threat_refs": [
+     "T-005",
+     "T-007"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E3"
+    ],
+    "limitations": "Secure disabled by INSECURE_COOKIE=1; Lax still sends cookie on top-level GET navigation.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-MIDDLEWARE",
+    "description": "Middleware session gate on all non-static paths except /api/health and manifest",
+    "affected_refs": [
+     "B-NET-APP"
+    ],
+    "threat_refs": [
+     "T-006",
+     "T-004"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E4"
+    ],
+    "limitations": "Only control on API routes; health exempted.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-REQUIREUSER",
+    "description": "requireUser() in app layout and in run() for every mutating server action",
+    "affected_refs": [
+     "EP-ACTIONS",
+     "EP-PAGES"
+    ],
+    "threat_refs": [
+     "T-006",
+     "T-007"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E8",
+     "E14",
+     "E15"
+    ],
+    "limitations": "Checks signature only; no DB user lookup; not used in API route handlers.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-BCRYPT",
+    "description": "Passwords stored as bcrypt hashes (cost 10)",
+    "affected_refs": [
+     "D-CRED"
+    ],
+    "threat_refs": [
+     "T-002"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E9",
+     "E10",
+     "E11"
+    ],
+    "limitations": "Does not limit attempt rate.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-PARAMSQL",
+    "description": "Bound SQL parameters for user-supplied filter values",
+    "affected_refs": [
+     "A-DB"
+    ],
+    "threat_refs": [
+     "T-006"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E13"
+    ],
+    "limitations": "Verified in queries.ts and actions.ts only; subscription.ts/finance.ts partially read.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-NORAWHTML",
+    "description": "No raw-HTML sinks found in src (React escaping applies)",
+    "affected_refs": [
+     "EP-PAGES"
+    ],
+    "threat_refs": [
+     "T-008"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E19"
+    ],
+    "limitations": "Search-only evidence; protects HTML views, not spreadsheet exports.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-BACKUPSCOPE",
+    "description": "Backup excludes the users table (password hashes)",
+    "affected_refs": [
+     "D-BACKUP"
+    ],
+    "threat_refs": [
+     "T-006"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E6"
+    ],
+    "limitations": "Still contains all customer personal data and audit snapshots.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   },
+   {
+    "id": "C-IDLE",
+    "description": "Client-side idle logout with server-side token expiry of same length",
+    "affected_refs": [
+     "ST-SESSION",
+     "A-BROWSER"
+    ],
+    "threat_refs": [
+     "T-005"
+    ],
+    "status": "implemented",
+    "evidence_refs": [
+     "E18",
+     "E3"
+    ],
+    "limitations": "Does not revoke copies of the token held elsewhere.",
+    "verification_refs": [],
+    "architecture_ids": [
+     "web"
+    ]
+   }
+  ],
+  "requirements": [],
+  "risks": [
+   {
+    "id": "R-001",
+    "threat_refs": [
+     "T-001"
+    ],
+    "status": "unrated",
+    "rubric": null,
+    "inputs": [],
+    "rating": null,
+    "original_values": [],
+    "rationale": "No risk rubric supplied; consequence described in the threat scenario.",
+    "uncertainty": "Supports: fallback key and unauthenticated config disclosure both observed in code; requireUser trusts any validly signed sub without DB lookup. Against: README instructs setting AUTH_SECRET; production value unknown. Decided by G-DEPLOYENV."
+   },
+   {
+    "id": "R-002",
+    "threat_refs": [
+     "T-002"
+    ],
+    "status": "unrated",
+    "rubric": null,
+    "inputs": [],
+    "rating": null,
+    "original_values": [],
+    "rationale": "No risk rubric supplied; consequence described in the threat scenario.",
+    "uncertainty": "Supports: no throttling in code; 6-char minimum. Against: bcrypt cost slows each attempt somewhat; platform protection may exist (G-RATELIMIT)."
+   },
+   {
+    "id": "R-003",
+    "threat_refs": [
+     "T-003"
+    ],
+    "status": "unrated",
+    "rubric": null,
+    "inputs": [],
+    "rating": null,
+    "original_values": [],
+    "rationale": "No risk rubric supplied; consequence described in the threat scenario.",
+    "uncertainty": "Supports: fallback observed in code. Against: README tells deployers to set ADMIN_PASSWORD and to change the default. Decided by G-DEPLOYENV and whether the stored hash still matches the default."
+   },
+   {
+    "id": "R-004",
+    "threat_refs": [
+     "T-004"
+    ],
+    "status": "unrated",
+    "rubric": null,
+    "inputs": [],
+    "rating": null,
+    "original_values": [],
+    "rationale": "No risk rubric supplied; consequence described in the threat scenario.",
+    "uncertainty": "Supports: route and middleware exemption observed. Against: secret values themselves are not returned. Impact is an enabler rather than direct compromise."
+   },
+   {
+    "id": "R-005",
+    "threat_refs": [
+     "T-005"
+    ],
+    "status": "unrated",
+    "rubric": null,
+    "inputs": [],
+    "rating": null,
+    "original_values": [],
+    "rationale": "No risk rubric supplied; consequence described in the threat scenario.",
+    "uncertainty": "Supports: no server-side session store, revocation list or token version observed. Against: token theft is a prerequisite; httpOnly reduces script theft."
+   },
+   {
+    "id": "R-006",
+    "threat_refs": [
+     "T-006"
+    ],
+    "status": "unrated",
+    "rubric": null,
+    "inputs": [],
+    "rating": null,
+    "original_values": [],
+    "rationale": "No risk rubric supplied; consequence described in the threat scenario.",
+    "uncertainty": "Supports: single-layer protection observed. Against: current matcher covers /api/*; locked Next.js 15.5.29 is later than the known 2025 middleware-bypass fix (version comparison only, not verified). Pages and actions have a second check (E8, E14) that API routes lack."
+   },
+   {
+    "id": "R-007",
+    "threat_refs": [
+     "T-007"
+    ],
+    "status": "unrated",
+    "rubric": null,
+    "inputs": [],
+    "rating": null,
+    "original_values": [],
+    "rationale": "No risk rubric supplied; consequence described in the threat scenario.",
+    "uncertainty": "Supports: Lax cookie and GET side effect observed. Against: Lax blocks cookies on cross-site POST subrequests; Next.js server actions are documented to compare Origin with Host (not verified here, G-FRAMEWORK); GET side effect is only an audit row and a download to the victim."
+   },
+   {
+    "id": "R-008",
+    "threat_refs": [
+     "T-008"
+    ],
+    "status": "unrated",
+    "rubric": null,
+    "inputs": [],
+    "rating": null,
+    "original_values": [],
+    "rationale": "No risk rubric supplied; consequence described in the threat scenario.",
+    "uncertainty": "Supports: escaping code observed lacks formula neutralization. Against: data is entered by the owner, so attacker influence is indirect; modern spreadsheets warn on external links; XLSX path writes values via exceljs (not inspected for formula typing)."
+   }
+  ],
+  "attack_trees": [],
+  "attack_paths": [],
+  "visualizations": [],
+  "coverage": [
+   {
+    "id": "COV-CONFIG",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "run-configuration",
+    "status": "not_applicable",
+    "reason": "Configuration only: MODE quick; REVIEW_SCOPE security; ARCHITECTURE web (caller-named); METHODS []; PRIVACY_PROFILES []; no method schedule; no other-regimes screening."
+   },
+   {
+    "id": "COV-INSPECT",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "inspection-coverage",
+    "status": "partial",
+    "reason": "24 files fully read and 5 partially (importer, subscription, finance, lockfile, src search) at 889e343 in this run; UI pages/components, remaining lib helpers and tests not read (context budget); node_modules and .env excluded; working tree not checked (LFS filters)."
+   },
+   {
+    "id": "COV-SCOPE",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "analysis-scope",
+    "status": "partial",
+    "reason": "Quick STRIDE-style baseline and web checks 1-8 applied to observed auth, session, API routes and exports. Not performed: deep six-stage challenge, any registered method, privacy analysis, runtime verification, dependency audit."
+   },
+   {
+    "id": "COV-S",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "stride:spoofing",
+    "status": "assessed",
+    "reason": "T-001, T-002, T-003, T-005."
+   },
+   {
+    "id": "COV-T",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "stride:tampering",
+    "status": "partial",
+    "reason": "T-007; business-rule tampering through authorized actions not analysed (single trusted owner)."
+   },
+   {
+    "id": "COV-R",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "stride:repudiation",
+    "status": "partial",
+    "reason": "audit_logs record no actor (E22); low relevance with one owner account; no threat raised."
+   },
+   {
+    "id": "COV-I",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "stride:information-disclosure",
+    "status": "assessed",
+    "reason": "T-004, T-006, T-008; raw error text in action responses goes only to authenticated owner."
+   },
+   {
+    "id": "COV-D",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "stride:denial-of-service",
+    "status": "not_assessed",
+    "reason": "Availability (Turso/Vercel quotas, large imports beyond 2 MB cap) not analysed."
+   },
+   {
+    "id": "COV-E",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "stride:elevation-of-privilege",
+    "status": "assessed",
+    "reason": "Single role; T-001 is the privilege-gaining path from anonymous."
+   },
+   {
+    "id": "COV-W1",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:state-change-authority",
+    "status": "partial",
+    "reason": "T-007; framework Origin check not inspected (G-FRAMEWORK)."
+   },
+   {
+    "id": "COV-W2",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:object-binding",
+    "status": "not_applicable",
+    "reason": "Single owner, no tenants or per-object ownership in schema (E12)."
+   },
+   {
+    "id": "COV-W3",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:user-content-rendering",
+    "status": "partial",
+    "reason": "No raw-HTML sinks found by search (E19); components not fully read (G-UIREAD); spreadsheet interpreter path raised as T-008."
+   },
+   {
+    "id": "COV-W4",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:private-response-caching",
+    "status": "partial",
+    "reason": "No explicit Cache-Control on backup/export; edge behavior unmapped (G-EDGE); treatment TR-008 proposed without a threat claim of leakage."
+   },
+   {
+    "id": "COV-W5",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:upload-preview-download",
+    "status": "partial",
+    "reason": "CSV import upload is parsed, not rendered or stored as a file (E20); importer lines 61-182 unread."
+   },
+   {
+    "id": "COV-W6",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:third-party-code",
+    "status": "assessed",
+    "reason": "No third-party scripts or external resources found in layouts read (E19, src/app/layout.tsx); fonts are system fonts."
+   },
+   {
+    "id": "COV-W7",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:session-transitions",
+    "status": "assessed",
+    "reason": "T-005."
+   },
+   {
+    "id": "COV-W8",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "web:async-delegated-authority",
+    "status": "not_applicable",
+    "reason": "No background jobs or queues observed; statuses computed at request time (E1)."
+   },
+   {
+    "id": "COV-H-REQ",
+    "target_ref": null,
+    "method_ref": null,
+    "lens": "handoff:requirements",
+    "status": "not_assessed",
+    "reason": "No requirements proposed in this quick pass; outcomes are in treatments."
+   }
+  ],
+  "conflicts": [],
+  "gaps": [
+   {
+    "id": "G-DEPLOYENV",
+    "kind": "evidence",
+    "description": "Whether production sets AUTH_SECRET and ADMIN_PASSWORD (fallbacks apply otherwise).",
+    "needed": "Names-only listing of Vercel production env vars, or an authorized read of /api/health booleans.",
+    "affected_refs": [
+     "T-001",
+     "T-003"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E2",
+     "E11"
+    ]
+   },
+   {
+    "id": "G-RATELIMIT",
+    "kind": "evidence",
+    "description": "Any platform-level rate limiting or bot protection in front of the login action.",
+    "needed": "Vercel firewall / WAF configuration evidence.",
+    "affected_refs": [
+     "T-002"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E9"
+    ]
+   },
+   {
+    "id": "G-FRAMEWORK",
+    "kind": "technology",
+    "description": "Framework-provided protections not inspected: Next.js 15.5.29 server-action Origin/Host check and default Cache-Control on dynamic route handlers.",
+    "needed": "Framework documentation for the locked version or an authorized observation of response headers and cross-origin action rejection.",
+    "affected_refs": [
+     "T-007",
+     "T-006"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E16"
+    ]
+   },
+   {
+    "id": "G-EDGE",
+    "kind": "topology",
+    "description": "Unmapped Vercel edge/CDN layer between internet and functions; possible shared cache for private backup/export responses.",
+    "needed": "Response headers (Cache-Control, Vary, x-vercel-cache) from an authorized request, or Vercel config.",
+    "affected_refs": [
+     "B-NET-APP",
+     "F-BACKUP",
+     "F-EXPORT",
+     "DEP-VERCEL"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E6",
+     "E7"
+    ]
+   },
+   {
+    "id": "G-DBLINK",
+    "kind": "topology",
+    "description": "Transport security and token scope of the app-to-Turso link not observed.",
+    "needed": "Turso connection URL scheme and token permission scope (names/metadata only).",
+    "affected_refs": [
+     "B-APP-DB",
+     "F-DB"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E5"
+    ]
+   },
+   {
+    "id": "G-DEPTARGET",
+    "kind": "topology",
+    "description": "Library dependencies have no external endpoint; target left null.",
+    "needed": "None beyond package provenance review.",
+    "affected_refs": [
+     "DEP-NEXT",
+     "DEP-JOSE",
+     "DEP-BCRYPT"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E16"
+    ]
+   },
+   {
+    "id": "G-UIREAD",
+    "kind": "coverage",
+    "description": "Page and component files that render customer-controlled fields were not fully read; HTML-injection counterevidence is search-only.",
+    "needed": "Full read of src/components/*.tsx and src/app/(app)/*/page.tsx.",
+    "affected_refs": [
+     "EP-PAGES"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E19"
+    ]
+   },
+   {
+    "id": "G-PACK",
+    "kind": "technology",
+    "description": "No secure-coding pack (Next.js / jose / CSV export) supplied; technology-specific prescriptions are unverified.",
+    "needed": "An exact resolved secure-coding pack with provenance.",
+    "affected_refs": [
+     "A-APP"
+    ],
+    "status": "open",
+    "evidence_refs": []
+   },
+   {
+    "id": "G-WORKTREE",
+    "kind": "coverage",
+    "description": "Working-tree cleanliness not checked because Git LFS clean/process filters are configured; files were read from disk.",
+    "needed": "Caller-authorized git status, or confirmation that the working tree matches 889e343 apart from .gitignore.",
+    "affected_refs": [
+     "A-APP"
+    ],
+    "status": "open",
+    "evidence_refs": [
+     "E17"
+    ]
+   }
+  ],
+  "treatments": [
+   {
+    "id": "TR-001",
+    "threat_refs": [
+     "T-001"
+    ],
+    "outcome": "Fail closed: the app refuses to start or to issue/accept sessions in production when the signing secret is missing or too short, so no publicly known key can ever sign sessions.",
+    "status": "proposed",
+    "alternatives": [
+     "Startup check that aborts the deployment",
+     "Per-request refusal with a clear error page",
+     "Derive no default at all, even in development"
+    ],
+    "tradeoffs": [
+     "Misconfigured deploys become visibly broken instead of silently insecure",
+     "Local development needs an explicit secret"
+    ],
+    "dependency_refs": [
+     "DEP-JOSE"
+    ],
+    "pack_dependencies": [
+     {
+      "technology": "Next.js / Node.js web app",
+      "pack_id": null,
+      "status": "unavailable",
+      "provenance": null,
+      "limitations": "No secure-coding pack supplied; prescriptions are architectural only."
+     }
+    ],
+    "verification_refs": [
+     "V-001"
+    ],
+    "gap_refs": [
+     "G-PACK",
+     "G-DEPLOYENV"
+    ]
+   },
+   {
+    "id": "TR-002",
+    "threat_refs": [
+     "T-004",
+     "T-001"
+    ],
+    "outcome": "Limit anonymous health output to a liveness signal; move configuration presence and error details behind authentication or to server logs.",
+    "status": "proposed",
+    "alternatives": [
+     "Authenticated diagnostics page",
+     "Separate secret health token for uptime monitors",
+     "Remove the route"
+    ],
+    "tradeoffs": [
+     "Less self-service troubleshooting for the owner during first deploy"
+    ],
+    "dependency_refs": [],
+    "pack_dependencies": [
+     {
+      "technology": "Next.js / Node.js web app",
+      "pack_id": null,
+      "status": "unavailable",
+      "provenance": null,
+      "limitations": "No secure-coding pack supplied; prescriptions are architectural only."
+     }
+    ],
+    "verification_refs": [
+     "V-002"
+    ],
+    "gap_refs": [
+     "G-PACK"
+    ]
+   },
+   {
+    "id": "TR-003",
+    "threat_refs": [
+     "T-002",
+     "T-003"
+    ],
+    "outcome": "Constrain credential guessing and default credentials: throttle or temporarily block repeated failed logins per account and source, require a stronger password, and refuse to seed a known default password in production (force a first-login change instead).",
+    "status": "proposed",
+    "alternatives": [
+     "Platform firewall rate rule",
+     "Application-level counter stored in DB",
+     "Second factor for the owner"
+    ],
+    "tradeoffs": [
+     "Lockout can be abused to deny the owner access",
+     "Stored counters add writes per login"
+    ],
+    "dependency_refs": [
+     "DEP-BCRYPT",
+     "DEP-VERCEL"
+    ],
+    "pack_dependencies": [
+     {
+      "technology": "Next.js / Node.js web app",
+      "pack_id": null,
+      "status": "unavailable",
+      "provenance": null,
+      "limitations": "No secure-coding pack supplied; prescriptions are architectural only."
+     }
+    ],
+    "verification_refs": [
+     "V-003"
+    ],
+    "gap_refs": [
+     "G-PACK",
+     "G-RATELIMIT",
+     "G-DEPLOYENV"
+    ]
+   },
+   {
+    "id": "TR-004",
+    "threat_refs": [
+     "T-005"
+    ],
+    "outcome": "Make authority revocable: bind tokens to a server-side session or a per-user token version so logout, password change and an explicit 'sign out everywhere' invalidate outstanding tokens; consider an absolute session lifetime on top of the sliding window.",
+    "status": "proposed",
+    "alternatives": [
+     "Server session table keyed by random ID",
+     "token_version column checked in requireUser/middleware",
+     "Short absolute max lifetime only"
+    ],
+    "tradeoffs": [
+     "Adds a DB read per request (middleware runs at edge; may need a lighter check)",
+     "Absolute lifetime forces periodic re-login"
+    ],
+    "dependency_refs": [],
+    "pack_dependencies": [
+     {
+      "technology": "Next.js / Node.js web app",
+      "pack_id": null,
+      "status": "unavailable",
+      "provenance": null,
+      "limitations": "No secure-coding pack supplied; prescriptions are architectural only."
+     }
+    ],
+    "verification_refs": [
+     "V-004"
+    ],
+    "gap_refs": [
+     "G-PACK"
+    ]
+   },
+   {
+    "id": "TR-005",
+    "threat_refs": [
+     "T-006"
+    ],
+    "outcome": "Defense in depth for data-export routes: each API handler that returns private data independently verifies the session, so middleware misconfiguration or bypass does not expose data.",
+    "status": "proposed",
+    "alternatives": [
+     "Shared helper called at the top of every route handler",
+     "Move exports to server actions that already call requireUser"
+    ],
+    "tradeoffs": [
+     "Small duplication; must be remembered for new routes"
+    ],
+    "dependency_refs": [
+     "DEP-NEXT"
+    ],
+    "pack_dependencies": [
+     {
+      "technology": "Next.js / Node.js web app",
+      "pack_id": null,
+      "status": "unavailable",
+      "provenance": null,
+      "limitations": "No secure-coding pack supplied; prescriptions are architectural only."
+     }
+    ],
+    "verification_refs": [
+     "V-005"
+    ],
+    "gap_refs": [
+     "G-PACK",
+     "G-FRAMEWORK"
+    ]
+   },
+   {
+    "id": "TR-006",
+    "threat_refs": [
+     "T-007"
+    ],
+    "outcome": "Keep state change off GET and confirm cross-site request rejection: make backup download side-effect free or POST-initiated, and confirm the framework's Origin/Host check covers all server actions.",
+    "status": "proposed",
+    "alternatives": [
+     "Log backup via a separate POST before download",
+     "Accept the GET audit side effect as low impact"
+    ],
+    "tradeoffs": [
+     "Slightly more complex download flow"
+    ],
+    "dependency_refs": [
+     "DEP-NEXT"
+    ],
+    "pack_dependencies": [
+     {
+      "technology": "Next.js / Node.js web app",
+      "pack_id": null,
+      "status": "unavailable",
+      "provenance": null,
+      "limitations": "No secure-coding pack supplied; prescriptions are architectural only."
+     }
+    ],
+    "verification_refs": [
+     "V-006"
+    ],
+    "gap_refs": [
+     "G-PACK",
+     "G-FRAMEWORK"
+    ]
+   },
+   {
+    "id": "TR-007",
+    "threat_refs": [
+     "T-008"
+    ],
+    "outcome": "Keep exported customer text inert in spreadsheets: neutralize cells beginning with formula trigger characters in CSV output and write XLSX cells as plain strings.",
+    "status": "proposed",
+    "alternatives": [
+     "Prefix risky cells with a quote character",
+     "Offer XLSX only with typed string cells"
+    ],
+    "tradeoffs": [
+     "Values beginning with '-' or '+' (e.g. phone numbers) gain a visible prefix in CSV"
+    ],
+    "dependency_refs": [],
+    "pack_dependencies": [
+     {
+      "technology": "Next.js / Node.js web app",
+      "pack_id": null,
+      "status": "unavailable",
+      "provenance": null,
+      "limitations": "No secure-coding pack supplied; prescriptions are architectural only."
+     }
+    ],
+    "verification_refs": [
+     "V-007"
+    ],
+    "gap_refs": [
+     "G-PACK"
+    ]
+   },
+   {
+    "id": "TR-008",
+    "threat_refs": [
+     "T-006"
+    ],
+    "outcome": "Constrain recipients of private responses: mark backup/export responses non-storable by shared caches.",
+    "status": "proposed",
+    "alternatives": [
+     "Explicit no-store on these routes",
+     "Rely on confirmed platform defaults"
+    ],
+    "tradeoffs": [
+     "None significant for downloads"
+    ],
+    "dependency_refs": [
+     "DEP-VERCEL"
+    ],
+    "pack_dependencies": [
+     {
+      "technology": "Next.js / Node.js web app",
+      "pack_id": null,
+      "status": "unavailable",
+      "provenance": null,
+      "limitations": "No secure-coding pack supplied; prescriptions are architectural only."
+     }
+    ],
+    "verification_refs": [
+     "V-008"
+    ],
+    "gap_refs": [
+     "G-PACK",
+     "G-EDGE"
+    ]
+   }
+  ],
+  "verification": [
+   {
+    "id": "V-001",
+    "threat_refs": [
+     "T-001"
+    ],
+    "control_refs": [
+     "C-JWT"
+    ],
+    "approach": "In a caller-authorized staging deployment with AUTH_SECRET removed, start the app and attempt to load /dashboard with a JWT signed by the source fallback string.",
+    "expected_outcome": "App refuses to start or rejects the forged token.",
+    "prerequisite_evidence_refs": [
+     "E2"
+    ],
+    "pass_criteria": "Startup fails or forged token gets 401/redirect.",
+    "fail_criteria": "Forged token reaches /dashboard or /api/backup.",
+    "inconclusive_criteria": "Staging env cannot be confirmed to lack AUTH_SECRET, or app did not serve the route.",
+    "status": "not_run",
+    "result_evidence_refs": []
+   },
+   {
+    "id": "V-002",
+    "threat_refs": [
+     "T-004"
+    ],
+    "control_refs": [
+     "C-MIDDLEWARE"
+    ],
+    "approach": "Signed-out GET /api/health on staging, with the DB reachable and with the DB URL deliberately broken.",
+    "expected_outcome": "Response contains no configuration booleans, host or error text.",
+    "prerequisite_evidence_refs": [
+     "E5"
+    ],
+    "pass_criteria": "Only a liveness status is returned in both cases.",
+    "fail_criteria": "Any config-presence field, DB host or error message is returned.",
+    "inconclusive_criteria": "Endpoint unreachable or DB state not controlled.",
+    "status": "not_run",
+    "result_evidence_refs": []
+   },
+   {
+    "id": "V-003",
+    "threat_refs": [
+     "T-002",
+     "T-003"
+    ],
+    "control_refs": [
+     "C-BCRYPT"
+    ],
+    "approach": "Against a caller-authorized staging instance with a synthetic account, send a sequence of failed logins from one source and observe responses; separately initialize a fresh DB without ADMIN_PASSWORD.",
+    "expected_outcome": "Repeated failures are slowed/blocked; no default password is seeded or it is forced to change.",
+    "prerequisite_evidence_refs": [
+     "E9",
+     "E11"
+    ],
+    "pass_criteria": "Throttling observed within a defined threshold and default seed refused.",
+    "fail_criteria": "Unlimited attempts accepted at constant speed, or default credential signs in.",
+    "inconclusive_criteria": "Platform layer differs from production or thresholds unknown.",
+    "status": "not_run",
+    "result_evidence_refs": []
+   },
+   {
+    "id": "V-004",
+    "threat_refs": [
+     "T-005"
+    ],
+    "control_refs": [
+     "C-JWT",
+     "C-IDLE"
+    ],
+    "approach": "With synthetic sessions A and B for the same owner, copy B's cookie, then log out / change password in A; replay B's cookie against /dashboard and an action.",
+    "expected_outcome": "B's token is rejected after logout-everywhere or password change.",
+    "prerequisite_evidence_refs": [
+     "E9",
+     "E10"
+    ],
+    "pass_criteria": "Replayed token denied.",
+    "fail_criteria": "Replayed token still reaches pages or performs an action.",
+    "inconclusive_criteria": "Token expired naturally before replay, or test did not record which event preceded replay.",
+    "status": "not_run",
+    "result_evidence_refs": []
+   },
+   {
+    "id": "V-005",
+    "threat_refs": [
+     "T-006"
+    ],
+    "control_refs": [
+     "C-MIDDLEWARE",
+     "C-REQUIREUSER"
+    ],
+    "approach": "Code review plus staging test with middleware disabled in a test build: request /api/backup and /api/export/riwayat signed-out.",
+    "expected_outcome": "Handlers deny without a valid session independent of middleware.",
+    "prerequisite_evidence_refs": [
+     "E6",
+     "E7"
+    ],
+    "pass_criteria": "401 from both handlers with middleware disabled.",
+    "fail_criteria": "Data returned without session.",
+    "inconclusive_criteria": "Test build differs from production routing.",
+    "status": "not_run",
+    "result_evidence_refs": []
+   },
+   {
+    "id": "V-006",
+    "threat_refs": [
+     "T-007"
+    ],
+    "control_refs": [
+     "C-COOKIE",
+     "C-REQUIREUSER"
+    ],
+    "approach": "From a caller-authorized foreign origin, while a synthetic owner is signed in, submit a cross-site POST to a server action and a top-level GET to /api/backup; compare DB/audit state before and after.",
+    "expected_outcome": "Cross-site POST is rejected; GET has no state effect after treatment.",
+    "prerequisite_evidence_refs": [
+     "E3",
+     "E6",
+     "E8"
+    ],
+    "pass_criteria": "No business-record change and no audit row from the cross-site requests.",
+    "fail_criteria": "Any record change or audit row created by the cross-site request.",
+    "inconclusive_criteria": "Browser SameSite behavior or Origin header not recorded, or DB state not compared.",
+    "status": "not_run",
+    "result_evidence_refs": []
+   },
+   {
+    "id": "V-007",
+    "threat_refs": [
+     "T-008"
+    ],
+    "control_refs": [
+     "C-NORAWHTML"
+    ],
+    "approach": "Create a synthetic customer whose name starts with a formula trigger, export CSV and XLSX, inspect raw cell contents.",
+    "expected_outcome": "Cell content is stored as inert text.",
+    "prerequisite_evidence_refs": [
+     "E7"
+    ],
+    "pass_criteria": "Raw CSV cell begins with a neutralizing prefix and XLSX cell type is string.",
+    "fail_criteria": "Raw cell begins with the trigger character unmodified or XLSX stores a formula.",
+    "inconclusive_criteria": "Export path differs from tested route or raw bytes not inspected.",
+    "status": "not_run",
+    "result_evidence_refs": []
+   },
+   {
+    "id": "V-008",
+    "threat_refs": [
+     "T-006"
+    ],
+    "control_refs": [
+     "C-MIDDLEWARE"
+    ],
+    "approach": "With caller-authorized synthetic owner A and a signed-out client, request /api/backup as A twice through the production edge, then as the signed-out client via the same URL; record Cache-Control, Vary and cache-hit headers.",
+    "expected_outcome": "No private content reaches the signed-out client; responses marked non-storable.",
+    "prerequisite_evidence_refs": [
+     "E6"
+    ],
+    "pass_criteria": "Owner gets data, signed-out client gets 401, no shared-cache hit recorded.",
+    "fail_criteria": "Signed-out client receives backup content or a cache HIT for it.",
+    "inconclusive_criteria": "Edge headers not observable or cache state unknown.",
+    "status": "not_run",
+    "result_evidence_refs": []
+   }
+  ],
+  "decisions": [
+   {
+    "id": "DEC-RUBRIC",
+    "subject_refs": [
+     "R-001",
+     "R-002",
+     "R-003",
+     "R-004",
+     "R-005",
+     "R-006",
+     "R-007",
+     "R-008"
+    ],
+    "status": "proposed",
+    "rationale": "Proposed for caller approval: rate each risk on likelihood (prerequisites present in production: yes/unknown/no) and impact (full data compromise / partial / nuisance). Not applied; no rating calculated.",
+    "owner": null,
+    "date": null,
+    "evidence_refs": []
+   }
+  ],
+  "changes": [],
+  "identity_map": []
+ }
+}
