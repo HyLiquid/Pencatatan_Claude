@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Bell, LogOut } from "lucide-react";
+import { Logo, LogoMark } from "@/components/logo";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { expiringToday, syncStatuses } from "@/lib/subscription";
@@ -13,14 +14,10 @@ import { idleMinutes } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-function Brand() {
+function Brand({ uid }: { uid: string }) {
   return (
-    <Link href="/dashboard" className="flex items-center gap-2.5 px-5 py-4">
-      <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-orange-500 to-pink-500 text-sm font-bold text-white">CS</span>
-      <span className="leading-tight">
-        <span className="block text-sm font-bold text-foreground">Claude Sharing</span>
-        <span className="block text-[11px] text-muted-foreground">Management System</span>
-      </span>
+    <Link href="/dashboard" className="flex items-center px-5 py-4">
+      <Logo uid={uid} sub="Management System" />
     </Link>
   );
 }
@@ -32,9 +29,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   (await syncStatuses(db, today));
   const alerts = (await expiringToday(db, today));
 
-  const sidebar = (
+  const sidebar = (uid: string) => (
     <div className="flex h-full flex-col">
-      <Brand />
+      <Brand uid={uid} />
       <NavLinks alerts={alerts.length} />
       <div className="mt-auto border-t border-white/10 p-3">
         <form action={logoutAction}>
@@ -47,10 +44,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-dvh lg:pl-64">
-      <aside className="glass-panel fixed inset-y-0 left-0 hidden w-64 border-r lg:block">{sidebar}</aside>
+      <aside className="glass-panel fixed inset-y-0 left-0 hidden w-64 border-r lg:block">{sidebar("side")}</aside>
       <header className="glass-panel sticky top-0 z-30 border-b pt-safe-t">
         <div className="flex h-14 items-center gap-2 px-4 sm:px-6">
-        <Link href="/dashboard" className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-orange-500 to-pink-500 text-xs font-bold text-white lg:hidden" aria-label="Beranda">CS</Link>
+        <Link href="/dashboard" className="lg:hidden" aria-label="Beranda"><LogoMark uid="header" size={32} /></Link>
         <p className="text-sm text-muted-foreground">
           <span className="hidden sm:inline">Hari ini: </span>
           <span className="font-medium text-foreground">{formatTanggal(today)}</span>
@@ -88,7 +85,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:pb-10 lg:pt-6">{children}</main>
-      <BottomNav alerts={alerts.length} menu={sidebar} />
+      <BottomNav alerts={alerts.length} menu={sidebar("menu")} />
       <IdleLogout minutes={idleMinutes()} />
       <Toaster />
     </div>

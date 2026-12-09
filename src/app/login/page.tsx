@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { loginAction } from "@/app/actions";
+import { LogoMark } from "@/components/logo";
 
 export default function LoginPage() {
   const [state, action, pending] = useActionState(loginAction, {});
@@ -13,7 +14,7 @@ export default function LoginPage() {
     <main className="grid min-h-dvh place-items-center px-4 pb-safe-b pt-safe-t">
       <div className="card w-full max-w-sm p-6 sm:p-8">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <span className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-orange-500 to-pink-500 text-lg font-bold text-white shadow-lg shadow-orange-500/30">CS</span>
+          <LogoMark size={56} className="drop-shadow-[0_6px_18px_rgba(249,115,22,0.4)]" />
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-white">Claude Sharing</h1>
             <p className="text-sm text-muted-foreground">Masuk sebagai pemilik usaha</p>
