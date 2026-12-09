@@ -49,7 +49,14 @@ export function StatCard({
     <Lift index={index} className="card glass-card-hover h-full p-4 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-white/60 sm:text-sm">{label}</p>
+          <p className="flex items-center gap-2 text-xs font-medium text-white/60 sm:text-sm">
+            {Icon && (
+              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br shadow-md shadow-black/20 sm:hidden ${GRADIENTS[gradient]}`}>
+                <Icon size={14} className="text-white" aria-hidden />
+              </span>
+            )}
+            <span className="truncate">{label}</span>
+          </p>
           <p className={`mt-1.5 flex items-center gap-1 text-lg font-bold tabular-nums tracking-tight sm:text-2xl ${color}`}>
             {Arrow && <Arrow size={18} aria-hidden className="shrink-0" />}
             <span className="truncate">{value}</span>
@@ -57,7 +64,7 @@ export function StatCard({
           {hint && <p className="mt-0.5 text-xs text-white/40">{hint}</p>}
         </div>
         {Icon && (
-          <div className={`hidden shrink-0 rounded-xl bg-gradient-to-br p-2.5 shadow-lg shadow-black/20 sm:block sm:p-3 ${GRADIENTS[gradient]}`}>
+          <div className={`hidden shrink-0 rounded-xl bg-gradient-to-br p-3 shadow-lg shadow-black/20 sm:block ${GRADIENTS[gradient]}`}>
             <Icon size={20} className="text-white" aria-hidden />
           </div>
         )}

@@ -37,7 +37,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <form action={logoutAction}>
           <button className="btn-ghost w-full justify-start text-muted-foreground"><LogOut size={16} aria-hidden /> Keluar ({user})</button>
         </form>
-        <p className="px-3 pt-1 text-[11px] text-muted-foreground">Keluar otomatis setelah {idleMinutes()} menit tidak aktif.</p>
       </div>
     </div>
   );
