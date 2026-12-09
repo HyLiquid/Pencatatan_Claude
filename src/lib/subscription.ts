@@ -35,7 +35,7 @@ export interface Transaction {
 export interface Customer {
   customer_id: number;
   customer_name: string;
-  phone_number: string | null;
+  domicile: string | null;
   notes: string | null;
   created_at: string;
 }
@@ -166,11 +166,11 @@ async function slotInfo(db: DB, slotId: number) {
 
 /** Transaksi lunas & tidak dibatalkan yang masih berlaku (end_date >= today), termasuk perpanjangan terjadwal. */
 async function liveTransactionsInSlot(db: DB, slotId: number, today: string) {
-  return await db.all(`SELECT t.*, c.customer_name, c.phone_number FROM transactions t
+  return await db.all(`SELECT t.*, c.customer_name, c.domicile FROM transactions t
        JOIN customers c ON c.customer_id = t.customer_id
        WHERE t.slot_id = ? AND t.payment_status='lunas' AND t.subscription_status != 'dibatalkan'
          AND t.end_date >= ?
-       ORDER BY t.start_date ASC`, slotId, today) as (Transaction & { customer_name: string; phone_number: string | null })[];
+       ORDER BY t.start_date ASC`, slotId, today) as (Transaction & { customer_name: string; domicile: string | null })[];
 }
 
 export type SlotStatus = "tersedia" | "terisi" | "akan_berakhir";
@@ -185,7 +185,7 @@ export interface SlotOverview {
   status: SlotStatus;
   customer_id: number | null;
   customer_name: string | null;
-  phone_number: string | null;
+  domicile: string | null;
   current_start: string | null;
   current_end: string | null;
   final_end: string | null; // termasuk perpanjangan terjadwal
@@ -211,7 +211,7 @@ export async function getSlotsOverview(db: DB, today: string): Promise<SlotOverv
         status: "tersedia",
         customer_id: null,
         customer_name: null,
-        phone_number: null,
+        domicile: null,
         current_start: null,
         current_end: null,
         final_end: null,
@@ -232,7 +232,7 @@ export async function getSlotsOverview(db: DB, today: string): Promise<SlotOverv
       status: finalEnd === today ? "akan_berakhir" : "terisi",
       customer_id: current.customer_id,
       customer_name: current.customer_name,
-      phone_number: current.phone_number,
+      domicile: current.domicile,
       current_start: current.start_date,
       current_end: current.end_date,
       final_end: finalEnd,
@@ -266,22 +266,22 @@ export async function availableSlotIds(db: DB, today: string, accountId?: number
 
 // ---------------------------------------------------------------- pelanggan
 
-export async function createCustomer(db: DB, name: string, phone?: string | null, notes?: string | null) {
+export async function createCustomer(db: DB, name: string, domicile?: string | null, notes?: string | null) {
   const n = name.trim();
   if (!n) throw new BusinessError("Nama pelanggan wajib diisi.");
-  const r = await db.run("INSERT INTO customers (customer_name, phone_number, notes, created_at) VALUES (?, ?, ?, ?)", n, phone?.trim() || null, notes?.trim() || null, nowJakarta());
+  const r = await db.run("INSERT INTO customers (customer_name, domicile, notes, created_at) VALUES (?, ?, ?, ?)", n, domicile?.trim() || null, notes?.trim() || null, nowJakarta());
   const id = Number(r.lastInsertRowid);
   await logAudit(db, "customer", id, "create", `Pelanggan baru: ${n}`);
   return id;
 }
 
-export async function updateCustomer(db: DB, id: number, data: { name: string; phone?: string | null; notes?: string | null }) {
+export async function updateCustomer(db: DB, id: number, data: { name: string; domicile?: string | null; notes?: string | null }) {
   const before = await db.get("SELECT * FROM customers WHERE customer_id=?", id) as Customer | undefined;
   if (!before) throw new BusinessError("Pelanggan tidak ditemukan.");
   if (!data.name.trim()) throw new BusinessError("Nama pelanggan wajib diisi.");
-  await db.run("UPDATE customers SET customer_name=?, phone_number=?, notes=? WHERE customer_id=?", 
+  await db.run("UPDATE customers SET customer_name=?, domicile=?, notes=? WHERE customer_id=?", 
     data.name.trim(),
-    data.phone?.trim() || null,
+    data.domicile?.trim() || null,
     data.notes?.trim() || null,
     id,
   );
@@ -293,7 +293,7 @@ export async function updateCustomer(db: DB, id: number, data: { name: string; p
 
 export interface NewTransactionInput {
   customerId?: number | null;
-  newCustomer?: { name: string; phone?: string | null } | null;
+  newCustomer?: { name: string; domicile?: string | null } | null;
   /** Durasi manual (dipakai jika diisi): angka + satuan hari/minggu/bulan. */
   durationValue?: number | null;
   durationUnit?: string | null;
@@ -473,7 +473,7 @@ export async function createTransaction(db: DB, input: NewTransactionInput, toda
 
     if (!customerId) {
       if (!input.newCustomer?.name?.trim()) throw new BusinessError("Pilih pelanggan atau isi nama pelanggan baru.");
-      customerId = await createCustomer(db, input.newCustomer.name, input.newCustomer.phone);
+      customerId = await createCustomer(db, input.newCustomer.name, input.newCustomer.domicile);
     }
 
     const pending = await db.get("SELECT transaction_id FROM transactions WHERE customer_id=? AND payment_status='belum_lunas' AND subscription_status!='dibatalkan'", customerId) as { transaction_id: string } | undefined;

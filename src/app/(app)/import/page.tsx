@@ -32,7 +32,7 @@ export default async function ImportPage() {
               </thead>
               <tbody>
                 <tr><td className="font-mono text-xs">nama *</td><td>Nama pelanggan. Nama yang sama dianggap pelanggan yang sama.</td></tr>
-                <tr><td className="font-mono text-xs">no_hp</td><td>Opsional.</td></tr>
+                <tr><td className="font-mono text-xs">domisili</td><td>Opsional, mis. Medan.</td></tr>
                 <tr><td className="font-mono text-xs">akun</td><td>Akun Claude: tulis <code>3</code> / <code>5</code> (jumlah user) atau nama akun, mis. <code>Akun 5 User</code>. Kosong = slot kosong di akun mana saja.</td></tr>
                 <tr><td className="font-mono text-xs">paket *</td><td>Nama paket (lihat bawah) atau durasi, mis. <code>5 hari</code>, <code>2 minggu</code>.</td></tr>
                 <tr><td className="font-mono text-xs">harga *</td><td>Harga yang benar-benar dibayar (setelah diskon), mis. <code>70000</code>.</td></tr>
@@ -69,7 +69,7 @@ export default async function ImportPage() {
                 name="csv_text"
                 rows={6}
                 className="input font-mono text-xs"
-                placeholder={"nama,no_hp,akun,paket,harga,tanggal_mulai,tanggal_berakhir,slot,catatan\nAndi,0812...,5,1 bulan,200000,22/11/2026,,,"}
+                placeholder={"nama,domisili,akun,paket,harga,tanggal_mulai,tanggal_berakhir,slot,catatan\nAndi,Medan,5,1 bulan,200000,22/11/2026,,,"}
               />
             </div>
             <p className="rounded-lg bg-amber-50 dark:bg-amber-500/15 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">

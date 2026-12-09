@@ -11,7 +11,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
   const today = todayJakarta();
   const rows = (await listCustomers(db, today)).filter(
     (c) =>
-      (!q || c.customer_name.toLowerCase().includes(q.toLowerCase()) || (c.phone_number ?? "").includes(q)) &&
+      (!q || c.customer_name.toLowerCase().includes(q.toLowerCase()) || (c.domicile ?? "").toLowerCase().includes(q.toLowerCase())) &&
       (!status || c.status === status),
   );
   return (
@@ -25,7 +25,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
         <ExpiryAlert items={(await expiringToday(db, today))} />
       </div>
       <form className="mb-4 flex flex-wrap gap-2">
-        <input name="q" defaultValue={q} placeholder="Cari nama / no. HP" className="input max-w-xs" />
+        <input name="q" defaultValue={q} placeholder="Cari nama / domisili" className="input max-w-xs" />
         <select name="status" defaultValue={status} className="input w-auto">
           <option value="">Semua status</option>
           <option value="aktif">Aktif</option>
@@ -40,7 +40,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
           <li key={c.customer_id} className="card">
             <Link href={`/pelanggan/${c.customer_id}`} className="flex items-center justify-between gap-3 p-4">
               <div className="min-w-0">
-                <p className="truncate font-medium">{c.customer_name}</p>
+                <p className="truncate font-medium">{c.customer_name}{c.domicile ? <span className="font-normal text-muted-foreground"> · {c.domicile}</span> : null}</p>
                 <p className="text-xs text-muted-foreground">
                   {c.slot_label ? `${c.slot_label} · ` : ""}
                   {c.end_date ? `s/d ${formatTanggal(c.end_date)}` : "belum ada periode"} · {c.trx_count} transaksi
@@ -60,7 +60,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
             <thead>
               <tr>
                 <th>Nama</th>
-                <th>No. HP</th>
+                <th>Domisili</th>
                 <th>Slot</th>
                 <th>Masa berlaku</th>
                 <th>Status</th>
@@ -72,7 +72,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
               {rows.map((c) => (
                 <tr key={c.customer_id} className={c.ends_today ? "bg-amber-50/60 dark:bg-amber-500/10" : ""}>
                   <td><CustomerLink id={c.customer_id} name={c.customer_name} /></td>
-                  <td className="whitespace-nowrap">{c.phone_number || "—"}</td>
+                  <td className="whitespace-nowrap">{c.domicile || "—"}</td>
                   <td className="whitespace-nowrap">{c.slot_label ?? "—"}</td>
                   <td className="whitespace-nowrap">{c.end_date ? `s/d ${formatTanggal(c.end_date)}` : "—"}</td>
                   <td><SubscriptionBadge status={c.status} endsToday={c.ends_today} /></td>

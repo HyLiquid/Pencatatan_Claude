@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS customers (
   customer_id INTEGER PRIMARY KEY AUTOINCREMENT,
   customer_name TEXT NOT NULL,
   phone_number TEXT,
+  domicile TEXT,
   notes TEXT,
   created_at TEXT NOT NULL
 );
@@ -263,6 +264,8 @@ async function migrate(client: Client, db: DB) {
       await db.run("UPDATE slots SET account_id=?, slot_no=slot_id WHERE account_id IS NULL", acc);
     }
   }
+  // Domisili pelanggan (menggantikan nomor HP).
+  if (!(await colsOf("customers")).includes("domicile")) await db.run("ALTER TABLE customers ADD COLUMN domicile TEXT");
   for (const t of ["transactions", "hpp", "operational_expenses"]) {
     if (!(await colsOf(t)).includes("account_id")) await db.run(`ALTER TABLE ${t} ADD COLUMN account_id INTEGER`);
   }

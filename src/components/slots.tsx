@@ -45,6 +45,7 @@ function SlotGrid({ slots }: { slots: SlotOverview[] }) {
                 <Link href={`/pelanggan/${s.customer_id}`} className="text-base font-semibold hover:underline">
                   {s.customer_name}
                 </Link>
+                {s.domicile && <p className="text-xs text-muted-foreground">Domisili: {s.domicile}</p>}
                 <p className="text-muted-foreground">
                   {formatTanggal(s.current_start)} – {formatTanggal(s.current_end)}
                 </p>

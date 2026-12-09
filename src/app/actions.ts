@@ -131,7 +131,7 @@ export async function createTransactionAction(_: ActionState, f: FormData): Prom
       (await getDb()),
       {
         customerId: mode === "existing" ? int(f, "customer_id") : null,
-        newCustomer: mode === "existing" ? null : { name: str(f, "customer_name"), phone: str(f, "phone_number") },
+        newCustomer: mode === "existing" ? null : { name: str(f, "customer_name"), domicile: str(f, "domicile") },
         durationValue: Number(str(f, "duration_value")),
         durationUnit: str(f, "duration_unit") || "hari",
         price: requireMoney(money(f, "price"), "Harga"),
@@ -214,7 +214,7 @@ export async function updateCustomerAction(_: ActionState, f: FormData): Promise
   return run(async () => {
     (await updateCustomer((await getDb()), Number(str(f, "customer_id")), {
       name: str(f, "customer_name"),
-      phone: str(f, "phone_number"),
+      domicile: str(f, "domicile"),
       notes: str(f, "notes"),
     }));
     return "Data pelanggan diperbarui.";

@@ -3,7 +3,7 @@ import { BusinessError, createTransaction } from "./subscription";
 import { isValidDate } from "./time";
 
 /** Kolom template import (baris pertama file). */
-export const IMPORT_HEADERS = ["nama", "no_hp", "akun", "paket", "harga", "tanggal_mulai", "tanggal_berakhir", "slot", "catatan"];
+export const IMPORT_HEADERS = ["nama", "domisili", "akun", "paket", "harga", "tanggal_mulai", "tanggal_berakhir", "slot", "catatan"];
 
 export const IMPORT_EXAMPLE = [
   ["Andi", "081234567890", "3", "1 bulan", "200000", "2026-10-01", "", "1", "pelanggan lama"],
@@ -108,7 +108,7 @@ export async function importTransactions(db: DB, csv: string, today: string): Pr
   const accs = await db.all<Acc>("SELECT account_id, account_name, capacity FROM accounts ORDER BY account_id");
   const slots = await db.all<{ slot_id: number; account_id: number; slot_no: number }>("SELECT slot_id, account_id, slot_no FROM slots");
   const errors: ImportResult["errors"] = [];
-  const parsed: { line: number; data: Parameters<typeof createTransaction>[1]; name: string; phone: string }[] = [];
+  const parsed: { line: number; data: Parameters<typeof createTransaction>[1]; name: string; domicile: string }[] = [];
 
   rows.slice(1).forEach((r, i) => {
     const line = i + 2;
@@ -141,7 +141,7 @@ export async function importTransactions(db: DB, csv: string, today: string): Pr
     parsed.push({
       line,
       name,
-      phone: get("no_hp"),
+      domicile: get("domisili"),
       data: {
         durationValue: pkg.durationValue,
         durationUnit: pkg.durationUnit,
@@ -164,12 +164,13 @@ export async function importTransactions(db: DB, csv: string, today: string): Pr
   for (const p of parsed) {
     try {
       const existing = await db.get<{ customer_id: number }>(
-        "SELECT customer_id FROM customers WHERE lower(customer_name)=lower(?) ORDER BY customer_id LIMIT 1",
+        "SELECT customer_id FROM customers WHERE lower(customer_name)=lower(?) AND lower(COALESCE(domicile,''))=lower(?) ORDER BY customer_id LIMIT 1",
         p.name,
+        p.domicile.trim(),
       );
       await createTransaction(
         db,
-        { ...p.data, customerId: existing?.customer_id ?? null, newCustomer: existing ? null : { name: p.name, phone: p.phone } },
+        { ...p.data, customerId: existing?.customer_id ?? null, newCustomer: existing ? null : { name: p.name, domicile: p.domicile } },
         today,
       );
       imported++;

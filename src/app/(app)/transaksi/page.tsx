@@ -1,7 +1,6 @@
 import { getDb } from "@/db";
 import { createTransactionAction } from "@/app/actions";
 import { activePackages, listTransactions, slotOptions } from "@/lib/queries";
-import { listCustomers } from "@/lib/subscription";
 import { timeJakarta, todayJakarta } from "@/lib/time";
 import { ActionForm, TransactionFields } from "@/components/client";
 import { PageHeader } from "@/components/ui";
@@ -13,7 +12,6 @@ export default async function TransaksiPage({ searchParams }: { searchParams: Pr
   const today = todayJakarta();
   const opts = await slotOptions(db, today);
   const freeSlots = opts.free;
-  const customers = (await listCustomers(db, today));
   const packages = (await activePackages(db));
   const status = tab === "belum_lunas" ? "belum_lunas" : tab === "aktif" ? "aktif" : undefined;
   const rows = (await listTransactions(db, { status, limit: 200 }, today));
@@ -35,15 +33,7 @@ export default async function TransaksiPage({ searchParams }: { searchParams: Pr
             <ActionForm action={createTransactionAction} submitLabel="Simpan transaksi" submitClassName="btn-primary w-full" resetOnSuccess inline>
               <TransactionFields
                 packages={packages}
-                customers={customers.map((c) => ({
-                  customer_id: c.customer_id,
-                  customer_name: c.customer_name,
-                  phone_number: c.phone_number,
-                  status: c.status,
-                  slot_id: c.slot_id,
-                  slot_label: c.slot_label,
-                  end_date: c.end_date,
-                }))}
+                customers={[]}
                 slots={opts.slots}
                 accounts={opts.accounts}
                 today={today}

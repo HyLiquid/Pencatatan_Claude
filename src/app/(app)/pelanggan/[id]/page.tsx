@@ -36,7 +36,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
       <Link href="/pelanggan" className="mb-2 inline-block text-sm text-muted-foreground hover:underline">← Pelanggan</Link>
       <PageHeader
         title={c.customer_name}
-        subtitle={c.phone_number || "Tanpa nomor HP"}
+        subtitle={c.domicile || "Domisili belum diisi"}
         actions={
           <>
             <Modal trigger="Edit data" triggerClassName="btn-secondary" title="Edit pelanggan">
@@ -47,8 +47,8 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
                   <input name="customer_name" className="input" defaultValue={c.customer_name} required />
                 </div>
                 <div>
-                  <label className="label">No. HP</label>
-                  <input name="phone_number" className="input" defaultValue={c.phone_number ?? ""} />
+                  <label className="label">Domisili</label>
+                  <input name="domicile" className="input" defaultValue={c.domicile ?? ""} />
                 </div>
                 <div>
                   <label className="label">Catatan</label>
@@ -60,7 +60,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
               <ActionForm action={createTransactionAction} submitLabel="Simpan perpanjangan">
                 <TransactionFields
                   packages={(await activePackages(db))}
-                  customers={[{ customer_id: c.customer_id, customer_name: c.customer_name, phone_number: c.phone_number, status: c.status, slot_id: c.slot_id, slot_label: c.slot_label, end_date: c.end_date }]}
+                  customers={[{ customer_id: c.customer_id, customer_name: c.customer_name, domicile: c.domicile, status: c.status, slot_id: c.slot_id, slot_label: c.slot_label, end_date: c.end_date }]}
                   slots={opts.slots}
                   accounts={opts.accounts}
                   today={today}

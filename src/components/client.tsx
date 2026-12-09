@@ -185,7 +185,7 @@ export interface PackageOpt {
 export interface CustomerOpt {
   customer_id: number;
   customer_name: string;
-  phone_number: string | null;
+  domicile: string | null;
   status: string;
   slot_id: number | null;
   slot_label?: string | null;
@@ -213,7 +213,7 @@ export function TransactionFields({
 }) {
   const [accountId, setAccountId] = useState<string>("");
   const freeSlots = slots.filter((s) => s.free);
-  const [mode, setMode] = useState<"new" | "existing">(presetCustomerId || customers.length === 0 ? (presetCustomerId ? "existing" : "new") : "new");
+  const [mode, setMode] = useState<"new" | "existing">(presetCustomerId ? "existing" : "new");
   const [customerId, setCustomerId] = useState<number | "">(presetCustomerId ?? "");
   const [durValue, setDurValue] = useState<string>("1");
   const [durUnit, setDurUnit] = useState<string>("hari");
@@ -231,20 +231,6 @@ export function TransactionFields({
 
   return (
     <>
-      {!presetCustomerId && (
-        <div className="flex gap-2 rounded-lg bg-muted p-1 text-sm">
-          {(["new", "existing"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => setMode(m)}
-              className={`flex-1 rounded-md px-3 py-1.5 font-medium ${mode === m ? "bg-background shadow-sm" : "text-muted-foreground"}`}
-            >
-              {m === "new" ? "Pelanggan baru" : "Pelanggan lama / perpanjang"}
-            </button>
-          ))}
-        </div>
-      )}
       <input type="hidden" name="customer_mode" value={mode} />
       {mode === "new" ? (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -253,8 +239,8 @@ export function TransactionFields({
             <input id="customer_name" name="customer_name" className="input" required />
           </div>
           <div>
-            <label className="label" htmlFor="phone_number">No. HP / WhatsApp</label>
-            <input id="phone_number" name="phone_number" className="input" inputMode="tel" />
+            <label className="label" htmlFor="domicile">Domisili *</label>
+            <input id="domicile" name="domicile" className="input" placeholder="mis. Medan" required />
           </div>
         </div>
       ) : (
