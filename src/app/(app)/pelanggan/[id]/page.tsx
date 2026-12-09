@@ -73,7 +73,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
         }
       />
       <div className="space-y-6">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
           <StatCard label="Status" value={<SubscriptionBadge status={c.status} endsToday={c.ends_today} />} />
           <StatCard label="Slot" value={<span className="text-base">{c.slot_label ?? "—"}</span>} />
           <StatCard label="Berlaku s/d" value={<span className="text-base">{formatTanggal(c.end_date)}</span>} />

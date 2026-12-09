@@ -5,6 +5,7 @@ import type { Config } from "tailwindcss";
 const token = (name: string) => `oklch(var(--${name}) / <alpha-value>)`;
 
 export default {
+  darkMode: "class",
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
@@ -28,7 +29,8 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
-        xl: "calc(var(--radius) + 4px)",
+        xl: "0.75rem",
+        "2xl": "1rem",
       },
       fontFamily: { sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"] },
       boxShadow: { xs: "0 1px 2px 0 rgb(0 0 0 / 0.05)" },

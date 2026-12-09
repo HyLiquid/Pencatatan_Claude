@@ -1,4 +1,5 @@
 import { getDb } from "@/db";
+import { ShoppingBag, Users, Wallet, Receipt, CreditCard, TrendingUp } from "lucide-react";
 import { financeByAccount, financeSummary, reportDetail } from "@/lib/finance";
 import { listAccounts } from "@/lib/subscription";
 import { parseFilter, type FilterParams } from "@/lib/filter";
@@ -35,13 +36,13 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
       <ReportFilter period={p} params={sp} today={today} accounts={accounts} action="/laporan" />
 
       <div className="space-y-6">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-          <StatCard label="Total Transaksi" value={s.total_transactions} hint="Transaksi lunas" />
-          <StatCard label="Total Pelanggan" value={s.total_customers} hint="Pelanggan yang membayar" />
-          <StatCard label="Total Dana Masuk" value={formatRupiah(s.income)} />
-          <StatCard label="Total HPP" value={formatRupiah(s.hpp)} />
-          <StatCard label="Biaya Operasional" value={formatRupiah(s.opex)} />
-          <StatCard label={s.profit >= 0 ? "Profit" : "Loss"} value={formatRupiah(s.profit)} tone={s.profit >= 0 ? "good" : "bad"} />
+        <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-3">
+          <StatCard index={0} icon={ShoppingBag} gradient="orange" label="Total Transaksi" value={s.total_transactions} hint="Transaksi lunas" />
+          <StatCard index={1} icon={Users} gradient="violet" label="Total Pelanggan" value={s.total_customers} hint="Pelanggan yang membayar" />
+          <StatCard index={2} icon={Wallet} gradient="emerald" label="Total Dana Masuk" value={formatRupiah(s.income)} />
+          <StatCard index={3} icon={Receipt} gradient="violet" label="Total HPP" value={formatRupiah(s.hpp)} />
+          <StatCard index={4} icon={CreditCard} gradient="sky" label="Biaya Operasional" value={formatRupiah(s.opex)} />
+          <StatCard index={5} icon={TrendingUp} gradient="orange" label={s.profit >= 0 ? "Profit" : "Loss"} value={formatRupiah(s.profit)} tone={s.profit >= 0 ? "good" : "bad"} trend={s.profit >= 0 ? "up" : "down"} />
         </div>
 
         {byAcc && byAcc.rows.length > 0 && (

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
+import { Lift } from "@/components/glass";
 import { Badge as ShadBadge } from "@/components/ui/badge";
 import type { EffectiveStatus, SlotStatus } from "@/lib/subscription";
 
@@ -6,7 +8,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{title}</h1>
         {subtitle && <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -14,24 +16,53 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   );
 }
 
+export const GRADIENTS = {
+  orange: "from-orange-500 to-pink-500",
+  violet: "from-violet-500 to-indigo-500",
+  emerald: "from-emerald-500 to-teal-500",
+  sky: "from-sky-500 to-blue-600",
+} as const;
+
 export function StatCard({
   label,
   value,
   hint,
   tone = "default",
+  icon: Icon,
+  gradient = "orange",
+  index = 0,
+  trend,
 }: {
   label: string;
   value: React.ReactNode;
   hint?: React.ReactNode;
   tone?: "default" | "good" | "bad" | "warn";
+  icon?: LucideIcon;
+  gradient?: keyof typeof GRADIENTS;
+  index?: number;
+  /** Tampilkan panah naik/turun (mis. untuk Profit/Loss). */
+  trend?: "up" | "down";
 }) {
-  const color = { default: "text-foreground", good: "text-emerald-700 dark:text-emerald-400", bad: "text-red-600 dark:text-red-400", warn: "text-amber-600" }[tone];
+  const color = { default: "text-white", good: "text-emerald-400", bad: "text-rose-400", warn: "text-amber-400" }[tone];
+  const Arrow = trend === "up" ? ArrowUpRight : trend === "down" ? ArrowDownRight : null;
   return (
-    <div className="card p-4 sm:p-5">
-      <p className="text-xs font-medium text-muted-foreground sm:text-sm">{label}</p>
-      <p className={`mt-1.5 text-lg font-semibold tabular-nums tracking-tight sm:text-2xl ${color}`}>{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
-    </div>
+    <Lift index={index} className="card glass-card-hover h-full p-4 sm:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-white/60 sm:text-sm">{label}</p>
+          <p className={`mt-1.5 flex items-center gap-1 text-lg font-bold tabular-nums tracking-tight sm:text-2xl ${color}`}>
+            {Arrow && <Arrow size={18} aria-hidden className="shrink-0" />}
+            <span className="truncate">{value}</span>
+          </p>
+          {hint && <p className="mt-0.5 text-xs text-white/40">{hint}</p>}
+        </div>
+        {Icon && (
+          <div className={`hidden shrink-0 rounded-xl bg-gradient-to-br p-2.5 shadow-lg shadow-black/20 sm:block sm:p-3 ${GRADIENTS[gradient]}`}>
+            <Icon size={20} className="text-white" aria-hidden />
+          </div>
+        )}
+      </div>
+    </Lift>
   );
 }
 
@@ -94,7 +125,7 @@ export function Field({ label, children, htmlFor }: { label: string; children: R
 
 export function CustomerLink({ id, name }: { id: number; name: string }) {
   return (
-    <Link href={`/pelanggan/${id}`} className="font-medium text-foreground hover:text-brand hover:underline">
+    <Link href={`/pelanggan/${id}`} className="font-medium text-white hover:text-orange-400 hover:underline">
       {name}
     </Link>
   );

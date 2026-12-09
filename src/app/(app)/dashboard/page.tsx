@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Layers, UserCheck, CircleCheck, Users, Wallet, Receipt, CreditCard, TrendingUp } from "lucide-react";
 import { getDb } from "@/db";
 import { financeSummary, totalIncomeAllTime } from "@/lib/finance";
 import { resolvePeriod } from "@/lib/period";
@@ -39,18 +40,21 @@ export default async function DashboardPage() {
       <div className="space-y-6">
         <ExpiryAlert items={(await expiringToday(db, today))} />
 
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard label="Total Slot" value={total} hint={`${perAccount.length} akun Claude`} />
-          <StatCard label="Slot Terisi" value={filled} tone={total > 0 && filled === total ? "warn" : "default"} hint={perAccount.join(" · ")} />
-          <StatCard label="Slot Tersedia" value={total - filled} tone="good" hint={endingToday ? `${endingToday} di antaranya berakhir hari ini` : undefined} />
-          <StatCard label="Pelanggan Aktif" value={filled + endingToday} hint={pending.c ? `${pending.c} transaksi menunggu pembayaran` : undefined} />
-          <StatCard label="Dana Masuk" value={formatRupiah(fin.income)} hint={`${month.label} · total ${formatRupiah((await totalIncomeAllTime(db)))}`} />
-          <StatCard label="Total HPP" value={formatRupiah(fin.hpp)} hint={month.label} />
-          <StatCard label="Biaya Operasional" value={formatRupiah(fin.opex)} hint={month.label} />
+        <section className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
+          <StatCard index={0} icon={Layers} gradient="violet" label="Total Slot" value={total} hint={`${perAccount.length} akun Claude`} />
+          <StatCard index={1} icon={UserCheck} gradient="sky" label="Slot Terisi" value={filled} tone={total > 0 && filled === total ? "warn" : "default"} hint={perAccount.join(" · ")} />
+          <StatCard index={2} icon={CircleCheck} gradient="emerald" label="Slot Tersedia" value={total - filled} tone="good" hint={endingToday ? `${endingToday} di antaranya berakhir hari ini` : undefined} />
+          <StatCard index={3} icon={Users} gradient="orange" label="Pelanggan Aktif" value={filled + endingToday} hint={pending.c ? `${pending.c} transaksi menunggu pembayaran` : undefined} />
+          <StatCard index={4} icon={Wallet} gradient="emerald" label="Dana Masuk" value={formatRupiah(fin.income)} hint={`${month.label} · total ${formatRupiah((await totalIncomeAllTime(db)))}`} />
+          <StatCard index={5} icon={Receipt} gradient="violet" label="Total HPP" value={formatRupiah(fin.hpp)} hint={month.label} />
+          <StatCard index={6} icon={CreditCard} gradient="sky" label="Biaya Operasional" value={formatRupiah(fin.opex)} hint={month.label} />
           <StatCard
+            index={7}
+            icon={TrendingUp}
+            gradient="orange"
             label={fin.profit >= 0 ? "Profit" : "Loss"}
             value={formatRupiah(fin.profit)}
-            tone={fin.profit >= 0 ? "good" : "bad"}
+            tone={fin.profit >= 0 ? "good" : "bad"} trend={fin.profit >= 0 ? "up" : "down"}
             hint={month.label}
           />
         </section>

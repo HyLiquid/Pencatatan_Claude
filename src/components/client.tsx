@@ -44,9 +44,9 @@ export function Modal({
       <dialog
         ref={ref}
         onClose={() => setOpen(false)}
-        className={`sheet w-full max-w-full rounded-t-2xl border bg-background p-0 text-foreground shadow-xl sm:w-[calc(100%-2rem)] sm:rounded-xl ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}
+        className={`sheet glass-solid w-full max-w-full rounded-t-2xl p-0 text-foreground shadow-2xl shadow-black/40 sm:w-[calc(100%-2rem)] sm:rounded-2xl ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background px-5 py-3">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#141414]/95 px-5 py-3 backdrop-blur-xl">
           <h2 className="text-base font-semibold text-foreground">{title}</h2>
           <button type="button" onClick={close} className="btn-ghost btn-sm" aria-label="Tutup">
             ✕
