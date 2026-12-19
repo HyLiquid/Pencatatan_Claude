@@ -1,8 +1,9 @@
 import { getDb } from "@/db";
 import { saveAccountAction } from "@/app/actions";
 import { listTransactions } from "@/lib/queries";
-import { getSlotsOverview, listAccounts, type Account } from "@/lib/subscription";
-import { formatTanggal, todayJakarta } from "@/lib/time";
+import { listAccounts, type Account } from "@/lib/subscription";
+import { formatTanggal } from "@/lib/time";
+import { requestToday, slotsOverviewForRequest } from "@/lib/page-data";
 import { ActionForm, Modal } from "@/components/client";
 import { PageHeader, TableWrap } from "@/components/ui";
 import { SlotCards } from "@/components/slots";
@@ -33,10 +34,13 @@ function AccountFields({ a }: { a?: Account }) {
 
 export default async function SlotPage() {
   const db = await getDb();
-  const today = todayJakarta();
-  const slots = await getSlotsOverview(db, today);
-  const accounts = await listAccounts(db);
-  const upcoming = (await listTransactions(db, { status: "aktif" }, today)).sort(
+  const today = requestToday();
+  const [slots, accounts, aktif] = await Promise.all([
+    slotsOverviewForRequest(today),
+    listAccounts(db),
+    listTransactions(db, { status: "aktif" }, today),
+  ]);
+  const upcoming = aktif.sort(
     (x, y) => (x.account_id ?? 0) - (y.account_id ?? 0) || (x.slot_id ?? 0) - (y.slot_id ?? 0) || (x.start_date ?? "").localeCompare(y.start_date ?? ""),
   );
   const used = slots.filter((s) => s.status === "terisi").length;

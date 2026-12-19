@@ -6,7 +6,7 @@ import { parseFilter, type FilterParams } from "@/lib/filter";
 import { deleteExpenseAction, deleteHppAction, saveExpenseAction, saveHppAction } from "@/app/actions";
 import { financeSummary } from "@/lib/finance";
 import { resolvePeriod } from "@/lib/period";
-import { formatBulan, formatRupiah, formatTanggal, todayJakarta } from "@/lib/time";
+import { addDays, formatBulan, formatRupiah, formatTanggal, todayJakarta } from "@/lib/time";
 import { ActionForm, Modal } from "@/components/client";
 import { Empty, PageHeader, StatCard, TableWrap } from "@/components/ui";
 
@@ -94,27 +94,30 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const db = await getDb();
   const today = todayJakarta();
-  const accounts = await listAccounts(db);
   const { akun } = parseFilter(sp);
   const ref = sp.bulan && /^\d{4}-\d{2}$/.test(sp.bulan) ? `${sp.bulan}-01` : sp.tanggal || today;
   const p = resolvePeriod(sp.periode ?? "bulanan", ref, sp.from, sp.to);
-  const accName = akun ? accounts.find((x) => x.account_id === akun)?.account_name ?? "Akun" : "Semua akun";
-  const s = await financeSummary(db, p.from, p.to, akun);
   const af = akun ? " AND account_id = ?" : "";
   const aa = akun ? [akun] : [];
-  const hpp = await db.all<Hpp>(`SELECT * FROM hpp WHERE payment_date BETWEEN ? AND ?${af} ORDER BY payment_date DESC`, p.from, p.to, ...aa);
-  const exp = await db.all<Exp>(
+  // Semua query halaman ini tidak saling bergantung, jadi dijalankan paralel.
+  const [accounts, s, hpp, exp, income] = await Promise.all([
+  listAccounts(db),
+  financeSummary(db, p.from, p.to, akun),
+  db.all<Hpp>(`SELECT * FROM hpp WHERE payment_date BETWEEN ? AND ?${af} ORDER BY payment_date DESC`, p.from, p.to, ...aa),
+  db.all<Exp>(
     `SELECT o.*, a.account_name acc FROM operational_expenses o LEFT JOIN accounts a ON a.account_id=o.account_id
      WHERE o.expense_date BETWEEN ? AND ?${akun ? " AND o.account_id = ?" : ""} ORDER BY o.expense_date DESC`,
     p.from, p.to, ...aa,
-  );
-  const income = await db.all<{ transaction_id: string; customer_name: string; package_name: string; type: string; price: number; paid_at: string; acc: string | null }>(
+  ),
+  db.all<{ transaction_id: string; customer_name: string; package_name: string; type: string; price: number; paid_at: string; acc: string | null }>(
     `SELECT t.transaction_id, c.customer_name, t.package_name, t.type, t.price, t.paid_at, a.account_name acc FROM transactions t
      JOIN customers c ON c.customer_id=t.customer_id LEFT JOIN accounts a ON a.account_id=t.account_id
-     WHERE t.payment_status='lunas' AND t.subscription_status!='dibatalkan' AND substr(t.paid_at,1,10) BETWEEN ? AND ?${akun ? " AND t.account_id = ?" : ""}
+     WHERE t.payment_status='lunas' AND t.subscription_status!='dibatalkan' AND t.paid_at >= ? AND t.paid_at < ?${akun ? " AND t.account_id = ?" : ""}
      ORDER BY t.paid_at DESC`,
-    p.from, p.to, ...aa,
-  );
+    p.from, addDays(p.to, 1), ...aa,
+  ),
+  ]);
+  const accName = akun ? accounts.find((x) => x.account_id === akun)?.account_name ?? "Akun" : "Semua akun";
 
   return (
     <>

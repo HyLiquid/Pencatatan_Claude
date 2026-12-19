@@ -1,21 +1,29 @@
 import { getDb } from "@/db";
 import { createTransactionAction } from "@/app/actions";
-import { activePackages, listTransactions, slotOptions } from "@/lib/queries";
-import { timeJakarta, todayJakarta } from "@/lib/time";
+import { activePackages, countPending, listTransactions, slotOptions } from "@/lib/queries";
+import { timeJakarta } from "@/lib/time";
+import { requestToday, slotsOverviewForRequest } from "@/lib/page-data";
 import { ActionForm, TransactionFields } from "@/components/client";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, shownCount } from "@/components/ui";
 import { TransactionTable } from "@/components/transactions";
 
-export default async function TransaksiPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const { tab = "semua" } = await searchParams;
+/** Baris daftar transaksi yang dirender per langkah (riwayat lengkap ada di menu Riwayat). */
+const STEP = 50;
+
+export default async function TransaksiPage({ searchParams }: { searchParams: Promise<{ tab?: string; tampil?: string }> }) {
+  const { tab = "semua", tampil } = await searchParams;
+  const shown = shownCount(tampil, STEP);
   const db = await getDb();
-  const today = todayJakarta();
-  const opts = await slotOptions(db, today);
-  const freeSlots = opts.free;
-  const packages = (await activePackages(db));
+  const today = requestToday();
   const status = tab === "belum_lunas" ? "belum_lunas" : tab === "aktif" ? "aktif" : undefined;
-  const rows = (await listTransactions(db, { status, limit: 200 }, today));
-  const pendingCount = (await listTransactions(db, { status: "belum_lunas" }, today)).length;
+  const [overview, packages, rows, pendingCount] = await Promise.all([
+    slotsOverviewForRequest(today),
+    activePackages(db),
+    listTransactions(db, { status, limit: shown + 1 }, today), // +1 untuk tahu masih ada baris berikutnya
+    countPending(db),
+  ]);
+  const opts = await slotOptions(db, today, overview);
+  const freeSlots = opts.free;
 
   return (
     <>
@@ -54,7 +62,12 @@ export default async function TransaksiPage({ searchParams }: { searchParams: Pr
               </a>
             ))}
           </div>
-          <TransactionTable rows={rows} freeSlots={freeSlots} today={today} />
+          <TransactionTable rows={rows.slice(0, shown)} freeSlots={freeSlots} today={today} />
+          {rows.length > shown && (
+            <div className="mt-4 flex justify-center">
+              <a href={`/transaksi?tab=${tab}&tampil=${shown + STEP}`} className="btn-secondary btn-sm">Tampilkan {STEP} lagi</a>
+            </div>
+          )}
         </section>
       </div>
     </>

@@ -171,3 +171,25 @@ export function ExpiryAlert({
     </div>
   );
 }
+
+/** Banyak baris yang ditampilkan dari parameter `?tampil=` (kelipatan `step`, minimal `step`). */
+export function shownCount(raw: string | undefined, step: number) {
+  const n = Number(raw);
+  return Number.isInteger(n) && n > step ? Math.min(n, 100_000) : step;
+}
+
+/**
+ * Tautan "Tampilkan lebih banyak": halaman hanya merender sebagian baris agar ringan dibuka di HP.
+ * `params` = query string halaman saat ini (tanpa `tampil`).
+ */
+export function ShowMore({ shown, total, step, basePath, params }: { shown: number; total: number; step: number; basePath: string; params: string }) {
+  if (total <= shown) return null;
+  const href = (n: number) => `${basePath}?${[params, `tampil=${n}`].filter(Boolean).join("&")}`;
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
+      <span>Menampilkan {shown} dari {total}.</span>
+      <a href={href(shown + step)} className="btn-secondary btn-sm">Tampilkan {Math.min(step, total - shown)} lagi</a>
+      <a href={href(total)} className="btn-ghost btn-sm">Tampilkan semua</a>
+    </div>
+  );
+}

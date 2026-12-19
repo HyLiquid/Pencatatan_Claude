@@ -51,11 +51,13 @@ function PackageFields({ p }: { p?: Pkg }) {
 export default async function PengaturanPage({ searchParams }: { searchParams: Promise<{ wajib_ganti?: string }> }) {
   const { wajib_ganti } = await searchParams;
   const db = await getDb();
-  const packages = await db.all("SELECT * FROM packages ORDER BY duration_months * 31 + duration_days") as Pkg[];
-  const slots = await listSlots(db);
-  const logs = await db.all("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 50") as {
-    id: number; entity: string; entity_id: string; action: string; summary: string; created_at: string;
-  }[];
+  const [packages, slots, logs] = await Promise.all([
+    db.all<Pkg>("SELECT * FROM packages ORDER BY duration_months * 31 + duration_days"),
+    listSlots(db),
+    db.all<{ id: number; entity: string; entity_id: string; action: string; summary: string; created_at: string }>(
+      "SELECT * FROM audit_logs ORDER BY id DESC LIMIT 50",
+    ),
+  ]);
 
   return (
     <>

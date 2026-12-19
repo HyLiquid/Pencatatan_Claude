@@ -72,6 +72,15 @@ Mode pengembangan: `npm run dev`. Jika `TURSO_DATABASE_URL` kosong, database dib
 - Dana masuk = transaksi lunas berdasarkan tanggal bayar. HPP dicatat per akun per bulan (unik), tidak terpengaruh perpanjangan. Profit/Loss = Dana Masuk − HPP − Biaya Operasional.
 - Semua perubahan (buat, bayar, edit, batal, hapus) tercatat di `audit_logs`.
 
+## Performa
+
+- Kondisi slot dihitung dengan 2 query untuk semua slot. Daftar pelanggan memakai 4 query berapa pun jumlah pelanggannya. Laporan per akun memakai `GROUP BY`. Query yang tidak saling bergantung dijalankan paralel.
+- Dalam satu permintaan, layout dan halaman memakai hasil hitungan slot yang sama (`src/lib/page-data.ts`, React `cache`).
+- Status tersimpan (`slots.status`, status aktif/berakhir di transaksi) hanya salinan untuk arsip, karena tampilan selalu menghitung dari tanggal WIB. Sinkronisasinya dijalankan setelah halaman terkirim, paling banyak sekali sehari per instance, dan setiap kali data diubah.
+- Instance baru hanya mengirim satu permintaan baca untuk memastikan skema sudah terbaru (versi tersimpan di tabel `app_meta`). Migrasi lengkap berjalan otomatis bila versinya berbeda, atau bisa dijalankan sendiri dengan `npm run migrate`. Setiap mengubah logika `migrate()` di `src/db/index.ts`, naikkan `MIGRATION_REV`. Perubahan teks `SCHEMA` terdeteksi otomatis.
+- Riwayat menampilkan 100 baris dan Transaksi 50 baris lebih dulu, lalu ada tombol *Tampilkan lebih banyak*. Jumlah, total, dan ekspor tetap mencakup semua data.
+- Di Vercel, pilih region fungsi (Settings → Functions → Region) yang sama atau terdekat dengan region database Turso. Setiap query adalah satu perjalanan jaringan, jadi jarak antar-region sangat terasa.
+
 ## Backup
 
 - Dari aplikasi: **Pengaturan → Unduh backup (JSON)**.
@@ -81,6 +90,6 @@ Mode pengembangan: `npm run dev`. Jika `TURSO_DATABASE_URL` kosong, database dib
 ## Pengujian
 
 ```bash
-npm test          # unit test aturan bisnis (slot, masa berlaku, perpanjangan, keuangan)
+npm test          # unit test aturan bisnis + perbandingan hasil & jumlah query dengan versi sebelum optimasi
 npm run typecheck
 ```

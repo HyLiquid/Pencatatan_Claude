@@ -144,6 +144,16 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   first_failure_at INTEGER NOT NULL,
   locked_until INTEGER NOT NULL DEFAULT 0
 );
+CREATE INDEX IF NOT EXISTS idx_trx_end ON transactions(end_date);
+CREATE INDEX IF NOT EXISTS idx_trx_paid ON transactions(paid_at);
+CREATE INDEX IF NOT EXISTS idx_hpp_date ON hpp(payment_date);
+CREATE INDEX IF NOT EXISTS idx_opex_date ON operational_expenses(expense_date);
+CREATE INDEX IF NOT EXISTS idx_hist_trx ON subscription_history(transaction_id);
+CREATE INDEX IF NOT EXISTS idx_hist_customer ON subscription_history(customer_id);
+CREATE TABLE IF NOT EXISTS app_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS audit_logs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   entity TEXT NOT NULL,
@@ -154,7 +164,27 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   after_json TEXT,
   created_at TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_audit_entity ON audit_logs(entity, entity_id);
 `;
+
+/**
+ * Naikkan angka ini setiap kali logika migrate() diubah. Perubahan SCHEMA sudah otomatis
+ * terdeteksi lewat sidik jari (hash) teksnya, jadi tidak perlu menaikkan angka untuk itu.
+ */
+const MIGRATION_REV = 1;
+
+/** Sidik jari FNV-1a 32-bit (cukup untuk mendeteksi perubahan teks skema). */
+function fingerprint(text: string) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+/** Versi skema yang diharapkan kode ini. Disimpan di app_meta setelah migrasi berhasil. */
+export const SCHEMA_VERSION = `${MIGRATION_REV}-${fingerprint(SCHEMA)}`;
 
 /** Pecah SQL menjadi pernyataan terpisah (tanpa ; di dalam string). */
 function statements(sql: string) {
@@ -172,7 +202,48 @@ async function execEach(client: Client, sql: string, step: string) {
   }
 }
 
-export async function initDb(client: Client, opts: { adminUsername?: string; adminPassword?: string } = {}) {
+type InitOpts = { adminUsername?: string; adminPassword?: string };
+
+/** Buat akun pemilik bila belum ada pengguna sama sekali. */
+async function ensureAdmin(db: DB, opts: InitOpts) {
+  if (opts.adminUsername && opts.adminPassword)
+    await db.run("INSERT OR IGNORE INTO users (username, password_hash) VALUES (?, ?)", opts.adminUsername, bcrypt.hashSync(opts.adminPassword, 10));
+}
+
+/**
+ * Jalur cepat saat instance baru (cold start): satu permintaan baca untuk memastikan skema sudah versi terbaru.
+ * Mengembalikan jumlah pengguna, atau null bila skema perlu dibuat/dimigrasi (database baru, versi lama, dsb.).
+ */
+async function schemaIsCurrent(client: Client): Promise<number | null> {
+  try {
+    const [meta, users] = await client.batch(
+      ["SELECT value FROM app_meta WHERE key = 'schema_version'", "SELECT COUNT(*) c FROM users"],
+      "read",
+    );
+    if (meta.rows[0]?.value !== SCHEMA_VERSION) return null;
+    return Number(users.rows[0]?.c ?? 0);
+  } catch {
+    return null; // tabel app_meta belum ada (database lama/baru) -> jalankan inisialisasi lengkap
+  }
+}
+
+/**
+ * Siapkan database. Bila versi skema di app_meta sama dengan SCHEMA_VERSION, hanya satu permintaan baca
+ * yang dikirim. Bila tidak (database baru, atau kode punya skema/migrasi baru), skema dibuat, migrasi
+ * dijalankan, data awal diisi, lalu versinya dicatat. Migrasi juga bisa dijalankan saat deploy: `npm run migrate`.
+ */
+export async function initDb(client: Client, opts: InitOpts = {}) {
+  const db = wrap(client, client);
+  const users = await schemaIsCurrent(client);
+  if (users !== null) {
+    if (users === 0) await ensureAdmin(db, opts);
+    return db;
+  }
+  return fullInit(client, opts);
+}
+
+/** Inisialisasi lengkap: buat tabel, migrasi, data awal, lalu catat versi skema. */
+export async function fullInit(client: Client, opts: InitOpts = {}) {
   try {
     await client.execute("SELECT 1");
   } catch (e) {
@@ -193,9 +264,11 @@ export async function initDb(client: Client, opts: { adminUsername?: string; adm
       await db.run("INSERT INTO slots (account_id, slot_no, slot_name) VALUES (1, ?, ?)", i, `Slot ${i}`);
   }
   if ((await count("packages")) === 0) await seedPackages(db);
-  if ((await count("users")) === 0 && opts.adminUsername && opts.adminPassword) {
-    await db.run("INSERT OR IGNORE INTO users (username, password_hash) VALUES (?, ?)", opts.adminUsername, bcrypt.hashSync(opts.adminPassword, 10));
-  }
+  if ((await count("users")) === 0) await ensureAdmin(db, opts);
+  await db.run(
+    "INSERT INTO app_meta (key, value) VALUES ('schema_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    SCHEMA_VERSION,
+  );
   return db;
 }
 
@@ -313,7 +386,7 @@ async function migrate(client: Client, db: DB) {
 }
 
 /** Buat koneksi baru (dipakai juga oleh unit test dengan url ":memory:"). */
-export async function openDb(url: string, authToken?: string, opts?: { adminUsername?: string; adminPassword?: string }) {
+export async function openDb(url: string, authToken?: string, opts?: InitOpts) {
   const client = createClient({ url, authToken });
   return initDb(client, opts);
 }
@@ -329,13 +402,28 @@ function defaultUrl() {
 
 const g = globalThis as unknown as { __db?: Promise<DB> };
 
+/** Akun pemilik awal dari env. Di produksi tidak ada password bawaan: hanya dibuat bila ADMIN_PASSWORD diisi. */
+function adminFromEnv(): InitOpts {
+  return {
+    adminUsername: process.env.ADMIN_USERNAME || "admin",
+    adminPassword: process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === "production" || process.env.VERCEL ? undefined : "admin123"),
+  };
+}
+
+/** Jalankan inisialisasi lengkap + migrasi secara eksplisit (dipakai `npm run migrate`). */
+export async function migrateFromEnv() {
+  const client = createClient({ url: defaultUrl(), authToken: process.env.TURSO_AUTH_TOKEN?.trim() });
+  try {
+    await fullInit(client, adminFromEnv());
+    return SCHEMA_VERSION;
+  } finally {
+    client.close();
+  }
+}
+
 export function getDb(): Promise<DB> {
   if (!g.__db) {
-    g.__db = openDb(defaultUrl(), process.env.TURSO_AUTH_TOKEN?.trim(), {
-      adminUsername: process.env.ADMIN_USERNAME || "admin",
-      // Di produksi tidak ada password bawaan: akun pemilik hanya dibuat bila ADMIN_PASSWORD diisi.
-      adminPassword: process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === "production" || process.env.VERCEL ? undefined : "admin123"),
-    }).catch((e) => {
+    g.__db = openDb(defaultUrl(), process.env.TURSO_AUTH_TOKEN?.trim(), adminFromEnv()).catch((e) => {
       g.__db = undefined;
       throw e;
     });

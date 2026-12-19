@@ -8,6 +8,7 @@
     "start": "next start",
     "test": "vitest run",
     "backup": "tsx scripts/backup.ts",
+    "migrate": "tsx scripts/migrate.ts",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [],

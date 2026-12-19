@@ -12,13 +12,15 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const db = await getDb();
   const today = todayJakarta();
-  const accounts = await listAccounts(db);
   const { akun } = parseFilter(sp);
   const p = resolvePeriod(sp.periode ?? "bulanan", sp.tanggal || today, sp.from, sp.to);
+  const [accounts, s, rows, byAcc] = await Promise.all([
+    listAccounts(db),
+    financeSummary(db, p.from, p.to, akun),
+    reportDetail(db, p.from, p.to, akun),
+    akun ? null : financeByAccount(db, p.from, p.to),
+  ]);
   const accName = akun ? accounts.find((x) => x.account_id === akun)?.account_name ?? "Akun" : "Semua akun (gabungan)";
-  const s = await financeSummary(db, p.from, p.to, akun);
-  const rows = await reportDetail(db, p.from, p.to, akun);
-  const byAcc = akun ? null : await financeByAccount(db, p.from, p.to);
   const qs = new URLSearchParams({ periode: p.type, tanggal: sp.tanggal || today, from: p.from, to: p.to, ...(akun ? { akun: String(akun) } : {}) }).toString();
 
   return (

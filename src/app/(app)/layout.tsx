@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { Bell, LogOut } from "lucide-react";
 import { Logo, LogoMark } from "@/components/logo";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth";
-import { expiringToday, syncStatuses } from "@/lib/subscription";
-import { formatTanggal, todayJakarta } from "@/lib/time";
+import { syncStatusesOncePerDay } from "@/lib/subscription";
+import { formatTanggal } from "@/lib/time";
+import { requestToday, slotsOverviewForRequest } from "@/lib/page-data";
 import { logoutAction } from "@/app/actions";
 import { NavLinks } from "@/components/nav";
 import { Toaster } from "@/components/client";
@@ -24,10 +26,18 @@ function Brand({ uid }: { uid: string }) {
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const db = await getDb();
-  const today = todayJakarta();
-  (await syncStatuses(db, today));
-  const alerts = (await expiringToday(db, today));
+  const today = requestToday();
+  // Status tersimpan hanya salinan arsip (tampilan selalu dihitung dari tanggal), jadi disinkronkan
+  // setelah respons terkirim dan paling banyak sekali sehari per instance: tidak memperlambat halaman.
+  after(async () => {
+    try {
+      await syncStatusesOncePerDay(await getDb(), today);
+    } catch (e) {
+      console.error("[syncStatuses]", e);
+    }
+  });
+  // Dipakai bersama dengan halaman (dashboard, slot, dll.) tanpa query ulang.
+  const alerts = (await slotsOverviewForRequest(today)).filter((s) => s.status === "akan_berakhir");
 
   const sidebar = (uid: string) => (
     <div className="flex h-full flex-col">

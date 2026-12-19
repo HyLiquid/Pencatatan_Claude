@@ -1,19 +1,29 @@
 import { getDb } from "@/db";
 import { listTransactions, packageNames, slotOptions } from "@/lib/queries";
 import { listAccounts, listSlotsAll } from "@/lib/subscription";
-import { formatRupiah, todayJakarta } from "@/lib/time";
-import { PageHeader } from "@/components/ui";
+import { formatRupiah } from "@/lib/time";
+import { requestToday, slotsOverviewForRequest } from "@/lib/page-data";
+import { PageHeader, ShowMore, shownCount } from "@/components/ui";
 import { TransactionTable } from "@/components/transactions";
 
-type SP = { q?: string; from?: string; to?: string; package?: string; status?: string; slot?: string; account?: string };
+type SP = { q?: string; from?: string; to?: string; package?: string; status?: string; slot?: string; account?: string; tampil?: string };
+
+/** Baris yang dirender per langkah. Jumlah & total tetap dihitung dari seluruh hasil filter. */
+const STEP = 100;
 
 export default async function RiwayatPage({ searchParams }: { searchParams: Promise<SP> }) {
-  const sp = await searchParams;
+  const { tampil, ...sp } = await searchParams;
+  const shown = shownCount(tampil, STEP);
   const db = await getDb();
-  const today = todayJakarta();
-  const rows = (await listTransactions(db, sp, today));
-  const accounts = await listAccounts(db);
-  const allSlots = await listSlotsAll(db);
+  const today = requestToday();
+  const [rows, accounts, allSlots, overview, pkgNames] = await Promise.all([
+    listTransactions(db, sp, today),
+    listAccounts(db),
+    listSlotsAll(db),
+    slotsOverviewForRequest(today),
+    packageNames(db),
+  ]);
+  const freeSlots = (await slotOptions(db, today, overview)).free;
   const qs = new URLSearchParams(Object.entries(sp).filter(([, v]) => v) as [string, string][]).toString();
   const paidTotal = rows.filter((r) => r.payment_status === "lunas" && r.subscription_status !== "dibatalkan").reduce((s, r) => s + r.price, 0);
 
@@ -46,7 +56,7 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
           <label className="label">Paket</label>
           <select name="package" defaultValue={sp.package ?? ""} className="input">
             <option value="">Semua</option>
-            {(await packageNames(db)).map((p) => <option key={p}>{p}</option>)}
+            {pkgNames.map((p) => <option key={p}>{p}</option>)}
           </select>
         </div>
         <div>
@@ -82,7 +92,8 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
           </p>
         </div>
       </form>
-      <TransactionTable rows={rows} freeSlots={(await slotOptions(db, today)).free} today={today} />
+      <TransactionTable rows={rows.slice(0, shown)} freeSlots={freeSlots} today={today} />
+      <ShowMore shown={shown} total={rows.length} step={STEP} basePath="/riwayat" params={qs} />
     </>
   );
 }

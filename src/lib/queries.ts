@@ -1,12 +1,12 @@
 import type { DB } from "@/db";
 import type { TrxRow } from "@/components/transactions";
-import { getSlotsOverview, listAccounts } from "@/lib/subscription";
+import { getSlotsOverview, listAccounts, type SlotOverview } from "@/lib/subscription";
 
 export type SlotOpt = { slot_id: number; label: string; account_id: number; free: boolean };
 
-/** Pilihan slot (dengan label akun) + daftar akun, untuk form. */
-export async function slotOptions(db: DB, today: string) {
-  const ov = await getSlotsOverview(db, today);
+/** Pilihan slot (dengan label akun) + daftar akun, untuk form. Berikan `overview` bila sudah dihitung agar tidak query ulang. */
+export async function slotOptions(db: DB, today: string, overview?: SlotOverview[]) {
+  const ov = overview ?? (await getSlotsOverview(db, today));
   const slots: SlotOpt[] = ov.map((s) => ({ slot_id: s.slot_id, label: s.label, account_id: s.account_id, free: s.status !== "terisi" }));
   const accounts = (await listAccounts(db)).map((a) => ({
     ...a,
@@ -102,4 +102,9 @@ export async function activePackages(db: DB) {
     duration_days: number;
     price: number;
   }[];
+}
+
+/** Jumlah transaksi belum lunas (tanpa mengambil barisnya). */
+export async function countPending(db: DB): Promise<number> {
+  return (await db.get<{ c: number }>("SELECT COUNT(*) c FROM transactions WHERE payment_status='belum_lunas' AND subscription_status!='dibatalkan'"))?.c ?? 0;
 }

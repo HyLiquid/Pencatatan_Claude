@@ -112,12 +112,41 @@ export async function getTransaction(db: DB, id: string) {
   return await db.get("SELECT * FROM transactions WHERE transaction_id = ?", id) as Transaction | undefined;
 }
 
-/** Tandai transaksi lunas yang masa berlakunya sudah lewat sebagai "berakhir" & sinkronkan status slot. */
+/**
+ * Tandai transaksi lunas yang masa berlakunya sudah lewat sebagai "berakhir" & sinkronkan status slot.
+ *
+ * Kolom yang ditulis di sini (transactions.subscription_status aktif/berakhir dan slots.status) hanya
+ * salinan untuk arsip/backup: tampilan dan aturan bisnis selalu menghitung status dari tanggal hari ini
+ * (effectiveStatus, getSlotsOverview). Karena itu fungsi ini tidak perlu dijalankan di setiap halaman.
+ */
 export async function syncStatuses(db: DB, today: string) {
   await db.run("UPDATE transactions SET subscription_status='berakhir' WHERE subscription_status='aktif' AND end_date < ?", today);
   await db.run("UPDATE transactions SET subscription_status='aktif' WHERE subscription_status='berakhir' AND payment_status='lunas' AND end_date >= ?", today);
-  for (const s of await getSlotsOverview(db, today))
-    await db.run("UPDATE slots SET status=? WHERE slot_id=? AND status != ?", s.status, s.slot_id, s.status);
+  const [overview, stored] = await Promise.all([
+    getSlotsOverview(db, today),
+    db.all<{ slot_id: number; status: string }>("SELECT slot_id, status FROM slots WHERE is_active = 1"),
+  ]);
+  const current = new Map(stored.map((x) => [x.slot_id, x.status]));
+  // Hanya tulis slot yang statusnya benar-benar berubah.
+  for (const s of overview)
+    if (current.get(s.slot_id) !== s.status) await db.run("UPDATE slots SET status=? WHERE slot_id=?", s.status, s.slot_id);
+}
+
+const syncState = globalThis as unknown as { __statusSyncedDay?: string };
+
+/**
+ * Sinkronisasi status paling banyak sekali per hari per instance server (dipakai layout setelah respons terkirim).
+ * Setiap perubahan data (buat/bayar/batal/edit) tetap memanggil syncStatuses langsung.
+ */
+export async function syncStatusesOncePerDay(db: DB, today: string) {
+  if (syncState.__statusSyncedDay === today) return;
+  syncState.__statusSyncedDay = today;
+  try {
+    await syncStatuses(db, today);
+  } catch (e) {
+    syncState.__statusSyncedDay = undefined; // coba lagi di permintaan berikutnya
+    throw e;
+  }
 }
 
 // ---------------------------------------------------------------- akun & slot
@@ -164,13 +193,28 @@ async function slotInfo(db: DB, slotId: number) {
   return r ? { ...r, label: `${r.account_name} · ${r.slot_name}` } : undefined;
 }
 
-/** Transaksi lunas & tidak dibatalkan yang masih berlaku (end_date >= today), termasuk perpanjangan terjadwal. */
-async function liveTransactionsInSlot(db: DB, slotId: number, today: string) {
-  return await db.all(`SELECT t.*, c.customer_name, c.domicile FROM transactions t
+type LiveTransaction = Transaction & { customer_name: string; domicile: string | null };
+
+/**
+ * Transaksi lunas & tidak dibatalkan yang masih berlaku (end_date >= today) di SEMUA slot sekaligus,
+ * termasuk perpanjangan terjadwal, dikelompokkan per slot (urut tanggal mulai). Satu query untuk semua slot.
+ */
+async function liveTransactionsBySlot(db: DB, today: string) {
+  const rows = await db.all<LiveTransaction>(
+    `SELECT t.*, c.customer_name, c.domicile FROM transactions t
        JOIN customers c ON c.customer_id = t.customer_id
-       WHERE t.slot_id = ? AND t.payment_status='lunas' AND t.subscription_status != 'dibatalkan'
+       WHERE t.slot_id IS NOT NULL AND t.payment_status='lunas' AND t.subscription_status != 'dibatalkan'
          AND t.end_date >= ?
-       ORDER BY t.start_date ASC`, slotId, today) as (Transaction & { customer_name: string; domicile: string | null })[];
+       ORDER BY t.slot_id, t.start_date ASC`,
+    today,
+  );
+  const bySlot = new Map<number, LiveTransaction[]>();
+  for (const r of rows) {
+    const list = bySlot.get(r.slot_id!);
+    if (list) list.push(r);
+    else bySlot.set(r.slot_id!, [r]);
+  }
+  return bySlot;
 }
 
 export type SlotStatus = "tersedia" | "terisi" | "akan_berakhir";
@@ -193,53 +237,56 @@ export interface SlotOverview {
   transaction_id: string | null;
 }
 
+/** Kondisi semua slot aktif hari ini. Dua query (slot + transaksi berlaku), berapa pun jumlah slotnya. */
 export async function getSlotsOverview(db: DB, today: string): Promise<SlotOverview[]> {
-  const slots = await listSlots(db);
-  return Promise.all(slots.map(async (s): Promise<SlotOverview> => {
-    const live = await liveTransactionsInSlot(db, s.slot_id, today);
-    const base = {
-      slot_id: s.slot_id,
-      slot_name: s.slot_name,
-      account_id: s.account_id,
-      account_name: s.account_name,
-      slot_no: s.slot_no,
-      label: s.label,
-    };
-    if (live.length === 0) {
-      return {
-        ...base,
-        status: "tersedia",
-        customer_id: null,
-        customer_name: null,
-        domicile: null,
-        current_start: null,
-        current_end: null,
-        final_end: null,
-        days_left: null,
-        transaction_id: null,
-      };
-    }
-    // Pelanggan yang benar-benar memakai slot sekarang: periode berjalan (end > today) diutamakan,
-    // lalu yang berakhir hari ini, lalu yang terjadwal berikutnya.
-    const current =
-      [...live].reverse().find((t) => t.start_date! <= today && t.end_date! > today) ??
-      live.find((t) => t.start_date! <= today) ??
-      live[0];
-    const mine = live.filter((t) => t.customer_id === current.customer_id);
-    const finalEnd = mine.reduce((m, t) => (t.end_date! > m ? t.end_date! : m), current.end_date!);
+  const [slots, liveBySlot] = await Promise.all([listSlots(db), liveTransactionsBySlot(db, today)]);
+  return slots.map((s) => summarizeSlot(s, liveBySlot.get(s.slot_id) ?? [], today));
+}
+
+/** Tentukan status satu slot dari transaksi yang masih berlaku di slot itu (urut tanggal mulai). */
+function summarizeSlot(s: SlotInfo, live: LiveTransaction[], today: string): SlotOverview {
+  const base = {
+    slot_id: s.slot_id,
+    slot_name: s.slot_name,
+    account_id: s.account_id,
+    account_name: s.account_name,
+    slot_no: s.slot_no,
+    label: s.label,
+  };
+  if (live.length === 0) {
     return {
       ...base,
-      status: finalEnd === today ? "akan_berakhir" : "terisi",
-      customer_id: current.customer_id,
-      customer_name: current.customer_name,
-      domicile: current.domicile,
-      current_start: current.start_date,
-      current_end: current.end_date,
-      final_end: finalEnd,
-      days_left: diffDays(today, finalEnd),
-      transaction_id: current.transaction_id,
+      status: "tersedia",
+      customer_id: null,
+      customer_name: null,
+      domicile: null,
+      current_start: null,
+      current_end: null,
+      final_end: null,
+      days_left: null,
+      transaction_id: null,
     };
-  }));
+  }
+  // Pelanggan yang benar-benar memakai slot sekarang: periode berjalan (end > today) diutamakan,
+  // lalu yang berakhir hari ini, lalu yang terjadwal berikutnya.
+  const current =
+    [...live].reverse().find((t) => t.start_date! <= today && t.end_date! > today) ??
+    live.find((t) => t.start_date! <= today) ??
+    live[0];
+  const mine = live.filter((t) => t.customer_id === current.customer_id);
+  const finalEnd = mine.reduce((m, t) => (t.end_date! > m ? t.end_date! : m), current.end_date!);
+  return {
+    ...base,
+    status: finalEnd === today ? "akan_berakhir" : "terisi",
+    customer_id: current.customer_id,
+    customer_name: current.customer_name,
+    domicile: current.domicile,
+    current_start: current.start_date,
+    current_end: current.end_date,
+    final_end: finalEnd,
+    days_left: diffDays(today, finalEnd),
+    transaction_id: current.transaction_id,
+  };
 }
 
 /** Cek apakah slot dipakai pelanggan LAIN pada periode [start, end]. */
@@ -610,16 +657,49 @@ export interface CustomerSummary extends Customer {
   trx_count: number;
 }
 
-export async function listCustomers(db: DB, today: string): Promise<CustomerSummary[]> {
-  const customers = await db.all("SELECT * FROM customers ORDER BY customer_name COLLATE NOCASE") as Customer[];
-  const labels = new Map((await listSlotsAll(db)).map((x) => [x.slot_id, x.label]));
-  return Promise.all(customers.map(async (c): Promise<CustomerSummary> => {
-    const last = await latestPaidTransaction(db, c.customer_id);
-    const current = await db.get(`SELECT * FROM transactions WHERE customer_id=? AND payment_status='lunas' AND subscription_status!='dibatalkan'
-           AND start_date <= ? AND end_date >= ? ORDER BY start_date DESC LIMIT 1`, c.customer_id, today, today) as Transaction | undefined;
-    const pending = await db.get("SELECT 1 FROM transactions WHERE customer_id=? AND payment_status='belum_lunas' AND subscription_status!='dibatalkan'", c.customer_id);
-    const agg = await db.get(`SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN payment_status='lunas' AND subscription_status!='dibatalkan' THEN price END),0) s
-         FROM transactions WHERE customer_id=?`, c.customer_id) as { n: number; s: number };
+/**
+ * Daftar pelanggan beserta ringkasan langganannya. Jumlah query tetap (5, berjalan paralel)
+ * berapa pun jumlah pelanggannya. Isi `customerId` untuk satu pelanggan saja (halaman detail).
+ */
+export async function listCustomers(db: DB, today: string, customerId?: number): Promise<CustomerSummary[]> {
+  const only = customerId != null ? " WHERE customer_id = ?" : "";
+  const onlyAnd = customerId != null ? " AND customer_id = ?" : "";
+  const args = customerId != null ? [customerId] : [];
+  type PaidRow = Pick<Transaction, "transaction_id" | "customer_id" | "slot_id" | "account_id" | "start_date" | "end_date">;
+  const [customers, slotsAll, paid, agg] = await Promise.all([
+    db.all<Customer>(`SELECT * FROM customers${only} ORDER BY customer_name COLLATE NOCASE`, ...args),
+    listSlotsAll(db),
+    // Semua periode lunas yang tidak dibatalkan; urutan sama dengan latestPaidTransaction (end_date terjauh dulu).
+    db.all<PaidRow>(
+      `SELECT transaction_id, customer_id, slot_id, account_id, start_date, end_date FROM transactions
+       WHERE payment_status='lunas' AND subscription_status!='dibatalkan'${onlyAnd}
+       ORDER BY customer_id, end_date DESC`,
+      ...args,
+    ),
+    db.all<{ customer_id: number; n: number; s: number; pending: number }>(
+      `SELECT customer_id, COUNT(*) n,
+              COALESCE(SUM(CASE WHEN payment_status='lunas' AND subscription_status!='dibatalkan' THEN price END),0) s,
+              MAX(CASE WHEN payment_status='belum_lunas' AND subscription_status!='dibatalkan' THEN 1 ELSE 0 END) pending
+       FROM transactions${only} GROUP BY customer_id`,
+      ...args,
+    ),
+  ]);
+  const labels = new Map(slotsAll.map((x) => [x.slot_id, x.label]));
+  const aggBy = new Map(agg.map((a) => [a.customer_id, a]));
+  const paidBy = new Map<number, PaidRow[]>();
+  for (const t of paid) {
+    const list = paidBy.get(t.customer_id);
+    if (list) list.push(t);
+    else paidBy.set(t.customer_id, [t]);
+  }
+  return customers.map((c): CustomerSummary => {
+    const mine = paidBy.get(c.customer_id) ?? [];
+    const last = mine[0]; // end_date terjauh
+    // Periode yang sedang berjalan hari ini (tanggal mulai paling akhir).
+    let current: PaidRow | undefined;
+    for (const t of mine)
+      if (t.start_date! <= today && t.end_date! >= today && (!current || t.start_date! > current.start_date!)) current = t;
+    const a = aggBy.get(c.customer_id);
     const active = !!last && last.end_date! >= today;
     return {
       ...c,
@@ -628,12 +708,12 @@ export async function listCustomers(db: DB, today: string): Promise<CustomerSumm
       account_id: last?.account_id ?? null,
       start_date: current?.start_date ?? last?.start_date ?? null,
       end_date: last?.end_date ?? null,
-      status: active ? "aktif" : pending ? "menunggu_pembayaran" : last ? "berakhir" : "belum_ada",
+      status: active ? "aktif" : a?.pending ? "menunggu_pembayaran" : last ? "berakhir" : "belum_ada",
       ends_today: active && last!.end_date === today,
-      total_spent: agg.s,
-      trx_count: agg.n,
+      total_spent: a?.s ?? 0,
+      trx_count: a?.n ?? 0,
     };
-  }));
+  });
 }
 
 export async function expiringToday(db: DB, today: string) {
