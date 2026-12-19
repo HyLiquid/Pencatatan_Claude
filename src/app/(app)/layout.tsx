@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { Bell, LogOut } from "lucide-react";
 import { Logo, LogoMark } from "@/components/logo";
 import { getDb } from "@/db";
 import { requireUser } from "@/lib/auth";
-import { expiringToday, syncStatuses } from "@/lib/subscription";
-import { formatTanggal, todayJakarta } from "@/lib/time";
+import { syncStatusesOncePerDay } from "@/lib/subscription";
+import { formatTanggal } from "@/lib/time";
+import { requestToday, slotsOverviewForRequest } from "@/lib/page-data";
 import { logoutAction } from "@/app/actions";
 import { NavLinks } from "@/components/nav";
 import { Toaster } from "@/components/client";
@@ -16,26 +18,37 @@ export const dynamic = "force-dynamic";
 
 function Brand({ uid }: { uid: string }) {
   return (
-    <Link href="/dashboard" className="flex items-center px-5 py-4">
-      <Logo uid={uid} sub="Management System" />
+    <Link href="/dashboard" className="flex h-14 items-center px-5">
+      <Logo uid={uid} />
     </Link>
   );
 }
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const db = await getDb();
-  const today = todayJakarta();
-  (await syncStatuses(db, today));
-  const alerts = (await expiringToday(db, today));
+  const today = requestToday();
+  // Status tersimpan hanya salinan arsip (tampilan selalu dihitung dari tanggal), jadi disinkronkan
+  // setelah respons terkirim dan paling banyak sekali sehari per instance: tidak memperlambat halaman.
+  after(async () => {
+    try {
+      await syncStatusesOncePerDay(await getDb(), today);
+    } catch (e) {
+      console.error("[syncStatuses]", e);
+    }
+  });
+  // Dipakai bersama dengan halaman (dashboard, slot, dll.) tanpa query ulang.
+  const alerts = (await slotsOverviewForRequest(today)).filter((s) => s.status === "akan_berakhir");
 
   const sidebar = (uid: string) => (
     <div className="flex h-full flex-col">
       <Brand uid={uid} />
       <NavLinks alerts={alerts.length} />
-      <div className="mt-auto border-t border-white/10 p-3">
+      <div className="mt-auto border-t border-border px-3 py-3">
         <form action={logoutAction}>
-          <button className="btn-ghost w-full justify-start text-muted-foreground"><LogOut size={16} aria-hidden /> Keluar ({user})</button>
+          <button className="btn-ghost h-9 w-full justify-start gap-3 px-3 font-normal md:h-9">
+            <LogOut size={16} aria-hidden /> Keluar
+            <span className="ml-auto text-xs text-faint">{user}</span>
+          </button>
         </form>
       </div>
     </div>
@@ -45,36 +58,33 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="min-h-dvh lg:pl-64">
       <aside className="glass-panel fixed inset-y-0 left-0 hidden w-64 border-r lg:block">{sidebar("side")}</aside>
       <header className="glass-panel sticky top-0 z-30 border-b pt-safe-t">
-        <div className="flex h-14 items-center gap-2 px-4 sm:px-6">
-        <Link href="/dashboard" className="lg:hidden" aria-label="Beranda"><LogoMark uid="header" size={32} /></Link>
+        <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
+        <Link href="/dashboard" className="lg:hidden" aria-label="Beranda"><LogoMark size={28} /></Link>
         <p className="text-sm text-muted-foreground">
-          <span className="hidden sm:inline">Hari ini: </span>
-          <span className="font-medium text-foreground">{formatTanggal(today)}</span>
-          <span className="text-xs text-muted-foreground/80"> (WIB)</span>
+          <span className="text-foreground">{formatTanggal(today)}</span>
+          <span className="text-faint"> · WIB</span>
         </p>
         <details className="relative ml-auto">
-          <summary className="btn-ghost relative h-10 w-10 cursor-pointer list-none px-0 [&::-webkit-details-marker]:hidden" aria-label="Notifikasi">
-            <Bell size={20} aria-hidden />
+          <summary className="btn-ghost relative h-10 w-10 cursor-pointer list-none px-0 md:h-9 md:w-9 [&::-webkit-details-marker]:hidden" aria-label={`Pengingat, ${alerts.length} berakhir hari ini`}>
+            <Bell size={18} aria-hidden />
             {alerts.length > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[11px] font-bold text-white">
-                {alerts.length}
-              </span>
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-warn ring-2 ring-background" />
             )}
           </summary>
-          <div className="glass-solid absolute right-0 z-40 mt-2 rounded-2xl w-[min(18rem,calc(100vw-2rem))] p-3 text-sm shadow-lg">
-            <p className="mb-2 font-semibold">Pengingat hari ini</p>
+          <div className="glass-solid absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-xl text-sm shadow-xl shadow-black/40">
+            <p className="border-b border-border px-4 py-3 font-medium">
+              Berakhir hari ini <span className="font-normal tabular-nums text-faint">{alerts.length}</span>
+            </p>
             {alerts.length === 0 ? (
-              <p className="text-muted-foreground">Tidak ada langganan yang berakhir hari ini.</p>
+              <p className="px-4 py-4 text-faint">Tidak ada langganan yang berakhir hari ini</p>
             ) : (
-              <ul className="space-y-2">
+              <ul className="divide-y divide-border">
                 {alerts.map((a) => (
-                  <li key={a.slot_id} className="rounded-lg bg-amber-50 dark:bg-amber-500/15 px-3 py-2">
-                    <Link href={`/pelanggan/${a.customer_id}`} className="font-medium hover:underline">
-                      {a.customer_name}
+                  <li key={a.slot_id}>
+                    <Link href={`/pelanggan/${a.customer_id}`} className="block px-4 py-3 transition-colors hover:bg-muted/60">
+                      <span className="font-medium text-foreground">{a.customer_name}</span>
+                      <span className="mt-0.5 block text-xs text-faint">{a.label} · perlu diperpanjang</span>
                     </Link>
-                    <p className="text-xs text-amber-800 dark:text-amber-300">
-                      {a.slot_name} · berakhir {formatTanggal(a.final_end)} · perlu diperpanjang
-                    </p>
                   </li>
                 ))}
               </ul>
@@ -83,7 +93,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </details>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:pb-10 lg:pt-6">{children}</main>
+      <main className="mx-auto max-w-[1440px] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">{children}</main>
       <BottomNav alerts={alerts.length} menu={sidebar("menu")} />
       <IdleLogout minutes={idleMinutes()} />
       <Toaster />

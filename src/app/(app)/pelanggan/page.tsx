@@ -1,15 +1,18 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { getDb } from "@/db";
 import { listCustomers } from "@/lib/subscription";
-import { formatRupiah, formatTanggal, todayJakarta } from "@/lib/time";
+import { formatRupiah, formatTanggal } from "@/lib/time";
+import { requestToday, slotsOverviewForRequest } from "@/lib/page-data";
 import { CustomerLink, Empty, ExpiryAlert, PageHeader, SubscriptionBadge, TableWrap } from "@/components/ui";
-import { expiringToday } from "@/lib/subscription";
 
 export default async function PelangganPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
   const { q = "", status = "" } = await searchParams;
   const db = await getDb();
-  const today = todayJakarta();
-  const rows = (await listCustomers(db, today)).filter(
+  const today = requestToday();
+  const [customers, overview] = await Promise.all([listCustomers(db, today), slotsOverviewForRequest(today)]);
+  const expiring = overview.filter((s) => s.status === "akan_berakhir");
+  const rows = customers.filter(
     (c) =>
       (!q || c.customer_name.toLowerCase().includes(q.toLowerCase()) || (c.domicile ?? "").toLowerCase().includes(q.toLowerCase())) &&
       (!status || c.status === status),
@@ -19,10 +22,10 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
       <PageHeader
         title="Pelanggan"
         subtitle="Daftar pelanggan beserta masa berlaku langganan"
-        actions={<Link href="/transaksi?baru=1" className="btn-primary">+ Transaksi baru</Link>}
+        actions={<Link href="/transaksi?baru=1" className="btn-primary"><Plus className="h-4 w-4" /> Transaksi baru</Link>}
       />
       <div className="mb-4">
-        <ExpiryAlert items={(await expiringToday(db, today))} />
+        <ExpiryAlert items={expiring} />
       </div>
       <form className="mb-4 flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder="Cari nama / domisili" className="input max-w-xs" />
@@ -70,7 +73,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
             </thead>
             <tbody>
               {rows.map((c) => (
-                <tr key={c.customer_id} className={c.ends_today ? "bg-amber-50/60 dark:bg-amber-500/10" : ""}>
+                <tr key={c.customer_id} className={c.ends_today ? "bg-warn/10" : ""}>
                   <td><CustomerLink id={c.customer_id} name={c.customer_name} /></td>
                   <td className="whitespace-nowrap">{c.domicile || "—"}</td>
                   <td className="whitespace-nowrap">{c.slot_label ?? "—"}</td>

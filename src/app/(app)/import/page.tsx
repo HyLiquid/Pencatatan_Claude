@@ -11,13 +11,13 @@ export default async function ImportPage() {
   );
   return (
     <>
-      <PageHeader title="Import Data" subtitle="Masukkan transaksi lama (sebelum ada sistem) sekaligus dari file CSV / Excel" />
+      <PageHeader title="Import data" subtitle="Masukkan transaksi lama (sebelum ada sistem) sekaligus dari file CSV / Excel" />
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card space-y-4 p-5">
-          <h2 className="font-semibold text-foreground">1. Siapkan file</h2>
+          <h2 className="section-title">1. Siapkan file</h2>
           <ol className="list-decimal space-y-1.5 pl-5 text-sm text-muted-foreground">
             <li>
-              Unduh <a href="/api/import-template" className="font-medium text-brand hover:underline">template CSV</a>, buka di Excel /
+              Unduh <a href="/api/import-template" className="font-medium text-primary hover:underline">template CSV</a>, buka di Excel /
               Google Sheets.
             </li>
             <li>Isi satu baris per transaksi (pembelian pertama dan setiap perpanjangan dibuat baris terpisah).</li>
@@ -56,7 +56,7 @@ export default async function ImportPage() {
         </section>
 
         <section className="card h-fit space-y-4 p-5">
-          <h2 className="font-semibold text-foreground">2. Upload</h2>
+          <h2 className="section-title">2. Upload</h2>
           <ActionForm action={importAction} inline persistResult resetOnSuccess submitLabel="Import transaksi">
             <div>
               <label className="label" htmlFor="file">File CSV</label>
@@ -72,7 +72,7 @@ export default async function ImportPage() {
                 placeholder={"nama,domisili,akun,paket,harga,tanggal_mulai,tanggal_berakhir,slot,catatan\nAndi,Medan,5,1 bulan,200000,22/11/2026,,,"}
               />
             </div>
-            <p className="rounded-lg bg-amber-50 dark:bg-amber-500/15 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+            <p className="rounded-lg bg-warn/10 px-3 py-2 text-xs text-warn">
               Transaksi yang <b>sudah berakhir</b> cukup dicatat (masuk riwayat & laporan) dan <b>tidak memakai slot</b>.
               Transaksi yang masih berjalan akan otomatis mendapat slot kosong. Hasil bisa dicek di menu Riwayat Pembelian.
             </p>

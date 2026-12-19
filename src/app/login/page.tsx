@@ -14,14 +14,14 @@ export default function LoginPage() {
     <main className="grid min-h-dvh place-items-center px-4 pb-safe-b pt-safe-t">
       <div className="card w-full max-w-sm p-6 sm:p-8">
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <LogoMark size={56} className="drop-shadow-[0_6px_18px_rgba(249,115,22,0.4)]" />
+          <LogoMark size={40} />
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">Claude Sharing</h1>
+            <h1 className="text-xl font-semibold text-foreground">Claude Sharing</h1>
             <p className="text-sm text-muted-foreground">Masuk sebagai pemilik usaha</p>
           </div>
         </div>
         {idle && !state.error && (
-          <p className="mb-4 rounded-md border border-amber-600/20 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+          <p className="mb-4 rounded-lg border border-warn/30 bg-warn/10 px-3 py-2 text-sm text-warn">
             Anda keluar otomatis karena lama tidak aktif. Silakan masuk lagi.
           </p>
         )}
@@ -41,7 +41,7 @@ export default function LoginPage() {
             <label className="label" htmlFor="password">Password</label>
             <input id="password" name="password" type="password" className="input" autoComplete="current-password" required />
           </div>
-          {state.error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/15 dark:text-red-400">{state.error}</p>}
+          {state.error && <p className="rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad">{state.error}</p>}
           <button className="btn-primary w-full" disabled={pending}>
             {pending ? "Memproses…" : "Masuk"}
           </button>

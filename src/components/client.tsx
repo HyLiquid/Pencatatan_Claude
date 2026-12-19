@@ -2,6 +2,7 @@
 
 import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState } from "react";
 import type { ActionState } from "@/app/actions";
+import { X } from "lucide-react";
 import { formatRupiah } from "@/lib/time";
 
 type Action = (prev: ActionState, f: FormData) => Promise<ActionState>;
@@ -44,12 +45,12 @@ export function Modal({
       <dialog
         ref={ref}
         onClose={() => setOpen(false)}
-        className={`sheet glass-solid w-full max-w-full rounded-t-2xl p-0 text-foreground shadow-2xl shadow-black/40 sm:w-[calc(100%-2rem)] sm:rounded-2xl ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}
+        className={`sheet glass-solid w-full max-w-full rounded-t-2xl p-0 text-foreground shadow-2xl shadow-black/50 sm:w-[calc(100%-2rem)] sm:rounded-2xl ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#141414]/95 px-5 py-3 backdrop-blur-xl">
-          <h2 className="text-base font-semibold text-foreground">{title}</h2>
-          <button type="button" onClick={close} className="btn-ghost btn-sm" aria-label="Tutup">
-            ✕
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-popover px-5 py-3">
+          <h2 className="text-base font-medium text-foreground">{title}</h2>
+          <button type="button" onClick={close} className="btn-ghost btn-sm -mr-2 w-8 px-0" aria-label="Tutup">
+            <X size={16} aria-hidden />
           </button>
         </div>
         <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-left sm:pb-5">
@@ -122,13 +123,13 @@ export function ActionForm({
     >
       {children}
       {!inline && state.error && modal && (
-        <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">
           {state.error}
         </p>
       )}
       <Submit label={submitLabel} className={submitClassName} pending={pending} />
       {persistResult && state.ts && (
-        <p role="status" className={`rounded-lg px-3 py-2 text-sm ${!state.ok ? "bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-400" : state.message?.includes("gagal") ? "bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300" : "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"}`}>
+        <p role="status" className={`rounded-lg px-3 py-2 text-sm ${!state.ok ? "bg-bad/10 text-bad" : state.message?.includes("gagal") ? "bg-warn/10 text-warn" : "bg-ok/10 text-ok"}`}>
           {state.ok ? state.message : state.error}
         </p>
       )}
@@ -163,7 +164,7 @@ export function Toaster() {
           key={t.id}
           role="status"
           className={`pointer-events-auto w-full max-w-md rounded-lg border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-lg ${
-            t.kind === "ok" ? "" : "border-red-600/30 text-red-700 dark:text-red-400"
+            t.kind === "ok" ? "" : "border-bad/30 text-bad"
           }`}
         >
           {t.text}
@@ -263,7 +264,7 @@ export function TransactionFields({
             ))}
           </select>
           {holdsSlot && (
-            <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">
+            <p className="mt-1 text-xs text-ok">
               Perpanjangan: masa aktif baru disambung mulai {selected?.end_date} di Slot {selected?.slot_id}.
             </p>
           )}
@@ -278,7 +279,7 @@ export function TransactionFields({
                 <button
                   key={p.id}
                   type="button"
-                  className="rounded-full border border-input px-2.5 py-1 text-xs hover:border-foreground/40 hover:bg-accent"
+                  className="h-8 rounded-lg border border-input px-3 text-xs tabular-nums text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   onClick={() => {
                     const d = unitOf(p);
                     setDurValue(String(d.v));
@@ -403,12 +404,12 @@ export function TransactionFields({
         </div>
       )}
       {!paid && (
-        <p className="rounded-lg bg-amber-50 dark:bg-amber-500/15 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+        <p className="rounded-lg bg-warn/10 px-3 py-2 text-xs text-warn">
           Transaksi belum lunas tidak menempati slot. Masa berlaku dihitung saat pembayaran dikonfirmasi.
         </p>
       )}
       {paid && !old && !holdsSlot && freeSlots.filter((s) => !accountId || String(s.account_id) === accountId).length === 0 && (
-        <p className="rounded-lg bg-red-50 dark:bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-400">
+        <p className="rounded-lg bg-bad/10 px-3 py-2 text-xs text-bad">
           Semua slot sedang terisi — transaksi pelanggan yang tidak aktif akan ditolak.
         </p>
       )}

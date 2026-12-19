@@ -1,6 +1,6 @@
 import { createClient } from "@libsql/client";
 import { it, expect } from "vitest";
-import { initDb, SCHEMA } from "@/db";
+import { initDb, SCHEMA, SCHEMA_VERSION } from "@/db";
 import { createTransaction, getTransaction } from "@/lib/subscription";
 
 const OLD_SLOTS = `CREATE TABLE IF NOT EXISTS slots (
@@ -66,3 +66,39 @@ for (const [label, withTrx, broken] of [["v2 kosong", false, false], ["v2 berisi
     expect((await getTransaction(db, id))!.slot_id).toBeGreaterThan(0);
   });
 }
+
+it("instance baru tidak mengulang migrasi bila versi skema sudah terbaru", async () => {
+  const file = `file:${process.env.TMPDIR ?? "/tmp"}/csms-init-${Date.now()}.db`;
+  const first = createClient({ url: file });
+  await initDb(first, { adminUsername: "admin", adminPassword: "rahasia-panjang" });
+  const ver = (await first.execute("SELECT value FROM app_meta WHERE key='schema_version'")).rows[0].value;
+  expect(ver).toBe(SCHEMA_VERSION);
+  first.close();
+
+  // Instance kedua (cold start): hitung permintaan ke database.
+  const second = createClient({ url: file });
+  let calls = 0;
+  for (const m of ["execute", "batch", "executeMultiple", "transaction"] as const) {
+    const orig = (second[m] as (...a: unknown[]) => unknown).bind(second);
+    (second as unknown as Record<string, unknown>)[m] = (...a: unknown[]) => { calls++; return orig(...a); };
+  }
+  const db = await initDb(second, { adminUsername: "admin", adminPassword: "rahasia-panjang" });
+  expect(calls).toBe(1); // satu batch baca: versi skema + jumlah pengguna
+  expect((await db.get<{ c: number }>("SELECT COUNT(*) c FROM slots"))!.c).toBe(3);
+
+  // Versi tersimpan berbeda (kode punya skema baru) -> inisialisasi lengkap dijalankan lagi.
+  await second.execute("UPDATE app_meta SET value='lama' WHERE key='schema_version'");
+  await second.execute("DROP INDEX idx_trx_paid");
+  await initDb(second);
+  expect((await second.execute("SELECT 1 FROM sqlite_master WHERE name='idx_trx_paid'")).rows).toHaveLength(1);
+  expect((await second.execute("SELECT value FROM app_meta WHERE key='schema_version'")).rows[0].value).toBe(SCHEMA_VERSION);
+  second.close();
+});
+
+it("akun pemilik tetap dibuat lewat jalur cepat bila ADMIN_PASSWORD baru diisi belakangan", async () => {
+  const c = createClient({ url: ":memory:" });
+  await initDb(c); // tanpa password -> belum ada pengguna
+  expect((await c.execute("SELECT COUNT(*) c FROM users")).rows[0].c).toBe(0);
+  await initDb(c, { adminUsername: "pemilik", adminPassword: "rahasia-panjang" });
+  expect((await c.execute("SELECT username FROM users")).rows.map((r) => r.username)).toEqual(["pemilik"]);
+});

@@ -103,3 +103,15 @@ export function formatDurasi(months: number, days: number): string {
   if (days > 0 && days % 7 === 0) return `${days / 7} minggu`;
   return `${days} hari`;
 }
+
+const BULAN_PENDEK = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+/** Rentang tanggal ringkas: "24 Nov – 19 Des 2026", atau "24 Des 2026 – 19 Jan 2027" bila beda tahun. */
+export function formatRentang(from: string | null | undefined, to: string | null | undefined): string {
+  if (!from || !to) return "-";
+  const [y1, m1, d1] = from.slice(0, 10).split("-").map(Number);
+  const [y2, m2, d2] = to.slice(0, 10).split("-").map(Number);
+  const a = `${d1} ${BULAN_PENDEK[m1 - 1]}`;
+  const b = `${d2} ${BULAN_PENDEK[m2 - 1]} ${y2}`;
+  return y1 === y2 ? `${a} – ${b}` : `${a} ${y1} – ${b}`;
+}
