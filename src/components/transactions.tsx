@@ -1,7 +1,7 @@
 import { CustomerLink, Empty, PaymentBadge, SubscriptionBadge, TableWrap } from "@/components/ui";
 import { TransactionActions, type SlotOpt, type TrxRow } from "@/components/transaction-actions";
 import { effectiveStatus } from "@/lib/subscription";
-import { formatRupiah, formatTanggal } from "@/lib/time";
+import { formatRupiah, formatTanggal, formatRentang } from "@/lib/time";
 
 export type { SlotOpt, TrxRow };
 
@@ -75,8 +75,7 @@ export function TransactionTable({
               <th>Tgl beli</th>
               <th>Masa berlaku</th>
               <th>Slot</th>
-              <th>Pembayaran</th>
-              <th>Langganan</th>
+              <th>Status</th>
               {showActions && <th>Aksi</th>}
             </tr>
           </thead>
@@ -85,12 +84,12 @@ export function TransactionTable({
               const st = effectiveStatus(t, today);
               return (
                 <tr key={t.transaction_id} className={st === "dibatalkan" ? "opacity-60" : ""}>
-                  <td className="whitespace-nowrap font-mono text-xs">
+                  <td className="whitespace-nowrap font-mono text-xs text-muted-foreground">
                     {t.transaction_id}
-                    <div className="font-sans text-[11px] text-muted-foreground/80">{t.type === "baru" ? "Pembelian baru" : "Perpanjangan"}</div>
+                    <div className="font-sans text-[11px] text-faint">{t.type === "baru" ? "Pembelian baru" : "Perpanjangan"}</div>
                   </td>
                   {showCustomer && (
-                    <td>
+                    <td className="whitespace-nowrap">
                       <CustomerLink id={t.customer_id} name={t.customer_name} />
                     </td>
                   )}
@@ -98,24 +97,21 @@ export function TransactionTable({
                   <td className="whitespace-nowrap text-right tabular-nums">{formatRupiah(t.price)}</td>
                   <td className="whitespace-nowrap">
                     {formatTanggal(t.purchase_date)}
-                    <div className="text-[11px] text-muted-foreground/80">{t.purchase_time} WIB</div>
+                    <div className="text-[11px] text-faint">{t.purchase_time} WIB</div>
                   </td>
                   <td className="whitespace-nowrap">
                     {t.start_date ? (
-                      <>
-                        {formatTanggal(t.start_date)}
-                        <div className="text-[11px] text-muted-foreground/80">s/d {formatTanggal(t.end_date)}</div>
-                      </>
+                      formatRentang(t.start_date, t.end_date)
                     ) : (
-                      <span className="text-muted-foreground/80">—</span>
+                      <span className="text-faint">—</span>
                     )}
                   </td>
                   <td className="whitespace-nowrap">{t.slot_label ?? (t.account_name ? <span className="text-muted-foreground">{t.account_name}</span> : "—")}</td>
-                  <td>
-                    <PaymentBadge status={t.payment_status} />
-                  </td>
-                  <td>
-                    <SubscriptionBadge status={st} endsToday={st === "aktif" && t.end_date === today} />
+                  <td className="whitespace-nowrap">
+                    <div className="flex flex-col gap-1">
+                      <PaymentBadge status={t.payment_status} />
+                      <SubscriptionBadge status={st} endsToday={st === "aktif" && t.end_date === today} />
+                    </div>
                   </td>
                   {showActions && (
                     <td>

@@ -1,8 +1,8 @@
 import type { Config } from "tailwindcss";
 
-// Token warna ala shadcn/ui: nilai disimpan sebagai komponen oklch di CSS variable
-// sehingga modifier opacity Tailwind (mis. bg-primary/90) tetap berfungsi.
-const token = (name: string) => `oklch(var(--${name}) / <alpha-value>)`;
+// Token warna ala shadcn/ui: nilai disimpan sebagai "R G B" di CSS variable (lihat globals.css)
+// sehingga modifier opacity Tailwind (mis. bg-ok/10) tetap berfungsi.
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
 export default {
   darkMode: "class",
@@ -15,15 +15,15 @@ export default {
         ring: token("ring"),
         background: token("background"),
         foreground: token("foreground"),
+        faint: token("faint"),
         primary: { DEFAULT: token("primary"), foreground: token("primary-foreground") },
-        secondary: { DEFAULT: token("secondary"), foreground: token("secondary-foreground") },
-        destructive: { DEFAULT: token("destructive"), foreground: token("destructive-foreground") },
         muted: { DEFAULT: token("muted"), foreground: token("muted-foreground") },
-        accent: { DEFAULT: token("accent"), foreground: token("accent-foreground") },
-        card: { DEFAULT: token("card"), foreground: token("card-foreground") },
-        popover: { DEFAULT: token("popover"), foreground: token("popover-foreground") },
-        sidebar: { DEFAULT: token("sidebar"), foreground: token("sidebar-foreground"), accent: token("sidebar-accent") },
-        brand: { DEFAULT: token("brand"), foreground: token("brand-foreground") },
+        card: { DEFAULT: token("card"), foreground: token("foreground") },
+        popover: { DEFAULT: token("popover"), foreground: token("foreground") },
+        ok: token("ok"),
+        warn: token("warn"),
+        bad: token("bad"),
+        info: token("info"),
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -33,7 +33,6 @@ export default {
         "2xl": "1rem",
       },
       fontFamily: { sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"] },
-      boxShadow: { xs: "0 1px 2px 0 rgb(0 0 0 / 0.05)" },
       spacing: {
         "safe-t": "env(safe-area-inset-top)",
         "safe-b": "env(safe-area-inset-bottom)",

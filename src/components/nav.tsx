@@ -9,10 +9,10 @@ export const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/transaksi", label: "Transaksi", icon: Plus },
   { href: "/pelanggan", label: "Pelanggan", icon: Users },
-  { href: "/slot", label: "Manajemen Slot", icon: Layers },
-  { href: "/riwayat", label: "Riwayat Pembelian", icon: History },
+  { href: "/slot", label: "Manajemen slot", icon: Layers },
+  { href: "/riwayat", label: "Riwayat pembelian", icon: History },
   { href: "/keuangan", label: "Keuangan", icon: Wallet },
-  { href: "/import", label: "Import Data", icon: Upload },
+  { href: "/import", label: "Import data", icon: Upload },
   { href: "/laporan", label: "Laporan", icon: BarChart3 },
   { href: "/pengaturan", label: "Pengaturan", icon: Settings },
 ];
@@ -20,21 +20,22 @@ export const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
 export function NavLinks({ alerts }: { alerts: number }) {
   const path = usePathname();
   return (
-    <nav className="flex flex-col gap-0.5 p-3">
+    <nav className="flex flex-col gap-0.5 px-3 py-2">
       {ITEMS.map((i) => {
         const active = path === i.href || path.startsWith(i.href + "/");
         return (
           <Link
             key={i.href}
             href={i.href}
-            className={`flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
-              active ? "bg-orange-500/15 font-medium text-orange-400" : "text-white/60 hover:bg-white/10 hover:text-white"
+            aria-current={active ? "page" : undefined}
+            className={`flex h-9 items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-150 ${
+              active ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             }`}
           >
-            <i.icon size={18} aria-hidden />
+            <i.icon size={16} aria-hidden className={active ? "text-primary" : ""} />
             <span className="flex-1">{i.label}</span>
             {i.href === "/pelanggan" && alerts > 0 && (
-              <span className="rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white">{alerts}</span>
+              <span className="text-xs tabular-nums text-warn" title={`${alerts} berakhir hari ini`}>{alerts}</span>
             )}
           </Link>
         );
@@ -73,14 +74,13 @@ export function BottomNav({ alerts, menu }: { alerts: number; menu: React.ReactN
               <Link
                 key={i.href}
                 href={i.href}
-                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] ${active ? "font-semibold text-orange-400" : "text-white/60"}`}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] ${active ? "font-medium text-foreground" : "text-muted-foreground"}`}
               >
-                <i.icon size={22} aria-hidden />
+                <i.icon size={20} aria-hidden className={active ? "text-primary" : ""} />
                 {SHORT[i.href]}
                 {i.href === "/pelanggan" && alerts > 0 && (
-                  <span className="absolute right-[22%] top-2 grid h-4 min-w-4 place-items-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-white">
-                    {alerts}
-                  </span>
+                  <span className="absolute right-[24%] top-2.5 h-2 w-2 rounded-full bg-warn" aria-label={`${alerts} berakhir hari ini`} />
                 )}
               </Link>
             );
@@ -88,16 +88,16 @@ export function BottomNav({ alerts, menu }: { alerts: number; menu: React.ReactN
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] ${inMenu ? "font-semibold text-orange-400" : "text-white/60"}`}
+            className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] ${inMenu ? "font-medium text-foreground" : "text-muted-foreground"}`}
           >
-            <MenuIcon size={22} aria-hidden />
+            <MenuIcon size={20} aria-hidden className={inMenu ? "text-primary" : ""} />
             Menu
           </button>
         </div>
       </nav>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <button type="button" aria-label="Tutup menu" className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <button type="button" aria-label="Tutup menu" className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
           <div className="glass-solid absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl border-x-0 border-b-0 pb-safe-b shadow-2xl">
             <div className="mx-auto mt-2 h-1.5 w-12 rounded-full bg-muted" />
             {menu}

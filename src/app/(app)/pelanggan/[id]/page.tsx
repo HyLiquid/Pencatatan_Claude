@@ -88,13 +88,13 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
         {c.notes && <p className="card p-4 text-sm text-muted-foreground">{c.notes}</p>}
 
         <section>
-          <h2 className="mb-3 font-semibold text-foreground">Riwayat transaksi</h2>
+          <h2 className="mb-3 section-title">Riwayat transaksi</h2>
           <TransactionTable rows={trx} freeSlots={freeSlots} today={today} showCustomer={false} />
         </section>
 
         <section className="grid gap-6 lg:grid-cols-2">
           <div>
-            <h2 className="mb-3 font-semibold text-foreground">Riwayat masa berlaku</h2>
+            <h2 className="mb-3 section-title">Riwayat masa berlaku</h2>
             <TableWrap>
               {history.length === 0 ? (
                 <Empty>Belum ada periode aktif.</Empty>
@@ -106,7 +106,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
                   <tbody>
                     {history.map((h) => (
                       <tr key={h.history_id}>
-                        <td className="font-mono text-xs">{h.transaction_id}</td>
+                        <td className="whitespace-nowrap font-mono text-xs">{h.transaction_id}</td>
                         <td>Slot {h.slot_id}</td>
                         <td className="whitespace-nowrap">{formatTanggal(h.previous_end_date)}</td>
                         <td className="whitespace-nowrap">{formatTanggal(h.new_start_date)} – {formatTanggal(h.new_end_date)}</td>
@@ -118,7 +118,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
             </TableWrap>
           </div>
           <div>
-            <h2 className="mb-3 font-semibold text-foreground">Log aktivitas</h2>
+            <h2 className="mb-3 section-title">Log aktivitas</h2>
             <TableWrap>
               {logs.length === 0 ? (
                 <Empty>Belum ada aktivitas.</Empty>
@@ -127,7 +127,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
                   {logs.map((l) => (
                     <li key={l.id} className="px-4 py-2.5">
                       <p>{l.summary}</p>
-                      <p className="text-xs text-muted-foreground/80">{l.created_at} WIB · {l.entity_id}</p>
+                      <p className="text-xs text-faint">{l.created_at} WIB · {l.entity_id}</p>
                     </li>
                   ))}
                 </ul>

@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
-import { GlassBackground } from "@/components/glass";
 
 export const metadata: Metadata = {
   title: "Claude Sharing",
@@ -15,7 +14,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0a0a0a",
+  themeColor: "#111110",
   colorScheme: "dark",
 };
 
@@ -26,7 +25,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         style={{ ["--font-sans" as string]: '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Segoe UI", Roboto, "Helvetica Neue", -apple-system, BlinkMacSystemFont, Arial, sans-serif' }}
         className="font-sans"
       >
-        <GlassBackground />
         {children}
       </body>
     </html>

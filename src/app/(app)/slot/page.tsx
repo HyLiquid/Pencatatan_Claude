@@ -48,10 +48,10 @@ export default async function SlotPage() {
   return (
     <>
       <PageHeader
-        title="Manajemen Slot"
+        title="Manajemen slot"
         subtitle={`${accounts.length} akun · ${slots.length} slot · terisi ${used} · status per ${formatTanggal(today)}`}
         actions={
-          <Modal trigger="+ Tambah akun" triggerClassName="btn-primary" title="Tambah akun Claude">
+          <Modal trigger="Tambah akun" triggerClassName="btn-primary" title="Tambah akun Claude">
             <ActionForm action={saveAccountAction} submitLabel="Tambah akun">
               <AccountFields />
             </ActionForm>
@@ -60,7 +60,7 @@ export default async function SlotPage() {
       />
       <div className="space-y-6">
         <section className="space-y-3">
-          <h2 className="font-semibold">Akun Claude</h2>
+          <h2 className="section-title">Akun Claude</h2>
           <TableWrap>
             <table className="table">
               <thead>
@@ -99,12 +99,12 @@ export default async function SlotPage() {
         <SlotCards slots={slots} />
 
         <div className="card grid gap-2 p-4 text-sm text-muted-foreground sm:grid-cols-3">
-          <p><b className="text-emerald-700 dark:text-emerald-400">Tersedia</b> — tidak ada pelanggan aktif, bisa diisi pelanggan baru.</p>
-          <p><b className="text-sky-700 dark:text-sky-400">Terisi</b> — sedang digunakan pelanggan aktif (termasuk perpanjangan terjadwal).</p>
-          <p><b className="text-amber-700 dark:text-amber-400">Akan berakhir</b> — pelanggan berakhir hari ini; slot sudah bisa diisi pelanggan baru. Tombol <i>Akhiri sekarang</i> mengosongkan slot lebih awal.</p>
+          <p><b className="text-ok">Tersedia</b> — tidak ada pelanggan aktif, bisa diisi pelanggan baru.</p>
+          <p><b className="text-info">Terisi</b> — sedang digunakan pelanggan aktif (termasuk perpanjangan terjadwal).</p>
+          <p><b className="text-warn">Akan berakhir</b> — pelanggan berakhir hari ini; slot sudah bisa diisi pelanggan baru. Tombol <i>Akhiri sekarang</i> mengosongkan slot lebih awal.</p>
         </div>
         <section>
-          <h2 className="mb-3 font-semibold text-foreground">Periode aktif & terjadwal per slot</h2>
+          <h2 className="mb-3 section-title">Periode aktif & terjadwal per slot</h2>
           <TransactionTable rows={upcoming} freeSlots={[]} today={today} showActions={false} />
         </section>
       </div>

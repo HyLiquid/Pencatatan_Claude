@@ -30,7 +30,7 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader
-        title="Riwayat Pembelian"
+        title="Riwayat pembelian"
         subtitle="Seluruh pembelian pertama dan perpanjangan, termasuk pelanggan yang sudah tidak aktif"
         actions={
           <>

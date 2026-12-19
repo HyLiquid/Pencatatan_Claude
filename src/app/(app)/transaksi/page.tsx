@@ -30,13 +30,13 @@ export default async function TransaksiPage({ searchParams }: { searchParams: Pr
       <PageHeader title="Transaksi" subtitle="Catat pembelian baru, perpanjangan, dan konfirmasi pembayaran" />
       <div className="grid gap-6 2xl:grid-cols-[440px_1fr]">
         <section className="card h-fit max-w-3xl p-5">
-          <h2 className="mb-1 font-semibold text-foreground">Transaksi baru</h2>
+          <h2 className="mb-1 section-title">Transaksi baru</h2>
           <p className="mb-4 text-xs text-muted-foreground">
             Slot kosong:{" "}
             {opts.accounts.map((a) => `${a.account_name} ${a.free}/${a.total}`).join(" · ") || "belum ada akun"}
           </p>
           {packages.length === 0 ? (
-            <p className="text-sm text-red-600 dark:text-red-400">Belum ada paket aktif. Tambahkan di menu Pengaturan.</p>
+            <p className="text-sm text-bad">Belum ada paket aktif. Tambahkan di menu Pengaturan.</p>
           ) : (
             <ActionForm action={createTransactionAction} submitLabel="Simpan transaksi" submitClassName="btn-primary w-full" resetOnSuccess inline>
               <TransactionFields
@@ -57,7 +57,7 @@ export default async function TransaksiPage({ searchParams }: { searchParams: Pr
               ["belum_lunas", `Belum lunas${pendingCount ? ` (${pendingCount})` : ""}`],
               ["aktif", "Aktif"],
             ].map(([k, l]) => (
-              <a key={k} href={`/transaksi?tab=${k}`} className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-center font-medium ${tab === k ? "bg-background shadow-sm" : "text-muted-foreground"}`}>
+              <a key={k} href={`/transaksi?tab=${k}`} className={`flex-1 whitespace-nowrap rounded px-3 py-1.5 text-center transition-colors duration-150 ${tab === k ? "bg-popover text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
                 {l}
               </a>
             ))}

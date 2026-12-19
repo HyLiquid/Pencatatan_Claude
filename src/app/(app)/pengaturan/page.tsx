@@ -65,8 +65,8 @@ export default async function PengaturanPage({ searchParams }: { searchParams: P
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="space-y-3 lg:col-span-2">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-foreground">Paket langganan</h2>
-            <Modal trigger="+ Tambah paket" triggerClassName="btn-primary" title="Tambah paket">
+            <h2 className="section-title">Paket langganan</h2>
+            <Modal trigger="Tambah paket" triggerClassName="btn-primary" title="Tambah paket">
               <ActionForm action={savePackageAction}><PackageFields /></ActionForm>
             </Modal>
           </div>
@@ -94,7 +94,7 @@ export default async function PengaturanPage({ searchParams }: { searchParams: P
         </section>
 
         <section className="card space-y-3 p-5">
-          <h2 className="font-semibold text-foreground">Nama slot</h2>
+          <h2 className="section-title">Nama slot</h2>
           <p className="text-xs text-muted-foreground">
             Tambah/kurangi slot dan akun di menu <a href="/slot" className="underline">Manajemen Slot</a>.
           </p>
@@ -107,10 +107,10 @@ export default async function PengaturanPage({ searchParams }: { searchParams: P
           ))}
         </section>
 
-        <section id="password" className={`card p-5 ${wajib_ganti ? "order-first border-red-500 ring-2 ring-red-500/30 lg:col-span-2" : ""}`}>
-          <h2 className="mb-3 font-semibold text-foreground">Ganti password</h2>
+        <section id="password" className={`card p-5 ${wajib_ganti ? "order-first border-bad/50 lg:col-span-2" : ""}`}>
+          <h2 className="mb-3 section-title">Ganti password</h2>
           {wajib_ganti && (
-            <p role="alert" className="mb-3 rounded-md border border-red-600/30 bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/15 dark:text-red-400">
+            <p role="alert" className="mb-3 rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad">
               <b>Segera ganti password.</b> Password yang Anda pakai terlalu lemah atau masih password bawaan (mis. admin123),
               sehingga mudah ditebak orang lain.
             </p>
@@ -123,7 +123,7 @@ export default async function PengaturanPage({ searchParams }: { searchParams: P
         </section>
 
         <section className="card space-y-3 p-5">
-          <h2 className="font-semibold text-foreground">Backup data</h2>
+          <h2 className="section-title">Backup data</h2>
           <p className="text-sm text-muted-foreground">
             Unduh salinan lengkap seluruh data (pelanggan, transaksi, HPP, biaya, log) dalam format JSON secara berkala.
             Database Turso juga menyimpan cadangan otomatis di dashboard Turso.
@@ -133,13 +133,13 @@ export default async function PengaturanPage({ searchParams }: { searchParams: P
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-semibold text-foreground">Log aktivitas terbaru</h2>
+          <h2 className="section-title">Log aktivitas terbaru</h2>
           <TableWrap>
             <ul className="max-h-80 divide-y divide-border overflow-y-auto text-sm">
               {logs.map((l) => (
                 <li key={l.id} className="px-4 py-2">
                   <p>{l.summary}</p>
-                  <p className="text-xs text-muted-foreground/80">{l.created_at} WIB · {l.entity} {l.entity_id} · {l.action}</p>
+                  <p className="text-xs text-faint">{l.created_at} WIB · {l.entity} {l.entity_id} · {l.action}</p>
                 </li>
               ))}
             </ul>

@@ -18,7 +18,7 @@ export type TrxRow = Transaction & { customer_name: string; account_name?: strin
 export type SlotOpt = { slot_id: number; label: string };
 
 export function TransactionActions({ t, freeSlots, today }: { t: TrxRow; freeSlots: SlotOpt[]; today: string }) {
-  if (t.subscription_status === "dibatalkan") return <span className="text-xs text-muted-foreground/80">{t.cancel_reason}</span>;
+  if (t.subscription_status === "dibatalkan") return <span className="text-xs text-faint">{t.cancel_reason}</span>;
   const unpaid = t.payment_status !== "lunas";
   return (
     <div className="flex flex-nowrap gap-1.5 whitespace-nowrap">
@@ -92,13 +92,13 @@ export function TransactionActions({ t, freeSlots, today }: { t: TrxRow; freeSlo
           inline
           className="inline"
           submitLabel="Akhiri sekarang"
-          submitClassName="btn-ghost btn-sm text-amber-700 dark:text-amber-400"
+          submitClassName="btn-ghost btn-sm text-warn"
           confirm={`Akhiri langganan ${t.customer_name} hari ini? ${t.slot_label ?? "Slot"} akan langsung kosong. Pembayaran tetap tercatat.`}
         >
           <input type="hidden" name="transaction_id" value={t.transaction_id} />
         </ActionForm>
       )}
-      <Modal trigger="Batalkan" triggerClassName="btn-ghost btn-sm text-red-600 dark:text-red-400" title={`Batalkan ${t.transaction_id}`}>
+      <Modal trigger="Batalkan" triggerClassName="btn-ghost btn-sm text-bad" title={`Batalkan ${t.transaction_id}`}>
         <ActionForm
           action={cancelTransactionAction}
           submitLabel="Batalkan transaksi"
@@ -121,7 +121,7 @@ export function TransactionActions({ t, freeSlots, today }: { t: TrxRow; freeSlo
           inline
           className="inline"
           submitLabel="Hapus"
-          submitClassName="btn-ghost btn-sm text-red-600 dark:text-red-400"
+          submitClassName="btn-ghost btn-sm text-bad"
           confirm={`Hapus permanen transaksi belum lunas ${t.transaction_id}?`}
         >
           <input type="hidden" name="transaction_id" value={t.transaction_id} />

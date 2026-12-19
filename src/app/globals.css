@@ -2,35 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tema diadaptasi dari shadcn/ui (MIT, https://github.com/shadcn-ui/ui), palet "neutral". */
-/* Tema "Glassy Dashboard": glassmorphism gelap dengan aksen oranye (selalu gelap).
-   Token berbasis shadcn/ui (MIT, https://github.com/shadcn-ui/ui). */
+/*
+  Tema "buku kas": netral grafit yang sedikit hangat, satu aksen oranye (logo, menu aktif, fokus,
+  garis masa berlaku), warna status hanya untuk makna. Tanpa kaca, pendaran, atau gradasi.
+  Nilai warna disimpan sebagai "R G B" agar modifier opacity Tailwind (mis. bg-ok/10) tetap berfungsi.
+  Penamaan token mengikuti shadcn/ui (MIT, https://github.com/shadcn-ui/ui).
+*/
 :root {
-  --radius: 0.625rem;
-  --background: 0.145 0 0;          /* #0a0a0a */
-  --foreground: 1 0 0;              /* putih */
-  --card: 0.2 0 0;                  /* permukaan solid (dialog/menu) */
-  --card-foreground: 1 0 0;
-  --popover: 0.2 0 0;
-  --popover-foreground: 1 0 0;
-  --primary: 0.705 0.213 47.604;    /* orange-500 */
-  --primary-foreground: 1 0 0;
-  --secondary: 0.26 0 0;
-  --secondary-foreground: 1 0 0;
-  --muted: 0.26 0 0;                /* ~ white/10 di atas hitam */
-  --muted-foreground: 0.72 0 0;     /* ~ white/60 */
-  --accent: 0.26 0 0;
-  --accent-foreground: 1 0 0;
-  --destructive: 0.712 0.194 13.428; /* rose-400 */
-  --destructive-foreground: 1 0 0;
-  --border: 0.3 0 0;                /* ~ white/10 */
-  --input: 0.33 0 0;
-  --ring: 0.705 0.213 47.604;
-  --sidebar: 0.145 0 0;
-  --sidebar-foreground: 1 0 0;
-  --sidebar-accent: 0.26 0 0;
-  --brand: 0.705 0.213 47.604;
-  --brand-foreground: 1 0 0;
+  --radius: 0.5rem;
+  --background: 17 17 16;          /* #111110 latar */
+  --card: 24 24 23;                /* #181817 permukaan */
+  --popover: 30 30 29;             /* #1e1e1d dialog & menu */
+  --muted: 36 36 34;               /* #242422 langkah permukaan / hover */
+  --border: 44 44 42;              /* #2c2c2a garis rambut */
+  --input: 54 54 51;               /* #363633 garis input */
+  --foreground: 237 236 233;       /* teks utama */
+  --muted-foreground: 160 159 154; /* teks kedua */
+  --faint: 125 124 119;            /* teks redup (meta) */
+  --primary: 240 128 56;           /* #f08038 aksen */
+  --primary-foreground: 17 17 16;
+  --ring: 240 128 56;
+  --ok: 108 184 140;
+  --warn: 224 168 76;
+  --bad: 229 110 100;
+  --info: 128 166 212;
   color-scheme: dark;
 }
 
@@ -38,67 +33,71 @@
   * { @apply border-border; }
   html { -webkit-text-size-adjust: 100%; }
   body {
-    @apply bg-[#0a0a0a] text-foreground antialiased;
+    @apply bg-background text-foreground antialiased;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
   }
-  ::selection { @apply bg-primary text-primary-foreground; }
+  ::selection { @apply bg-primary/30 text-foreground; }
   input, select, textarea, button { font: inherit; }
+  /* Satu ketebalan garis untuk semua ikon lucide */
+  svg.lucide { stroke-width: 1.5px; }
+  :focus-visible { outline: none; }
 }
 
 @layer components {
-  /* Kaca: blur lebih ringan di HP agar scroll tetap lancar di Android kelas bawah */
-  .glass-card {
-    @apply border border-white/10 bg-white/5 shadow-lg shadow-black/20 backdrop-blur-md md:backdrop-blur-xl;
-  }
-  .glass-card-hover { @apply transition-colors duration-300 hover:border-white/20 hover:bg-white/10; }
-  /* Permukaan kaca yang lebih pekat untuk navbar, sidebar, dialog, menu */
-  .glass-panel { @apply border-white/10 bg-[#0a0a0a]/70 backdrop-blur-xl; }
-  .glass-solid { @apply border border-white/10 bg-[#141414]/95 backdrop-blur-xl; }
+  /* Permukaan */
+  .card { @apply rounded-xl border border-border bg-card text-foreground; }
+  .glass-panel { @apply border-border bg-background; }
+  .glass-solid { @apply border border-border bg-popover; }
 
-  /* Card */
-  .card { @apply glass-card rounded-2xl text-card-foreground; }
-
-  /* Button (shadcn buttonVariants) */
+  /* Tombol */
   .btn {
-    @apply inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium outline-none transition-all active:scale-[0.97]
+    @apply inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium outline-none
       h-10 px-4 md:h-9
-      focus-visible:ring-[3px] focus-visible:ring-ring/50
+      transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98]
+      focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background
       disabled:pointer-events-none disabled:opacity-50;
   }
-  .btn-primary { @apply btn bg-orange-500 text-white shadow-lg shadow-orange-500/20 hover:bg-orange-400; }
-  .btn-secondary { @apply btn border border-white/10 bg-white/5 text-white backdrop-blur-xl hover:border-white/20 hover:bg-white/10; }
-  .btn-danger { @apply btn bg-rose-500 text-white hover:bg-rose-400; }
-  .btn-ghost { @apply btn hover:bg-white/10 hover:text-white; }
-  .btn-sm { @apply h-9 gap-1.5 px-3 text-sm md:h-8 md:text-xs; }
+  .btn-primary { @apply btn bg-foreground text-background hover:bg-white; }
+  .btn-secondary { @apply btn border border-input bg-transparent text-foreground hover:bg-muted; }
+  .btn-danger { @apply btn border border-bad/30 bg-bad/15 text-bad hover:bg-bad/25; }
+  .btn-ghost { @apply btn text-muted-foreground hover:bg-muted hover:text-foreground; }
+  .btn-sm { @apply h-9 gap-1.5 px-3 md:h-8 md:text-[13px]; }
 
-  /* Input (shadcn) — 16px di HP agar iOS tidak auto-zoom */
+  /* Input: 16px di HP agar iOS tidak auto-zoom */
   .input {
-    @apply h-10 w-full min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 py-1 text-base text-white outline-none transition-[color,box-shadow,border-color]
-      placeholder:text-white/40
-      focus-visible:border-orange-500/60 focus-visible:ring-2 focus-visible:ring-orange-500/20
+    @apply h-10 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base text-foreground outline-none
+      transition-[border-color,box-shadow] duration-150
+      placeholder:text-faint
+      focus-visible:border-primary/70 focus-visible:ring-2 focus-visible:ring-primary/20
       disabled:cursor-not-allowed disabled:opacity-50
       md:h-9 md:text-sm;
   }
   textarea.input { @apply h-auto py-2; }
-  select.input option { @apply bg-[#141414] text-white; }
+  select.input option { @apply bg-popover text-foreground; }
   input[type="file"].input { @apply h-auto py-2 file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-sm file:font-medium file:text-foreground; }
-  .label { @apply mb-1.5 block text-sm font-medium leading-none text-white/60; }
+  .label { @apply mb-2 block text-sm leading-none text-muted-foreground; }
 
-  /* Table (shadcn) */
+  /* Tabel */
   .table { @apply w-full caption-bottom text-sm; }
-  .table :where(th) { @apply h-10 whitespace-nowrap border-b border-white/10 px-3 text-left align-middle font-medium text-muted-foreground; }
-  .table :where(td) { @apply border-b border-white/10 px-3 py-2.5 align-top; }
-  .table tbody tr { @apply transition-colors hover:bg-white/5; }
+  .table :where(th) { @apply h-10 whitespace-nowrap border-b border-border px-3 text-left align-middle text-xs font-medium text-faint; }
+  .table :where(td) { @apply border-b border-border px-3 py-3 align-top; }
+  .table :where(th:first-child, td:first-child) { @apply pl-4; }
+  .table :where(th:last-child, td:last-child) { @apply pr-4; }
+  .table tbody tr { @apply transition-colors duration-150 hover:bg-muted/50; }
   .table tr:last-child td { @apply border-b-0; }
+
+  /* Judul bagian */
+  .section-title { @apply text-base font-medium text-foreground; }
 }
 
 /* Dialog: bottom sheet di HP, dialog di tengah pada layar lebar */
-dialog::backdrop { background: rgb(0 0 0 / 0.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 dialog.sheet { margin: auto auto 0; max-height: 92dvh; }
 @media (min-width: 640px) { dialog.sheet { margin: auto; max-height: 85dvh; } }
+dialog[open].sheet { animation: sheet-in 180ms cubic-bezier(0.2, 0, 0, 1); }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(8px); } }
 
-/* Kurangi animasi bila pengguna memilih "kurangi gerakan" di HP */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

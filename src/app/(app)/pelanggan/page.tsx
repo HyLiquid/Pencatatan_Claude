@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { getDb } from "@/db";
 import { listCustomers } from "@/lib/subscription";
 import { formatRupiah, formatTanggal } from "@/lib/time";
@@ -21,7 +22,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
       <PageHeader
         title="Pelanggan"
         subtitle="Daftar pelanggan beserta masa berlaku langganan"
-        actions={<Link href="/transaksi?baru=1" className="btn-primary">+ Transaksi baru</Link>}
+        actions={<Link href="/transaksi?baru=1" className="btn-primary"><Plus className="h-4 w-4" /> Transaksi baru</Link>}
       />
       <div className="mb-4">
         <ExpiryAlert items={expiring} />
@@ -72,7 +73,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
             </thead>
             <tbody>
               {rows.map((c) => (
-                <tr key={c.customer_id} className={c.ends_today ? "bg-amber-50/60 dark:bg-amber-500/10" : ""}>
+                <tr key={c.customer_id} className={c.ends_today ? "bg-warn/10" : ""}>
                   <td><CustomerLink id={c.customer_id} name={c.customer_name} /></td>
                   <td className="whitespace-nowrap">{c.domicile || "—"}</td>
                   <td className="whitespace-nowrap">{c.slot_label ?? "—"}</td>
