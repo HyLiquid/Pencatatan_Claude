@@ -126,11 +126,26 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
       />
       <ReportFilter period={p} params={sp} today={today} accounts={accounts} action="/keuangan" />
       <div className="space-y-6">
-        <div className="max-w-xl">
+        <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
           <CashSummary title={`Kas · ${accName}`} income={s.income} hpp={s.hpp} opex={s.opex} profit={s.profit} note={`${s.total_transactions} transaksi lunas`} />
+          <nav aria-label="Bagian halaman" className="card divide-y divide-border self-start">
+            {[
+              { href: "#hpp", label: "HPP", count: `${hpp.length} catatan`, total: hpp.reduce((a, h) => a + h.amount, 0) },
+              { href: "#biaya", label: "Biaya operasional", count: `${exp.length} catatan`, total: exp.reduce((a, e) => a + e.amount, 0) },
+              { href: "#pemasukan", label: "Pemasukan", count: `${income.length} transaksi`, total: income.reduce((a, i) => a + i.price, 0) },
+            ].map((r) => (
+              <a key={r.href} href={r.href} className="flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 first:rounded-t-xl last:rounded-b-xl hover:bg-muted/50 sm:px-5">
+                <span>
+                  <span className="block text-sm">{r.label}</span>
+                  <span className="text-xs text-faint">{r.count}</span>
+                </span>
+                <span className="text-sm tabular-nums text-muted-foreground">{formatRupiah(r.total)}</span>
+              </a>
+            ))}
+          </nav>
         </div>
 
-        <section>
+        <section id="hpp" className="scroll-mt-20">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="section-title">HPP (biaya langganan akun Claude)</h2>
@@ -168,7 +183,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           </TableWrap>
         </section>
 
-        <section>
+        <section id="biaya" className="scroll-mt-20">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="section-title">Biaya operasional lainnya</h2>
             <Modal trigger="Catat biaya" triggerClassName="btn-primary" title="Catat biaya operasional">
@@ -203,7 +218,7 @@ export default async function KeuanganPage({ searchParams }: { searchParams: Pro
           </TableWrap>
         </section>
 
-        <section>
+        <section id="pemasukan" className="scroll-mt-20">
           <h2 className="mb-3 section-title">Pemasukan dari transaksi</h2>
           <TableWrap>
             {income.length === 0 ? <Empty>Belum ada pemasukan pada {p.label}.</Empty> : (

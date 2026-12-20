@@ -3,18 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LayoutDashboard, Plus, Users, Layers, History, Wallet, Upload, BarChart3, Settings, Menu as MenuIcon, type LucideIcon } from "lucide-react";
+import { Menu as MenuIcon } from "lucide-react";
+import { IconImport, IconKas, IconLaporan, IconPelanggan, IconPengaturan, IconRingkasan, IconRiwayat, IconSlot, IconStruk, type AppIcon } from "@/components/icons";
 
-export const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/transaksi", label: "Transaksi", icon: Plus },
-  { href: "/pelanggan", label: "Pelanggan", icon: Users },
-  { href: "/slot", label: "Manajemen slot", icon: Layers },
-  { href: "/riwayat", label: "Riwayat pembelian", icon: History },
-  { href: "/keuangan", label: "Keuangan", icon: Wallet },
-  { href: "/import", label: "Import data", icon: Upload },
-  { href: "/laporan", label: "Laporan", icon: BarChart3 },
-  { href: "/pengaturan", label: "Pengaturan", icon: Settings },
+export const ITEMS: { href: string; label: string; icon: AppIcon }[] = [
+  { href: "/dashboard", label: "Dashboard", icon: IconRingkasan },
+  { href: "/transaksi", label: "Transaksi", icon: IconStruk },
+  { href: "/pelanggan", label: "Pelanggan", icon: IconPelanggan },
+  { href: "/slot", label: "Manajemen slot", icon: IconSlot },
+  { href: "/riwayat", label: "Riwayat pembelian", icon: IconRiwayat },
+  { href: "/keuangan", label: "Keuangan", icon: IconKas },
+  { href: "/import", label: "Import data", icon: IconImport },
+  { href: "/laporan", label: "Laporan", icon: IconLaporan },
+  { href: "/pengaturan", label: "Pengaturan", icon: IconPengaturan },
 ];
 
 export function NavLinks({ alerts }: { alerts: number }) {

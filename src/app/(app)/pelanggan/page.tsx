@@ -28,8 +28,8 @@ export default async function PelangganPage({ searchParams }: { searchParams: Pr
         <ExpiryAlert items={expiring} />
       </div>
       <form className="mb-4 flex flex-wrap gap-2">
-        <input name="q" defaultValue={q} placeholder="Cari nama / domisili" className="input max-w-xs" />
-        <select name="status" defaultValue={status} className="input w-auto">
+        <input name="q" defaultValue={q} placeholder="Cari nama / domisili" className="input w-full sm:max-w-xs" />
+        <select name="status" defaultValue={status} className="input w-auto flex-1 sm:flex-none">
           <option value="">Semua status</option>
           <option value="aktif">Aktif</option>
           <option value="berakhir">Berakhir</option>

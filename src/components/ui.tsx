@@ -109,7 +109,34 @@ export function CashSummary({
           </div>
         ))}
       </dl>
+      <Allocation income={income} hpp={hpp} opex={opex} profit={profit} />
       {footer && <div className="mt-auto pt-3 text-xs text-faint">{footer}</div>}
+    </div>
+  );
+}
+
+/** Satu batang terbagi: ke mana dana masuk pergi (HPP, biaya, sisa profit). */
+function Allocation({ income, hpp, opex, profit }: { income: number; hpp: number; opex: number; profit: number }) {
+  if (income <= 0) return null;
+  const pct = (v: number) => Math.max(0, Math.min(100, (v / income) * 100));
+  const parts = [
+    { label: "HPP", v: pct(hpp), cls: "bg-muted-foreground/45" },
+    { label: "Biaya", v: pct(opex), cls: "bg-muted-foreground/75" },
+    { label: profit < 0 ? "Rugi" : "Profit", v: profit < 0 ? 0 : pct(profit), cls: "bg-ok/80" },
+  ];
+  return (
+    <div className="mt-4">
+      <div className="flex h-1.5 gap-px overflow-hidden rounded-full bg-muted" aria-hidden>
+        {parts.map((p) => p.v > 0 && <span key={p.label} className={p.cls} style={{ width: `${p.v}%` }} />)}
+      </div>
+      <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-faint">
+        {parts.map((p) => (
+          <span key={p.label} className="inline-flex items-center gap-1.5">
+            <span className={`h-2 w-2 rounded-sm ${p.cls}`} aria-hidden />
+            {p.label} <span className="tabular-nums text-muted-foreground">{Math.round(p.v)}%</span>
+          </span>
+        ))}
+      </p>
     </div>
   );
 }

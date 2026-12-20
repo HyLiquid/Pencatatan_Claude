@@ -39,8 +39,8 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
           </>
         }
       />
-      <form className="card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-8">
-        <div className="lg:col-span-2">
+      <form className="card mb-4 grid grid-cols-2 gap-3 p-4 lg:grid-cols-4">
+        <div className="col-span-2">
           <label className="label">Nama / No. transaksi</label>
           <input name="q" defaultValue={sp.q} className="input" placeholder="Cari…" />
         </div>
@@ -84,10 +84,10 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
             {allSlots.map((s) => <option key={s.slot_id} value={s.slot_id}>{s.label}{s.is_active ? "" : " (nonaktif)"}</option>)}
           </select>
         </div>
-        <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-8">
+        <div className="col-span-2 flex flex-wrap items-center gap-2 lg:col-span-4">
           <button className="btn-primary">Terapkan filter</button>
           <a href="/riwayat" className="btn-ghost">Reset</a>
-          <p className="ml-auto self-center text-sm text-muted-foreground">
+          <p className="w-full text-sm tabular-nums text-muted-foreground sm:ml-auto sm:w-auto">
             {rows.length} transaksi · lunas {formatRupiah(paidTotal)}
           </p>
         </div>

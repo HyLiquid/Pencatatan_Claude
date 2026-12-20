@@ -81,13 +81,13 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="bg-muted/50 font-semibold">
-                    <td className="px-3 py-2.5">Gabungan</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{byAcc.all.total_transactions}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{formatRupiah(byAcc.all.income)}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{formatRupiah(byAcc.all.hpp)}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{formatRupiah(byAcc.all.opex)}</td>
-                    <td className={`px-3 py-2.5 text-right tabular-nums ${byAcc.all.profit < 0 ? "text-bad" : "text-ok"}`}>{formatRupiah(byAcc.all.profit)}</td>
+                  <tr className="bg-muted/40 font-medium">
+                    <td className="py-3">Gabungan</td>
+                    <td className="py-3 text-right tabular-nums">{byAcc.all.total_transactions}</td>
+                    <td className="py-3 text-right tabular-nums">{formatRupiah(byAcc.all.income)}</td>
+                    <td className="py-3 text-right tabular-nums">{formatRupiah(byAcc.all.hpp)}</td>
+                    <td className="py-3 text-right tabular-nums">{formatRupiah(byAcc.all.opex)}</td>
+                    <td className={`py-3 text-right tabular-nums ${byAcc.all.profit < 0 ? "text-bad" : "text-ok"}`}>{formatRupiah(byAcc.all.profit)}</td>
                   </tr>
                 </tfoot>
               </table>
@@ -114,9 +114,9 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="bg-muted/50 font-semibold">
-                    <td colSpan={5} className="px-3 py-2.5">Profit/Loss</td>
-                    <td className={`px-3 py-2.5 text-right tabular-nums ${s.profit < 0 ? "text-bad" : "text-ok"}`}>{formatRupiah(s.profit)}</td>
+                  <tr className="bg-muted/40 font-medium">
+                    <td colSpan={5} className="py-3">Profit/Loss</td>
+                    <td className={`py-3 text-right tabular-nums ${s.profit < 0 ? "text-bad" : "text-ok"}`}>{formatRupiah(s.profit)}</td>
                   </tr>
                 </tfoot>
               </table>

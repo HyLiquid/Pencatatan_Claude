@@ -1,7 +1,7 @@
 import { CustomerLink, Empty, PaymentBadge, SubscriptionBadge, TableWrap } from "@/components/ui";
 import { TransactionActions, type SlotOpt, type TrxRow } from "@/components/transaction-actions";
 import { effectiveStatus } from "@/lib/subscription";
-import { formatRupiah, formatTanggal, formatRentang } from "@/lib/time";
+import { formatRupiah, formatTanggal, formatRentang, formatTanggalPendek } from "@/lib/time";
 
 export type { SlotOpt, TrxRow };
 
@@ -70,7 +70,6 @@ export function TransactionTable({
             <tr>
               <th>No. Transaksi</th>
               {showCustomer && <th>Pelanggan</th>}
-              <th>Paket</th>
               <th className="text-right">Harga</th>
               <th>Tgl beli</th>
               <th>Masa berlaku</th>
@@ -93,10 +92,12 @@ export function TransactionTable({
                       <CustomerLink id={t.customer_id} name={t.customer_name} />
                     </td>
                   )}
-                  <td className="whitespace-nowrap">{t.package_name}</td>
-                  <td className="whitespace-nowrap text-right tabular-nums">{formatRupiah(t.price)}</td>
+                  <td className="whitespace-nowrap text-right tabular-nums">
+                    {formatRupiah(t.price)}
+                    <div className="text-[11px] text-faint">{t.package_name}</div>
+                  </td>
                   <td className="whitespace-nowrap">
-                    {formatTanggal(t.purchase_date)}
+                    {formatTanggalPendek(t.purchase_date)}
                     <div className="text-[11px] text-faint">{t.purchase_time} WIB</div>
                   </td>
                   <td className="whitespace-nowrap">
