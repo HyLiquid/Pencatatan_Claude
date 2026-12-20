@@ -18,7 +18,7 @@
   --input: 54 54 51;               /* #363633 garis input */
   --foreground: 237 236 233;       /* teks utama */
   --muted-foreground: 160 159 154; /* teks kedua */
-  --faint: 125 124 119;            /* teks redup (meta) */
+  --faint: 140 139 133;            /* teks redup (meta), >= 4.5:1 di atas card */
   --primary: 240 128 56;           /* #f08038 aksen */
   --primary-foreground: 17 17 16;
   --ring: 240 128 56;
@@ -41,7 +41,8 @@
   input, select, textarea, button { font: inherit; }
   /* Satu ketebalan garis untuk semua ikon lucide */
   svg.lucide { stroke-width: 1.5px; }
-  :focus-visible { outline: none; }
+  /* Fokus keyboard selalu terlihat. Tombol & input menimpanya dengan cincin sendiri (outline-none di .btn/.input). */
+  :focus-visible { outline: 2px solid rgb(var(--ring) / 0.7); outline-offset: 2px; }
 }
 
 @layer components {

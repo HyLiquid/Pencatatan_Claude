@@ -115,3 +115,10 @@ export function formatRentang(from: string | null | undefined, to: string | null
   const b = `${d2} ${BULAN_PENDEK[m2 - 1]} ${y2}`;
   return y1 === y2 ? `${a} – ${b}` : `${a} ${y1} – ${b}`;
 }
+
+/** "18 Jan 2027": tanggal ringkas untuk kolom tabel yang sempit. */
+export function formatTanggalPendek(d: string | null | undefined): string {
+  if (!d) return "-";
+  const [y, m, day] = d.slice(0, 10).split("-").map(Number);
+  return `${day} ${BULAN_PENDEK[m - 1]} ${y}`;
+}
